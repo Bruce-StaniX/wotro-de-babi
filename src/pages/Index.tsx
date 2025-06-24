@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Search, MapPin, Star, Shield, Users, Bed } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -64,7 +63,12 @@ const Index = () => {
   const [discreteMode, setDiscreteMode] = useState(false);
   const [filteredHotels, setFilteredHotels] = useState(mockHotels);
 
-  const communes = ['Cocody', 'Plateau', 'Marcory', 'Yopougon', 'Adjamé'];
+  const communes = [
+    'Cocody', 'Plateau', 'Marcory', 'Yopougon', 'Adjamé',
+    'Abobo', 'Attécoubé', 'Koumassi', 'Treichville', 'Port-Bouët',
+    'Anyama', 'Bingerville', 'Bassam', 'Songon', 'Jacqueville',
+    'Dabou', 'Bonoua', 'Azaguié', 'Assinie', 'Alépé'
+  ];
 
   const toggleDiscreteMode = () => {
     if (!discreteMode) {
