@@ -64,10 +64,9 @@ const Index = () => {
   const [filteredHotels, setFilteredHotels] = useState(mockHotels);
 
   const communes = [
-    'Cocody', 'Plateau', 'Marcory', 'Yopougon', 'Adjamé',
-    'Abobo', 'Attécoubé', 'Koumassi', 'Treichville', 'Port-Bouët',
-    'Anyama', 'Bingerville', 'Bassam', 'Songon', 'Jacqueville',
-    'Dabou', 'Bonoua', 'Azaguié', 'Assinie', 'Alépé'
+    'Abobo', 'Adjamé', 'Alépé', 'Anyama', 'Assinie', 'Attécoubé', 'Azaguié',
+    'Bassam', 'Bingerville', 'Bonoua', 'Cocody', 'Dabou', 'Jacqueville',
+    'Koumassi', 'Marcory', 'Plateau', 'Port-Bouët', 'Songon', 'Treichville', 'Yopougon'
   ];
 
   const toggleDiscreteMode = () => {
