@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -33,6 +32,15 @@ const BillingManager = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedPeriod, setSelectedPeriod] = useState('current');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [exportFormat, setExportFormat] = useState('pdf');
+  const [exportPeriod, setExportPeriod] = useState('current');
+  const [exportData, setExportData] = useState({
+    invoices: true,
+    payments: true,
+    billingInfo: false,
+    summary: true
+  });
   const [settings, setSettings] = useState({
     autoPayment: true,
     emailNotifications: true,
@@ -132,6 +140,36 @@ const BillingManager = () => {
 
   const getPaymentMethodIcon = (brand: string) => {
     return <CreditCard className="w-4 h-4" />;
+  };
+
+  const handleExport = () => {
+    const selectedData = Object.entries(exportData)
+      .filter(([_, selected]) => selected)
+      .map(([key, _]) => key);
+
+    if (selectedData.length === 0) {
+      toast({
+        title: "Erreur d'export",
+        description: "Veuillez sélectionner au moins un type de données à exporter",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Simuler l'export
+    toast({
+      title: "Export en cours",
+      description: `Export ${exportFormat.toUpperCase()} des données de facturation en cours...`,
+    });
+
+    // Simuler un délai d'export
+    setTimeout(() => {
+      toast({
+        title: "Export terminé",
+        description: `Les données ont été exportées au format ${exportFormat.toUpperCase()}`,
+      });
+      setExportDialogOpen(false);
+    }, 2000);
   };
 
   return (
@@ -312,10 +350,130 @@ const BillingManager = () => {
               </div>
             </DialogContent>
           </Dialog>
-          <Button className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90">
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
+          <Dialog open={exportDialogOpen} onOpenChange={setExportDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90">
+                <Download className="w-4 h-4 mr-2" />
+                Export
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-gray-800 border-gray-700 text-[#FFF8F0] max-w-lg">
+              <DialogHeader>
+                <DialogTitle className="text-[#F6B800] flex items-center">
+                  <Download className="w-5 h-5 mr-2" />
+                  Exporter les Données
+                </DialogTitle>
+                <DialogDescription className="text-gray-400">
+                  Sélectionnez les données à exporter et le format souhaité
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-6 py-4">
+                {/* Format d'export */}
+                <div className="space-y-2">
+                  <Label className="text-gray-300">Format d'export</Label>
+                  <Select value={exportFormat} onValueChange={setExportFormat}>
+                    <SelectTrigger className="bg-gray-700 border-gray-600 text-[#FFF8F0]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-gray-800 border-gray-700 z-50">
+                      <SelectItem value="pdf">PDF</SelectItem>
+                      <SelectItem value="excel">Excel (.xlsx)</SelectItem>
+                      <SelectItem value="csv">CSV</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Période d'export */}
+                <div className="space-y-2">
+                  <Label className="text-gray-300">Période</Label>
+                  <Select value={exportPeriod} onValueChange={setExportPeriod}>
+                    <SelectTrigger className="bg-gray-700 border-gray-600 text-[#FFF8F0]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-gray-800 border-gray-700 z-50">
+                      <SelectItem value="current">Mois en cours</SelectItem>
+                      <SelectItem value="last-month">Mois dernier</SelectItem>
+                      <SelectItem value="quarter">Trimestre en cours</SelectItem>
+                      <SelectItem value="year">Année en cours</SelectItem>
+                      <SelectItem value="all">Toutes les données</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Données à exporter */}
+                <div className="space-y-4">
+                  <Label className="text-gray-300">Données à inclure</Label>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <Label className="text-gray-300">Factures</Label>
+                        <p className="text-sm text-gray-400">Historique des factures</p>
+                      </div>
+                      <Switch
+                        checked={exportData.invoices}
+                        onCheckedChange={(checked) => 
+                          setExportData(prev => ({ ...prev, invoices: checked }))
+                        }
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <Label className="text-gray-300">Paiements</Label>
+                        <p className="text-sm text-gray-400">Historique des paiements</p>
+                      </div>
+                      <Switch
+                        checked={exportData.payments}
+                        onCheckedChange={(checked) => 
+                          setExportData(prev => ({ ...prev, payments: checked }))
+                        }
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <Label className="text-gray-300">Résumé financier</Label>
+                        <p className="text-sm text-gray-400">Totaux et statistiques</p>
+                      </div>
+                      <Switch
+                        checked={exportData.summary}
+                        onCheckedChange={(checked) => 
+                          setExportData(prev => ({ ...prev, summary: checked }))
+                        }
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <Label className="text-gray-300">Informations de facturation</Label>
+                        <p className="text-sm text-gray-400">Coordonnées et paramètres</p>
+                      </div>
+                      <Switch
+                        checked={exportData.billingInfo}
+                        onCheckedChange={(checked) => 
+                          setExportData(prev => ({ ...prev, billingInfo: checked }))
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end space-x-3 pt-4 border-t border-gray-700">
+                  <Button 
+                    variant="outline" 
+                    className="border-gray-600 text-gray-300"
+                    onClick={() => setExportDialogOpen(false)}
+                  >
+                    Annuler
+                  </Button>
+                  <Button 
+                    className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90"
+                    onClick={handleExport}
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Exporter
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
