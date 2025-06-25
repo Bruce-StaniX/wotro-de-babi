@@ -7,11 +7,12 @@ const ScreenshotProtection = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (isPrivate) {
-      // Ajouter les styles de protection
-      document.body.style.webkitTouchCallout = 'none';
-      document.body.style.webkitUserSelect = 'none';
-      document.body.style.userSelect = 'none';
-      document.body.style.pointerEvents = 'auto';
+      // Ajouter les styles de protection avec accès par index pour éviter les erreurs TS
+      const bodyStyle = document.body.style as any;
+      bodyStyle.webkitTouchCallout = 'none';
+      bodyStyle.webkitUserSelect = 'none';
+      bodyStyle.userSelect = 'none';
+      bodyStyle.pointerEvents = 'auto';
       
       // Bloquer le clic droit
       const handleContextMenu = (e: MouseEvent) => {
@@ -35,9 +36,10 @@ const ScreenshotProtection = ({ children }: { children: React.ReactNode }) => {
 
       return () => {
         // Nettoyer les styles
-        document.body.style.webkitTouchCallout = '';
-        document.body.style.webkitUserSelect = '';
-        document.body.style.userSelect = '';
+        const bodyStyle = document.body.style as any;
+        bodyStyle.webkitTouchCallout = '';
+        bodyStyle.webkitUserSelect = '';
+        bodyStyle.userSelect = '';
         
         document.removeEventListener('contextmenu', handleContextMenu);
         document.removeEventListener('keydown', handleKeyDown);
