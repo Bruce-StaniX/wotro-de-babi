@@ -5,6 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
+import {
   MessageSquare,
   Send,
   Search,
@@ -14,7 +21,11 @@ import {
   CheckCheck,
   Phone,
   Video,
-  MoreVertical
+  MoreVertical,
+  Archive,
+  Flag,
+  UserX,
+  MessageCircle
 } from 'lucide-react';
 import MessageFiltersDialog, { MessageFilters } from './MessageFilters';
 
@@ -121,6 +132,53 @@ const HotelierMessaging = () => {
       // Logique d'envoi de message
       console.log('Sending message:', newMessage);
       setNewMessage('');
+    }
+  };
+
+  const handlePhoneCall = () => {
+    if (selectedConv) {
+      console.log('Initiating phone call with:', selectedConv.clientName);
+      // Simulation d'un appel téléphonique
+      alert(`Appel en cours avec ${selectedConv.clientName}...`);
+    }
+  };
+
+  const handleVideoCall = () => {
+    if (selectedConv) {
+      console.log('Initiating video call with:', selectedConv.clientName);
+      // Simulation d'un appel vidéo
+      alert(`Appel vidéo en cours avec ${selectedConv.clientName}...`);
+    }
+  };
+
+  const handleArchiveConversation = () => {
+    if (selectedConv) {
+      console.log('Archiving conversation:', selectedConv.id);
+      alert(`Conversation avec ${selectedConv.clientName} archivée`);
+    }
+  };
+
+  const handleFlagConversation = () => {
+    if (selectedConv) {
+      console.log('Flagging conversation:', selectedConv.id);
+      alert(`Conversation avec ${selectedConv.clientName} signalée`);
+    }
+  };
+
+  const handleBlockClient = () => {
+    if (selectedConv) {
+      console.log('Blocking client:', selectedConv.id);
+      const confirmed = confirm(`Êtes-vous sûr de vouloir bloquer ${selectedConv.clientName} ?`);
+      if (confirmed) {
+        alert(`${selectedConv.clientName} a été bloqué`);
+      }
+    }
+  };
+
+  const handleViewBookingDetails = () => {
+    if (selectedConv) {
+      console.log('Viewing booking details for:', selectedConv.bookingRef);
+      alert(`Détails de la réservation ${selectedConv.bookingRef}`);
     }
   };
 
@@ -277,15 +335,68 @@ const HotelierMessaging = () => {
                       </div>
                     </div>
                     <div className="flex items-center space-x-2">
-                      <Button variant="outline" size="sm" className="border-gray-600">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="border-gray-600 hover:bg-green-600/20 hover:border-green-500"
+                        onClick={handlePhoneCall}
+                        title="Appeler le client"
+                      >
                         <Phone className="w-4 h-4" />
                       </Button>
-                      <Button variant="outline" size="sm" className="border-gray-600">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="border-gray-600 hover:bg-blue-600/20 hover:border-blue-500"
+                        onClick={handleVideoCall}
+                        title="Appel vidéo"
+                      >
                         <Video className="w-4 h-4" />
                       </Button>
-                      <Button variant="outline" size="sm" className="border-gray-600">
-                        <MoreVertical className="w-4 h-4" />
-                      </Button>
+                      <ContextMenu>
+                        <ContextMenuTrigger asChild>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="border-gray-600 hover:bg-gray-600/20"
+                            title="Plus d'options"
+                          >
+                            <MoreVertical className="w-4 h-4" />
+                          </Button>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent className="bg-gray-800 border-gray-700 text-[#FFF8F0] z-[100]">
+                          <ContextMenuItem 
+                            onClick={handleViewBookingDetails}
+                            className="hover:bg-gray-700 cursor-pointer"
+                          >
+                            <MessageCircle className="w-4 h-4 mr-2" />
+                            Voir la réservation
+                          </ContextMenuItem>
+                          <ContextMenuSeparator className="bg-gray-600" />
+                          <ContextMenuItem 
+                            onClick={handleArchiveConversation}
+                            className="hover:bg-gray-700 cursor-pointer"
+                          >
+                            <Archive className="w-4 h-4 mr-2" />
+                            Archiver la conversation
+                          </ContextMenuItem>
+                          <ContextMenuItem 
+                            onClick={handleFlagConversation}
+                            className="hover:bg-gray-700 cursor-pointer"
+                          >
+                            <Flag className="w-4 h-4 mr-2" />
+                            Signaler la conversation
+                          </ContextMenuItem>
+                          <ContextMenuSeparator className="bg-gray-600" />
+                          <ContextMenuItem 
+                            onClick={handleBlockClient}
+                            className="hover:bg-red-600/20 text-red-400 cursor-pointer"
+                          >
+                            <UserX className="w-4 h-4 mr-2" />
+                            Bloquer le client
+                          </ContextMenuItem>
+                        </ContextMenuContent>
+                      </ContextMenu>
                     </div>
                   </div>
                 </CardHeader>
