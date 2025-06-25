@@ -25,6 +25,7 @@ import HotelierStats from '@/components/hotelier/HotelierStats';
 import SubscriptionManager from '@/components/hotelier/SubscriptionManager';
 import PromoManager from '@/components/hotelier/PromoManager';
 import HotelierMessaging from '@/components/hotelier/HotelierMessaging';
+import BillingManager from '@/components/hotelier/BillingManager';
 
 const HotelierDashboard = () => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -62,7 +63,7 @@ const HotelierDashboard = () => {
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-6 bg-gray-800 mb-8">
+          <TabsList className="grid w-full grid-cols-7 bg-gray-800 mb-8">
             <TabsTrigger value="overview" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
               <BarChart3 className="w-4 h-4 mr-2" />
               Vue d'ensemble
@@ -82,6 +83,10 @@ const HotelierDashboard = () => {
             <TabsTrigger value="subscription" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
               <CreditCard className="w-4 h-4 mr-2" />
               Abonnement
+            </TabsTrigger>
+            <TabsTrigger value="billing" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <CreditCard className="w-4 h-4 mr-2" />
+              Facturation
             </TabsTrigger>
             <TabsTrigger value="messages" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
               <MessageSquare className="w-4 h-4 mr-2" />
@@ -170,6 +175,10 @@ const HotelierDashboard = () => {
 
           <TabsContent value="subscription">
             <SubscriptionManager />
+          </TabsContent>
+
+          <TabsContent value="billing">
+            <BillingManager />
           </TabsContent>
 
           <TabsContent value="messages">

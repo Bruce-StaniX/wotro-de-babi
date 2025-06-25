@@ -1,0 +1,462 @@
+
+import React, { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  CreditCard,
+  Download,
+  Receipt,
+  AlertCircle,
+  CheckCircle,
+  Calendar,
+  DollarSign,
+  FileText,
+  Settings,
+  Plus,
+  Eye,
+  Mail
+} from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+const BillingManager = () => {
+  const [activeTab, setActiveTab] = useState('overview');
+  const [selectedPeriod, setSelectedPeriod] = useState('current');
+  const { toast } = useToast();
+
+  // Mock data for demonstration
+  const currentInvoice = {
+    id: 'INV-2024-006',
+    period: 'Juin 2024',
+    amount: 25000,
+    status: 'pending',
+    dueDate: '2024-07-01',
+    items: [
+      { description: 'Abonnement Premium', quantity: 1, price: 25000 }
+    ]
+  };
+
+  const invoiceHistory = [
+    { id: 'INV-2024-006', date: '2024-06-01', period: 'Juin 2024', amount: 25000, status: 'pending' },
+    { id: 'INV-2024-005', date: '2024-05-01', period: 'Mai 2024', amount: 25000, status: 'paid' },
+    { id: 'INV-2024-004', date: '2024-04-01', period: 'Avril 2024', amount: 25000, status: 'paid' },
+    { id: 'INV-2024-003', date: '2024-03-01', period: 'Mars 2024', amount: 25000, status: 'failed' },
+    { id: 'INV-2024-002', date: '2024-02-01', period: 'Février 2024', amount: 25000, status: 'paid' },
+    { id: 'INV-2024-001', date: '2024-01-01', period: 'Janvier 2024', amount: 25000, status: 'paid' }
+  ];
+
+  const paymentMethods = [
+    { id: 1, type: 'card', brand: 'Visa', last4: '4242', expiry: '12/25', isDefault: true },
+    { id: 2, type: 'card', brand: 'Mastercard', last4: '5555', expiry: '10/26', isDefault: false }
+  ];
+
+  const billingInfo = {
+    companyName: 'Hôtel Paradise',
+    email: 'contact@hotelparadise.ci',
+    phone: '+225 01 23 45 67 89',
+    address: 'Rue des Palmiers, Cocody',
+    city: 'Abidjan',
+    postalCode: '01 BP 1234',
+    country: 'Côte d\'Ivoire',
+    taxId: 'CI-123456789'
+  };
+
+  const handleDownloadInvoice = (invoiceId: string) => {
+    toast({
+      title: "Téléchargement en cours",
+      description: `Facture ${invoiceId} en cours de téléchargement...`,
+    });
+  };
+
+  const handleSendInvoice = (invoiceId: string) => {
+    toast({
+      title: "Facture envoyée",
+      description: `Facture ${invoiceId} envoyée par email`,
+    });
+  };
+
+  const handlePayInvoice = (invoiceId: string) => {
+    toast({
+      title: "Redirection vers le paiement",
+      description: "Vous allez être redirigé vers la page de paiement",
+    });
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'paid':
+        return <Badge className="bg-green-500 text-white">Payé</Badge>;
+      case 'pending':
+        return <Badge className="bg-yellow-500 text-white">En attente</Badge>;
+      case 'failed':
+        return <Badge className="bg-red-500 text-white">Échec</Badge>;
+      case 'overdue':
+        return <Badge className="bg-red-600 text-white">En retard</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
+  const getPaymentMethodIcon = (brand: string) => {
+    return <CreditCard className="w-4 h-4" />;
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-[#F6B800]">Facturation</h2>
+          <p className="text-gray-400">Gérez vos factures et moyens de paiement</p>
+        </div>
+        <div className="flex items-center space-x-3">
+          <Button variant="outline" className="border-gray-600 text-gray-300">
+            <Settings className="w-4 h-4 mr-2" />
+            Paramètres
+          </Button>
+          <Button className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90">
+            <Download className="w-4 h-4 mr-2" />
+            Export
+          </Button>
+        </div>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid w-full grid-cols-4 bg-gray-800">
+          <TabsTrigger value="overview" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+            <Receipt className="w-4 h-4 mr-2" />
+            Vue d'ensemble
+          </TabsTrigger>
+          <TabsTrigger value="invoices" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+            <FileText className="w-4 h-4 mr-2" />
+            Factures
+          </TabsTrigger>
+          <TabsTrigger value="payments" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+            <CreditCard className="w-4 h-4 mr-2" />
+            Moyens de paiement
+          </TabsTrigger>
+          <TabsTrigger value="billing-info" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+            <Settings className="w-4 h-4 mr-2" />
+            Informations
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="space-y-6">
+          {/* Facture courante */}
+          <Card className="bg-gray-800 border-gray-700">
+            <CardHeader>
+              <CardTitle className="text-[#F6B800] flex items-center">
+                <Receipt className="w-5 h-5 mr-2" />
+                Facture Courante
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center space-x-3">
+                    <span className="text-lg font-semibold text-[#FFF8F0]">{currentInvoice.id}</span>
+                    {getStatusBadge(currentInvoice.status)}
+                  </div>
+                  <p className="text-gray-400">{currentInvoice.period}</p>
+                  <p className="text-2xl font-bold text-[#F6B800]">
+                    {currentInvoice.amount.toLocaleString()} FCFA
+                  </p>
+                  <p className="text-sm text-gray-400">
+                    Échéance: {new Date(currentInvoice.dueDate).toLocaleDateString('fr-FR')}
+                  </p>
+                </div>
+                <div className="flex flex-col space-y-2">
+                  <Button 
+                    className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90"
+                    onClick={() => handlePayInvoice(currentInvoice.id)}
+                  >
+                    <CreditCard className="w-4 h-4 mr-2" />
+                    Payer maintenant
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="border-gray-600 text-gray-300"
+                    onClick={() => handleDownloadInvoice(currentInvoice.id)}
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Télécharger
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Résumé de facturation */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Card className="bg-gray-800 border-gray-700">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-400">Total payé (2024)</p>
+                    <p className="text-2xl font-bold text-green-400">125,000 FCFA</p>
+                  </div>
+                  <CheckCircle className="w-8 h-8 text-green-400" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-gray-800 border-gray-700">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-400">En attente</p>
+                    <p className="text-2xl font-bold text-yellow-400">25,000 FCFA</p>
+                  </div>
+                  <Calendar className="w-8 h-8 text-yellow-400" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-gray-800 border-gray-700">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-400">Prochaine facture</p>
+                    <p className="text-2xl font-bold text-[#F6B800]">01 Juil</p>
+                  </div>
+                  <AlertCircle className="w-8 h-8 text-[#F6B800]" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="invoices" className="space-y-6">
+          <Card className="bg-gray-800 border-gray-700">
+            <CardHeader>
+              <CardTitle className="text-[#F6B800] flex items-center justify-between">
+                <span className="flex items-center">
+                  <FileText className="w-5 h-5 mr-2" />
+                  Historique des Factures
+                </span>
+                <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
+                  <SelectTrigger className="w-48 bg-gray-700 border-gray-600">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="current">Période courante</SelectItem>
+                    <SelectItem value="2024">Année 2024</SelectItem>
+                    <SelectItem value="2023">Année 2023</SelectItem>
+                    <SelectItem value="all">Toutes les factures</SelectItem>
+                  </SelectContent>
+                </Select>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="text-gray-400">Facture</TableHead>
+                    <TableHead className="text-gray-400">Période</TableHead>
+                    <TableHead className="text-gray-400">Montant</TableHead>
+                    <TableHead className="text-gray-400">Statut</TableHead>
+                    <TableHead className="text-gray-400">Date</TableHead>
+                    <TableHead className="text-gray-400">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {invoiceHistory.map((invoice) => (
+                    <TableRow key={invoice.id}>
+                      <TableCell className="font-medium text-[#FFF8F0]">{invoice.id}</TableCell>
+                      <TableCell className="text-gray-300">{invoice.period}</TableCell>
+                      <TableCell className="text-[#F6B800] font-semibold">
+                        {invoice.amount.toLocaleString()} FCFA
+                      </TableCell>
+                      <TableCell>{getStatusBadge(invoice.status)}</TableCell>
+                      <TableCell className="text-gray-300">
+                        {new Date(invoice.date).toLocaleDateString('fr-FR')}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDownloadInvoice(invoice.id)}
+                          >
+                            <Download className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleSendInvoice(invoice.id)}
+                          >
+                            <Mail className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="payments" className="space-y-6">
+          <Card className="bg-gray-800 border-gray-700">
+            <CardHeader>
+              <CardTitle className="text-[#F6B800] flex items-center justify-between">
+                <span className="flex items-center">
+                  <CreditCard className="w-5 h-5 mr-2" />
+                  Moyens de Paiement
+                </span>
+                <Button className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Ajouter
+                </Button>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {paymentMethods.map((method) => (
+                <div key={method.id} className="flex items-center justify-between p-4 bg-gray-700/50 rounded-lg">
+                  <div className="flex items-center space-x-4">
+                    {getPaymentMethodIcon(method.brand)}
+                    <div>
+                      <div className="flex items-center space-x-2">
+                        <span className="font-medium text-[#FFF8F0]">
+                          {method.brand} •••• {method.last4}
+                        </span>
+                        {method.isDefault && (
+                          <Badge className="bg-[#F6B800] text-black">Défaut</Badge>
+                        )}
+                      </div>
+                      <p className="text-sm text-gray-400">Expire le {method.expiry}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Button variant="outline" size="sm" className="border-gray-600 text-gray-300">
+                      Modifier
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="border-red-600 text-red-400 hover:bg-red-600 hover:text-white"
+                    >
+                      Supprimer
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="billing-info" className="space-y-6">
+          <Card className="bg-gray-800 border-gray-700">
+            <CardHeader>
+              <CardTitle className="text-[#F6B800] flex items-center">
+                <Settings className="w-5 h-5 mr-2" />
+                Informations de Facturation
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="companyName" className="text-gray-300">Nom de l'entreprise</Label>
+                  <Input
+                    id="companyName"
+                    defaultValue={billingInfo.companyName}
+                    className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="text-gray-300">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    defaultValue={billingInfo.email}
+                    className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="phone" className="text-gray-300">Téléphone</Label>
+                  <Input
+                    id="phone"
+                    defaultValue={billingInfo.phone}
+                    className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="taxId" className="text-gray-300">Numéro fiscal</Label>
+                  <Input
+                    id="taxId"
+                    defaultValue={billingInfo.taxId}
+                    className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
+                  />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="address" className="text-gray-300">Adresse</Label>
+                <Input
+                  id="address"
+                  defaultValue={billingInfo.address}
+                  className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
+                />
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="city" className="text-gray-300">Ville</Label>
+                  <Input
+                    id="city"
+                    defaultValue={billingInfo.city}
+                    className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="postalCode" className="text-gray-300">Code postal</Label>
+                  <Input
+                    id="postalCode"
+                    defaultValue={billingInfo.postalCode}
+                    className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="country" className="text-gray-300">Pays</Label>
+                  <Select defaultValue="ci">
+                    <SelectTrigger className="bg-gray-700 border-gray-600 text-[#FFF8F0]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ci">Côte d'Ivoire</SelectItem>
+                      <SelectItem value="sn">Sénégal</SelectItem>
+                      <SelectItem value="ml">Mali</SelectItem>
+                      <SelectItem value="bf">Burkina Faso</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              
+              <div className="flex justify-end space-x-3 pt-4">
+                <Button variant="outline" className="border-gray-600 text-gray-300">
+                  Annuler
+                </Button>
+                <Button className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90">
+                  Enregistrer
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default BillingManager;
