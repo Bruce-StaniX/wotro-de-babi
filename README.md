@@ -1,73 +1,138 @@
-# Welcome to your Lovable project
 
-## Project info
+# Wotro de Babi - Système d'Authentification et RBAC
 
-**URL**: https://lovable.dev/projects/512c201a-2cc2-4505-ad16-9da5f99bb928
+## Architecture d'Authentification
 
-## How can I edit this code?
+### Rôles Disponibles
+- **super-admin** : Accès complet à toutes les fonctionnalités
+- **hotelier** : Accès au dashboard hôtelier (stats, tarifs, gestion)
+- **client** : Accès limité aux fonctionnalités clients
+- **support** : Accès en lecture seule au dashboard
 
-There are several ways of editing your application.
+### Fonctionnalités Implémentées
 
-**Use Lovable**
+#### 1. Authentification Supabase
+- Inscription/Connexion par email/mot de passe
+- Gestion automatique des sessions
+- Protection des routes sensibles
+- Redirection automatique selon les permissions
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/512c201a-2cc2-4505-ad16-9da5f99bb928) and start prompting.
+#### 2. Système de Rôles (RBAC)
+- Attribution automatique du rôle 'client' lors de l'inscription
+- Gestion des permissions par rôle
+- Fonctions PostgreSQL sécurisées pour la vérification des rôles
+- Policies RLS pour la sécurité des données
 
-Changes made via Lovable will be committed automatically to this repo.
+#### 3. Protection des Routes
+- Composant `RoleProtectedRoute` pour sécuriser les accès
+- Redirection automatique vers `/login` si non connecté
+- Redirection vers `/403` si rôle insuffisant
+- Gestion des états de chargement
 
-**Use your preferred IDE**
+## Installation et Configuration
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### 1. Variables d'Environnement
+Copiez le fichier `.env.example` vers `.env.local` et configurez vos variables :
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```bash
+cp .env.example .env.local
 ```
 
-**Edit a file directly in GitHub**
+### 2. Configuration Supabase
+Les tables et fonctions nécessaires sont déjà créées dans votre base de données Supabase.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### 3. Attribution des Rôles
+Pour attribuer des rôles à vos utilisateurs, connectez-vous en tant que super-admin et utilisez l'interface ou les fonctions utilitaires.
 
-**Use GitHub Codespaces**
+## Gestion des Rôles
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### Attribution Manuelle des Rôles
+```typescript
+import { setUserRole } from '@/utils/roleManagement';
 
-## What technologies are used for this project?
+// Attribuer le rôle hôtelier à un utilisateur
+await setUserRole('user-uuid', 'hotelier');
+```
 
-This project is built with:
+### Structure de la Base de Données
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+#### Table `user_roles`
+```sql
+- id (UUID, Primary Key)
+- user_id (UUID, Foreign Key vers auth.users)
+- role (app_role ENUM)
+- created_at (Timestamp)
+- updated_at (Timestamp)
+```
 
-## How can I deploy this project?
+#### Fonctions PostgreSQL
+- `has_role(user_id, role)` : Vérifie si un utilisateur a un rôle spécifique
+- `get_user_role(user_id)` : Récupère le rôle d'un utilisateur
+- `handle_new_user()` : Trigger pour attribuer le rôle 'client' aux nouveaux utilisateurs
 
-Simply open [Lovable](https://lovable.dev/projects/512c201a-2cc2-4505-ad16-9da5f99bb928) and click on Share -> Publish.
+## Sécurité
 
-## Can I connect a custom domain to my Lovable project?
+### Row Level Security (RLS)
+- Toutes les tables sensibles sont protégées par RLS
+- Les utilisateurs ne peuvent voir que leurs propres données
+- Les super-admins ont accès à toutes les données
 
-Yes, you can!
+### Protection des Routes
+- Route `/hotelier` : Accès limité aux rôles 'super-admin' et 'hotelier'
+- Routes publiques : Accessibles à tous
+- Routes privées : Nécessitent une authentification
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Tests
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+### Tests d'Authentification
+- Connexion/Déconnexion
+- Inscription de nouveaux utilisateurs
+- Vérification des rôles
+
+### Tests de Protection des Routes
+- Accès autorisé/refusé selon les rôles
+- Redirections appropriées
+- Gestion des états de chargement
+
+## Configuration URL Supabase
+
+### Important pour l'Authentification
+Dans votre dashboard Supabase, configurez :
+
+1. **Authentication > URL Configuration**
+   - Site URL : `http://localhost:5173` (développement) ou votre domaine (production)
+   - Redirect URLs : Ajoutez toutes les URLs autorisées
+
+2. **Confirm Email** (optionnel)
+   - Désactivez cette option en développement pour accélérer les tests
+
+## Utilisation
+
+### Connexion
+1. Accédez à `/login`
+2. Créez un compte ou connectez-vous
+3. Vous serez automatiquement redirigé selon vos permissions
+
+### Accès au Dashboard Hôtelier
+1. Connectez-vous avec un compte
+2. Contactez un administrateur pour obtenir le rôle 'hotelier'
+3. Accédez à `/hotelier`
+
+### Gestion des Erreurs
+- **403 Forbidden** : Rôle insuffisant
+- **Redirection vers /login** : Non authentifié
+- **Messages d'erreur** : Affichage des erreurs d'authentification
+
+## Déploiement
+
+### Variables d'Environnement Production
+```bash
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_SITE_URL=https://your-domain.com
+```
+
+### Configuration Supabase Production
+1. Mettez à jour les Redirect URLs dans le dashboard Supabase
+2. Configurez les domaines autorisés
+3. Vérifiez les policies RLS

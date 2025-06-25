@@ -1,0 +1,160 @@
+
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Eye, EyeOff } from 'lucide-react';
+
+const Login = () => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [isSignUp, setIsSignUp] = useState(false);
+  const { signIn, signUp, user } = useAuth();
+  const navigate = useNavigate();
+
+  // Redirect if already logged in
+  if (user) {
+    navigate('/');
+    return null;
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const result = isSignUp 
+        ? await signUp(email, password)
+        : await signIn(email, password);
+
+      if (result.error) {
+        setError(result.error);
+      } else {
+        if (isSignUp) {
+          setError('');
+          alert('Inscription réussie ! Vérifiez votre email pour confirmer votre compte.');
+        } else {
+          navigate('/');
+        }
+      }
+    } catch (err) {
+      setError('Une erreur inattendue s\'est produite');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#121212] flex items-center justify-center px-4">
+      <Card className="w-full max-w-md bg-gray-800 border-gray-700">
+        <CardHeader>
+          <div className="text-center mb-4">
+            <img 
+              src="/lovable-uploads/f7451733-011d-49ee-9e16-6f2290900ae1.png" 
+              alt="Wotro de Babi" 
+              className="h-12 w-auto mx-auto mb-2"
+            />
+            <h1 className="text-2xl font-bold text-[#F6B800]">Wotro de Babi</h1>
+          </div>
+          <CardTitle className="text-center text-[#FFF8F0]">
+            {isSignUp ? 'Créer un compte' : 'Connexion'}
+          </CardTitle>
+          <CardDescription className="text-center text-gray-400">
+            {isSignUp 
+              ? 'Rejoignez notre plateforme'
+              : 'Connectez-vous à votre compte'
+            }
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-[#FFF8F0]">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
+                placeholder="votre@email.com"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-[#FFF8F0]">Mot de passe</Label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="bg-gray-700 border-gray-600 text-[#FFF8F0] pr-10"
+                  placeholder="Votre mot de passe"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4 text-gray-400" />
+                  ) : (
+                    <Eye className="h-4 w-4 text-gray-400" />
+                  )}
+                </Button>
+              </div>
+            </div>
+            
+            {error && (
+              <Alert className="bg-red-900 border-red-700">
+                <AlertDescription className="text-red-200">
+                  {error}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <Button
+              type="submit"
+              className="w-full bg-[#F6B800] hover:bg-[#E5A700] text-black"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Chargement...' : (isSignUp ? 'S\'inscrire' : 'Se connecter')}
+            </Button>
+          </form>
+
+          <div className="mt-4 text-center">
+            <Button
+              variant="link"
+              onClick={() => setIsSignUp(!isSignUp)}
+              className="text-[#F6B800] hover:text-[#E5A700]"
+            >
+              {isSignUp 
+                ? 'Déjà un compte ? Se connecter'
+                : 'Pas de compte ? S\'inscrire'
+              }
+            </Button>
+          </div>
+
+          <div className="mt-4 text-center">
+            <Link to="/" className="text-gray-400 hover:text-[#F6B800] text-sm">
+              ← Retour à l'accueil
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default Login;

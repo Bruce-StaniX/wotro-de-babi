@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Award, Building2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PrivacyModeSelector from './PrivacyModeSelector';
+import { AuthButton } from './auth/AuthButton';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -46,6 +47,8 @@ const Header = () => {
           <div className="ml-4 flex-shrink-0">
             <PrivacyModeSelector />
           </div>
+          
+          <AuthButton />
         </div>
       </div>
     </header>

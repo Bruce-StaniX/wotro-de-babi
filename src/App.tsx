@@ -7,6 +7,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ScreenshotProtection from "@/components/ScreenshotProtection";
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import { PerformanceMonitor } from "@/components/analytics/PerformanceMonitor";
+import { AuthProvider } from "@/hooks/useAuth";
+import { RoleProtectedRoute } from "@/components/auth/RoleProtectedRoute";
 import Index from "./pages/Index";
 import HotelDetails from "./pages/HotelDetails";
 import About from "./pages/About";
@@ -17,35 +19,48 @@ import BookingEnhanced from "./pages/BookingEnhanced";
 import BookingConfirmation from "./pages/BookingConfirmation";
 import Gamification from "./pages/Gamification";
 import HotelierDashboard from "./pages/HotelierDashboard";
+import Login from "./pages/Login";
+import Forbidden from "./pages/Forbidden";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <AnalyticsProvider>
-      <TooltipProvider>
-        <ScreenshotProtection>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/hotel/:id" element={<HotelDetails />} />
-              <Route path="/booking/:id" element={<BookingEnhanced />} />
-              <Route path="/booking-confirmation" element={<BookingConfirmation />} />
-              <Route path="/gamification" element={<Gamification />} />
-              <Route path="/hotelier" element={<HotelierDashboard />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/terms" element={<TermsOfService />} />
-              <Route path="/privacy" element={<PrivacyPolicy />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-            <PerformanceMonitor />
-          </BrowserRouter>
-        </ScreenshotProtection>
-      </TooltipProvider>
-    </AnalyticsProvider>
+    <AuthProvider>
+      <AnalyticsProvider>
+        <TooltipProvider>
+          <ScreenshotProtection>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/hotel/:id" element={<HotelDetails />} />
+                <Route path="/booking/:id" element={<BookingEnhanced />} />
+                <Route path="/booking-confirmation" element={<BookingConfirmation />} />
+                <Route path="/gamification" element={<Gamification />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/403" element={<Forbidden />} />
+                <Route 
+                  path="/hotelier" 
+                  element={
+                    <RoleProtectedRoute allowedRoles={['super-admin', 'hotelier']}>
+                      <HotelierDashboard />
+                    </RoleProtectedRoute>
+                  } 
+                />
+                <Route path="/about" element={<About />} />
+                <Route path="/terms" element={<TermsOfService />} />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+              <PerformanceMonitor />
+            </BrowserRouter>
+          </ScreenshotProtection>
+        </TooltipProvider>
+      </AnalyticsProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 
