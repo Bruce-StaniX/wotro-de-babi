@@ -5,6 +5,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ScreenshotProtection from "@/components/ScreenshotProtection";
+import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
+import { PerformanceMonitor } from "@/components/analytics/PerformanceMonitor";
 import Index from "./pages/Index";
 import HotelDetails from "./pages/HotelDetails";
 import About from "./pages/About";
@@ -21,26 +23,29 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <ScreenshotProtection>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/hotel/:id" element={<HotelDetails />} />
-            <Route path="/booking/:id" element={<BookingEnhanced />} />
-            <Route path="/booking-confirmation" element={<BookingConfirmation />} />
-            <Route path="/gamification" element={<Gamification />} />
-            <Route path="/hotelier" element={<HotelierDashboard />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/terms" element={<TermsOfService />} />
-            <Route path="/privacy" element={<PrivacyPolicy />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </ScreenshotProtection>
-    </TooltipProvider>
+    <AnalyticsProvider>
+      <TooltipProvider>
+        <ScreenshotProtection>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/hotel/:id" element={<HotelDetails />} />
+              <Route path="/booking/:id" element={<BookingEnhanced />} />
+              <Route path="/booking-confirmation" element={<BookingConfirmation />} />
+              <Route path="/gamification" element={<Gamification />} />
+              <Route path="/hotelier" element={<HotelierDashboard />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/terms" element={<TermsOfService />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+            <PerformanceMonitor />
+          </BrowserRouter>
+        </ScreenshotProtection>
+      </TooltipProvider>
+    </AnalyticsProvider>
   </QueryClientProvider>
 );
 
