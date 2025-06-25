@@ -58,6 +58,30 @@ const BillingManager = () => {
     { id: 1, type: 'card', brand: 'Visa', last4: '4242', expiry: '12/25', isDefault: true },
     { id: 2, type: 'card', brand: 'Mastercard', last4: '5555', expiry: '10/26', isDefault: false }
   ]);
+
+  // État pour les informations de facturation
+  const [billingInfo, setBillingInfo] = useState({
+    companyName: 'Hôtel Paradise',
+    email: 'contact@hotelparadise.ci',
+    phone: '+225 01 23 45 67 89',
+    address: 'Rue des Palmiers, Cocody',
+    city: 'Abidjan',
+    postalCode: '01 BP 1234',
+    country: 'ci',
+    taxId: 'CI-123456789'
+  });
+
+  const [originalBillingInfo, setOriginalBillingInfo] = useState({
+    companyName: 'Hôtel Paradise',
+    email: 'contact@hotelparadise.ci',
+    phone: '+225 01 23 45 67 89',
+    address: 'Rue des Palmiers, Cocody',
+    city: 'Abidjan',
+    postalCode: '01 BP 1234',
+    country: 'ci',
+    taxId: 'CI-123456789'
+  });
+
   const { toast } = useToast();
 
   // Mock data for demonstration
@@ -80,17 +104,6 @@ const BillingManager = () => {
     { id: 'INV-2024-002', date: '2024-02-01', period: 'Février 2024', amount: 25000, status: 'paid' },
     { id: 'INV-2024-001', date: '2024-01-01', period: 'Janvier 2024', amount: 25000, status: 'paid' }
   ];
-
-  const billingInfo = {
-    companyName: 'Hôtel Paradise',
-    email: 'contact@hotelparadise.ci',
-    phone: '+225 01 23 45 67 89',
-    address: 'Rue des Palmiers, Cocody',
-    city: 'Abidjan',
-    postalCode: '01 BP 1234',
-    country: 'Côte d\'Ivoire',
-    taxId: 'CI-123456789'
-  };
 
   const handleDownloadInvoice = (invoiceId: string) => {
     toast({
@@ -147,6 +160,57 @@ const BillingManager = () => {
       title: "Moyen de paiement supprimé",
       description: "Le moyen de paiement a été retiré de votre compte",
     });
+  };
+
+  // Nouvelles fonctions pour gérer les informations de facturation
+  const handleBillingInfoChange = (field: string, value: string) => {
+    setBillingInfo(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleCancelBillingChanges = () => {
+    setBillingInfo({ ...originalBillingInfo });
+    toast({
+      title: "Modifications annulées",
+      description: "Les modifications ont été annulées",
+    });
+  };
+
+  const handleSaveBillingInfo = () => {
+    // Validation simple
+    if (!billingInfo.companyName.trim() || !billingInfo.email.trim()) {
+      toast({
+        title: "Erreur de validation",
+        description: "Le nom de l'entreprise et l'email sont obligatoires",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validation de l'email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(billingInfo.email)) {
+      toast({
+        title: "Erreur de validation",
+        description: "Veuillez saisir une adresse email valide",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Simulation de la sauvegarde
+    setOriginalBillingInfo({ ...billingInfo });
+    toast({
+      title: "Informations sauvegardées",
+      description: "Vos informations de facturation ont été mises à jour avec succès",
+    });
+  };
+
+  // Fonction pour vérifier s'il y a des modifications
+  const hasUnsavedChanges = () => {
+    return JSON.stringify(billingInfo) !== JSON.stringify(originalBillingInfo);
   };
 
   const getStatusBadge = (status: string) => {
@@ -749,24 +813,35 @@ const BillingManager = () => {
               <CardTitle className="text-[#F6B800] flex items-center">
                 <Settings className="w-5 h-5 mr-2" />
                 Informations de Facturation
+                {hasUnsavedChanges() && (
+                  <Badge variant="outline" className="ml-2 text-yellow-400 border-yellow-400">
+                    Modifications non sauvegardées
+                  </Badge>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="companyName" className="text-gray-300">Nom de l'entreprise</Label>
+                  <Label htmlFor="companyName" className="text-gray-300">
+                    Nom de l'entreprise <span className="text-red-400">*</span>
+                  </Label>
                   <Input
                     id="companyName"
-                    defaultValue={billingInfo.companyName}
+                    value={billingInfo.companyName}
+                    onChange={(e) => handleBillingInfoChange('companyName', e.target.value)}
                     className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-gray-300">Email</Label>
+                  <Label htmlFor="email" className="text-gray-300">
+                    Email <span className="text-red-400">*</span>
+                  </Label>
                   <Input
                     id="email"
                     type="email"
-                    defaultValue={billingInfo.email}
+                    value={billingInfo.email}
+                    onChange={(e) => handleBillingInfoChange('email', e.target.value)}
                     className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
                   />
                 </div>
@@ -774,7 +849,8 @@ const BillingManager = () => {
                   <Label htmlFor="phone" className="text-gray-300">Téléphone</Label>
                   <Input
                     id="phone"
-                    defaultValue={billingInfo.phone}
+                    value={billingInfo.phone}
+                    onChange={(e) => handleBillingInfoChange('phone', e.target.value)}
                     className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
                   />
                 </div>
@@ -782,7 +858,8 @@ const BillingManager = () => {
                   <Label htmlFor="taxId" className="text-gray-300">Numéro fiscal</Label>
                   <Input
                     id="taxId"
-                    defaultValue={billingInfo.taxId}
+                    value={billingInfo.taxId}
+                    onChange={(e) => handleBillingInfoChange('taxId', e.target.value)}
                     className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
                   />
                 </div>
@@ -792,7 +869,8 @@ const BillingManager = () => {
                 <Label htmlFor="address" className="text-gray-300">Adresse</Label>
                 <Input
                   id="address"
-                  defaultValue={billingInfo.address}
+                  value={billingInfo.address}
+                  onChange={(e) => handleBillingInfoChange('address', e.target.value)}
                   className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
                 />
               </div>
@@ -802,7 +880,8 @@ const BillingManager = () => {
                   <Label htmlFor="city" className="text-gray-300">Ville</Label>
                   <Input
                     id="city"
-                    defaultValue={billingInfo.city}
+                    value={billingInfo.city}
+                    onChange={(e) => handleBillingInfoChange('city', e.target.value)}
                     className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
                   />
                 </div>
@@ -810,13 +889,14 @@ const BillingManager = () => {
                   <Label htmlFor="postalCode" className="text-gray-300">Code postal</Label>
                   <Input
                     id="postalCode"
-                    defaultValue={billingInfo.postalCode}
+                    value={billingInfo.postalCode}
+                    onChange={(e) => handleBillingInfoChange('postalCode', e.target.value)}
                     className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="country" className="text-gray-300">Pays</Label>
-                  <Select defaultValue="ci">
+                  <Select value={billingInfo.country} onValueChange={(value) => handleBillingInfoChange('country', value)}>
                     <SelectTrigger className="bg-gray-700 border-gray-600 text-[#FFF8F0]">
                       <SelectValue />
                     </SelectTrigger>
@@ -831,10 +911,19 @@ const BillingManager = () => {
               </div>
               
               <div className="flex justify-end space-x-3 pt-4">
-                <Button variant="outline" className="border-gray-600 text-gray-300">
+                <Button 
+                  variant="outline" 
+                  className="border-gray-600 text-gray-300"
+                  onClick={handleCancelBillingChanges}
+                  disabled={!hasUnsavedChanges()}
+                >
                   Annuler
                 </Button>
-                <Button className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90">
+                <Button 
+                  className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90"
+                  onClick={handleSaveBillingInfo}
+                  disabled={!hasUnsavedChanges()}
+                >
                   Enregistrer
                 </Button>
               </div>
