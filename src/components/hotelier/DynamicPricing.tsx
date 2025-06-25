@@ -1,22 +1,48 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Calendar, Clock, TrendingUp, Settings, Plus, Edit, Trash2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const DynamicPricing = () => {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedHotel, setSelectedHotel] = useState('1');
+  const [isConfigDialogOpen, setIsConfigDialogOpen] = useState(false);
+  const [editingRule, setEditingRule] = useState(null);
+  const [newRule, setNewRule] = useState({
+    name: '',
+    type: 'demand',
+    condition: '',
+    multiplier: '1.0',
+    description: '',
+    active: true
+  });
+
+  const { toast } = useToast();
 
   const hotels = [
     { id: '1', name: 'Villa Prestige Cocody', basePrice: 15000 },
     { id: '2', name: 'Relax Inn Plateau', basePrice: 12000 }
   ];
 
-  const pricingRules = [
+  const [pricingRules, setPricingRules] = useState([
     {
       id: '1',
       name: 'Week-end Premium',
@@ -44,7 +70,7 @@ const DynamicPricing = () => {
       active: false,
       description: 'Réduction de 20% après 22h'
     }
-  ];
+  ]);
 
   const timeSlots = [
     { time: '10:00', basePrice: 15000, dynamicPrice: 15000, status: 'available', demand: 'low' },
@@ -76,6 +102,63 @@ const DynamicPricing = () => {
     }
   };
 
+  const handleCreateRule = () => {
+    if (!newRule.name || !newRule.condition || !newRule.multiplier) {
+      toast({
+        title: "Erreur de validation",
+        description: "Veuillez remplir tous les champs obligatoires.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const rule = {
+      id: Date.now().toString(),
+      ...newRule,
+      multiplier: parseFloat(newRule.multiplier)
+    };
+
+    setPricingRules(prev => [...prev, rule]);
+    setNewRule({
+      name: '',
+      type: 'demand',
+      condition: '',
+      multiplier: '1.0',
+      description: '',
+      active: true
+    });
+    setIsConfigDialogOpen(false);
+
+    toast({
+      title: "Règle créée",
+      description: `La règle "${rule.name}" a été ajoutée avec succès.`,
+    });
+  };
+
+  const handleToggleRule = (ruleId) => {
+    setPricingRules(prev =>
+      prev.map(rule =>
+        rule.id === ruleId ? { ...rule, active: !rule.active } : rule
+      )
+    );
+    
+    const rule = pricingRules.find(r => r.id === ruleId);
+    toast({
+      title: "Règle mise à jour",
+      description: `La règle "${rule.name}" a été ${rule.active ? 'désactivée' : 'activée'}.`,
+    });
+  };
+
+  const handleDeleteRule = (ruleId) => {
+    const rule = pricingRules.find(r => r.id === ruleId);
+    setPricingRules(prev => prev.filter(r => r.id !== ruleId));
+    
+    toast({
+      title: "Règle supprimée",
+      description: `La règle "${rule.name}" a été supprimée.`,
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -83,10 +166,149 @@ const DynamicPricing = () => {
           <h2 className="text-2xl font-bold text-[#F6B800]">Tarification Dynamique</h2>
           <p className="text-gray-400">Optimisez vos prix en temps réel selon la demande</p>
         </div>
-        <Button className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90">
-          <Settings className="w-4 h-4 mr-2" />
-          Configurer les règles
-        </Button>
+        <Dialog open={isConfigDialogOpen} onOpenChange={setIsConfigDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90">
+              <Settings className="w-4 h-4 mr-2" />
+              Configurer les règles
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="bg-gray-800 border-gray-700 max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="text-[#F6B800]">Configuration des Règles de Tarification</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-6">
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-[#FFF8F0]">Créer une nouvelle règle</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="rule-name" className="text-[#FFF8F0]">Nom de la règle</Label>
+                    <Input
+                      id="rule-name"
+                      className="bg-gray-700 border-gray-600"
+                      value={newRule.name}
+                      onChange={(e) => setNewRule(prev => ({ ...prev, name: e.target.value }))}
+                      placeholder="ex: Promotion matinale"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="rule-type" className="text-[#FFF8F0]">Type de règle</Label>
+                    <Select value={newRule.type} onValueChange={(value) => setNewRule(prev => ({ ...prev, type: value }))}>
+                      <SelectTrigger className="bg-gray-700 border-gray-600">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-gray-800 border-gray-700">
+                        <SelectItem value="demand">Basée sur la demande</SelectItem>
+                        <SelectItem value="time">Basée sur l'heure</SelectItem>
+                        <SelectItem value="weekly">Basée sur les jours</SelectItem>
+                        <SelectItem value="seasonal">Saisonnière</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="rule-condition" className="text-[#FFF8F0]">Condition</Label>
+                    <Input
+                      id="rule-condition"
+                      className="bg-gray-700 border-gray-600"
+                      value={newRule.condition}
+                      onChange={(e) => setNewRule(prev => ({ ...prev, condition: e.target.value }))}
+                      placeholder="ex: morning, weekend, high_demand"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="rule-multiplier" className="text-[#FFF8F0]">Multiplicateur</Label>
+                    <Input
+                      id="rule-multiplier"
+                      type="number"
+                      step="0.1"
+                      min="0.1"
+                      max="3"
+                      className="bg-gray-700 border-gray-600"
+                      value={newRule.multiplier}
+                      onChange={(e) => setNewRule(prev => ({ ...prev, multiplier: e.target.value }))}
+                      placeholder="1.0"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="rule-description" className="text-[#FFF8F0]">Description</Label>
+                  <Input
+                    id="rule-description"
+                    className="bg-gray-700 border-gray-600"
+                    value={newRule.description}
+                    onChange={(e) => setNewRule(prev => ({ ...prev, description: e.target.value }))}
+                    placeholder="Description de la règle"
+                  />
+                </div>
+
+                <div className="flex justify-end space-x-2">
+                  <Button variant="outline" onClick={() => setIsConfigDialogOpen(false)}>
+                    Annuler
+                  </Button>
+                  <Button
+                    className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90"
+                    onClick={handleCreateRule}
+                  >
+                    Créer la règle
+                  </Button>
+                </div>
+              </div>
+
+              <div className="border-t border-gray-700 pt-4">
+                <h3 className="text-lg font-semibold text-[#FFF8F0] mb-4">Règles existantes</h3>
+                <div className="space-y-3 max-h-64 overflow-y-auto">
+                  {pricingRules.map((rule) => (
+                    <div
+                      key={rule.id}
+                      className={`p-3 rounded-lg border ${
+                        rule.active ? 'border-green-500 bg-green-500/5' : 'border-gray-600 bg-gray-700/50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-2">
+                            <h4 className="font-medium text-[#FFF8F0]">{rule.name}</h4>
+                            <Badge
+                              className={rule.active ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}
+                            >
+                              {rule.active ? 'Actif' : 'Inactif'}
+                            </Badge>
+                            <Badge variant="outline" className="border-gray-600 text-gray-300">
+                              {rule.multiplier > 1 ? '+' : ''}{((rule.multiplier - 1) * 100).toFixed(0)}%
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-gray-400 mt-1">{rule.description}</p>
+                        </div>
+                        <div className="flex space-x-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleToggleRule(rule.id)}
+                            className="text-gray-400 hover:text-[#F6B800] h-8 w-8 p-0"
+                          >
+                            <Settings className="w-3 h-3" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDeleteRule(rule.id)}
+                            className="text-gray-400 hover:text-red-400 h-8 w-8 p-0"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Sélection hôtel et date */}
@@ -217,7 +439,11 @@ const DynamicPricing = () => {
               <TrendingUp className="w-5 h-5 mr-2" />
               Règles de tarification
             </CardTitle>
-            <Button variant="outline" className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black">
+            <Button 
+              variant="outline" 
+              className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black"
+              onClick={() => setIsConfigDialogOpen(true)}
+            >
               <Plus className="w-4 h-4 mr-2" />
               Ajouter une règle
             </Button>
@@ -248,10 +474,20 @@ const DynamicPricing = () => {
                     <p className="text-sm text-gray-400 mt-1">{rule.description}</p>
                   </div>
                   <div className="flex space-x-2">
-                    <Button variant="ghost" size="sm" className="text-gray-400 hover:text-[#F6B800]">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="text-gray-400 hover:text-[#F6B800]"
+                      onClick={() => handleToggleRule(rule.id)}
+                    >
                       <Edit className="w-4 h-4" />
                     </Button>
-                    <Button variant="ghost" size="sm" className="text-gray-400 hover:text-red-400">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="text-gray-400 hover:text-red-400"
+                      onClick={() => handleDeleteRule(rule.id)}
+                    >
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
