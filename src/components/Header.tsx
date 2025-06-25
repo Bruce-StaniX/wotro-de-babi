@@ -14,12 +14,12 @@ const Header = ({ discreteMode, onToggleDiscreteMode }: HeaderProps) => {
         <img 
           src="/lovable-uploads/f7451733-011d-49ee-9e16-6f2290900ae1.png" 
           alt="Wotro de Babi" 
-          className="h-12 w-auto"
+          className="h-16 w-auto flex-1 object-contain max-w-md"
         />
         <Button
           onClick={onToggleDiscreteMode}
           variant={discreteMode ? "default" : "outline"}
-          className={`${
+          className={`ml-4 flex-shrink-0 ${
             discreteMode 
               ? 'bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90' 
               : 'border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-[#121212]'
