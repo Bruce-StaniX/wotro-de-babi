@@ -14,7 +14,7 @@ const Header = ({ discreteMode, onToggleDiscreteMode }: HeaderProps) => {
         <img 
           src="/lovable-uploads/f7451733-011d-49ee-9e16-6f2290900ae1.png" 
           alt="Wotro de Babi" 
-          className="h-8 w-auto"
+          className="h-12 w-auto"
         />
         <Button
           onClick={onToggleDiscreteMode}
