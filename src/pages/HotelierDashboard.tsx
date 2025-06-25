@@ -1,0 +1,184 @@
+
+import React, { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import {
+  Building2,
+  Calendar,
+  BarChart3,
+  CreditCard,
+  Megaphone,
+  MessageSquare,
+  Plus,
+  Settings,
+  TrendingUp,
+  Users,
+  Eye,
+  Clock,
+  DollarSign
+} from 'lucide-react';
+import HotelManagement from '@/components/hotelier/HotelManagement';
+import DynamicPricing from '@/components/hotelier/DynamicPricing';
+import HotelierStats from '@/components/hotelier/HotelierStats';
+import SubscriptionManager from '@/components/hotelier/SubscriptionManager';
+import PromoManager from '@/components/hotelier/PromoManager';
+import HotelierMessaging from '@/components/hotelier/HotelierMessaging';
+
+const HotelierDashboard = () => {
+  const [activeTab, setActiveTab] = useState('overview');
+
+  // Mock data for demonstration
+  const stats = {
+    totalViews: 1247,
+    totalBookings: 89,
+    revenue: 2850000,
+    averageRating: 4.6,
+    conversionRate: 7.1
+  };
+
+  return (
+    <div className="min-h-screen bg-[#121212] text-[#FFF8F0]">
+      <div className="border-b border-gray-800 bg-[#1A1A1A]">
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-[#F6B800]">Espace Hôtelier</h1>
+              <p className="text-gray-400 mt-1">Gérez vos établissements et maximisez vos revenus</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Badge variant="outline" className="border-green-500 text-green-400">
+                Plan Premium
+              </Badge>
+              <Button variant="outline" className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black">
+                <Settings className="w-4 h-4 mr-2" />
+                Paramètres
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-6 bg-gray-800 mb-8">
+            <TabsTrigger value="overview" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <BarChart3 className="w-4 h-4 mr-2" />
+              Vue d'ensemble
+            </TabsTrigger>
+            <TabsTrigger value="hotels" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <Building2 className="w-4 h-4 mr-2" />
+              Établissements
+            </TabsTrigger>
+            <TabsTrigger value="pricing" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <Calendar className="w-4 h-4 mr-2" />
+              Tarification
+            </TabsTrigger>
+            <TabsTrigger value="promos" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <Megaphone className="w-4 h-4 mr-2" />
+              Promotions
+            </TabsTrigger>
+            <TabsTrigger value="subscription" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <CreditCard className="w-4 h-4 mr-2" />
+              Abonnement
+            </TabsTrigger>
+            <TabsTrigger value="messages" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <MessageSquare className="w-4 h-4 mr-2" />
+              Messages
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="space-y-6">
+            {/* Quick Stats */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+              <Card className="bg-gray-800 border-gray-700">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-400">Vues totales</p>
+                      <p className="text-2xl font-bold text-[#F6B800]">{stats.totalViews.toLocaleString()}</p>
+                    </div>
+                    <Eye className="w-8 h-8 text-blue-400" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gray-800 border-gray-700">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-400">Réservations</p>
+                      <p className="text-2xl font-bold text-[#F6B800]">{stats.totalBookings}</p>
+                    </div>
+                    <Calendar className="w-8 h-8 text-green-400" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gray-800 border-gray-700">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-400">Revenus</p>
+                      <p className="text-2xl font-bold text-[#F6B800]">{stats.revenue.toLocaleString()} FCFA</p>
+                    </div>
+                    <DollarSign className="w-8 h-8 text-yellow-400" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gray-800 border-gray-700">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-400">Note moyenne</p>
+                      <p className="text-2xl font-bold text-[#F6B800]">{stats.averageRating}/5</p>
+                    </div>
+                    <TrendingUp className="w-8 h-8 text-purple-400" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gray-800 border-gray-700">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-400">Conversion</p>
+                      <p className="text-2xl font-bold text-[#F6B800]">{stats.conversionRate}%</p>
+                    </div>
+                    <Users className="w-8 h-8 text-red-400" />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <HotelierStats />
+          </TabsContent>
+
+          <TabsContent value="hotels">
+            <HotelManagement />
+          </TabsContent>
+
+          <TabsContent value="pricing">
+            <DynamicPricing />
+          </TabsContent>
+
+          <TabsContent value="promos">
+            <PromoManager />
+          </TabsContent>
+
+          <TabsContent value="subscription">
+            <SubscriptionManager />
+          </TabsContent>
+
+          <TabsContent value="messages">
+            <HotelierMessaging />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
+
+export default HotelierDashboard;

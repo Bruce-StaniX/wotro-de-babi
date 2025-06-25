@@ -14,6 +14,7 @@ import Booking from "./pages/Booking";
 import BookingEnhanced from "./pages/BookingEnhanced";
 import BookingConfirmation from "./pages/BookingConfirmation";
 import Gamification from "./pages/Gamification";
+import HotelierDashboard from "./pages/HotelierDashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -31,6 +32,7 @@ const App = () => (
             <Route path="/booking/:id" element={<BookingEnhanced />} />
             <Route path="/booking-confirmation" element={<BookingConfirmation />} />
             <Route path="/gamification" element={<Gamification />} />
+            <Route path="/hotelier" element={<HotelierDashboard />} />
             <Route path="/about" element={<About />} />
             <Route path="/terms" element={<TermsOfService />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
