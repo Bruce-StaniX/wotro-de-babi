@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import {
   CreditCard,
@@ -148,12 +149,15 @@ const BillingManager = () => {
                 Paramètres
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-gray-800 border-gray-700 text-[#FFF8F0] max-w-2xl">
+            <DialogContent className="bg-gray-800 border-gray-700 text-[#FFF8F0] max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="text-[#F6B800] flex items-center">
                   <Settings className="w-5 h-5 mr-2" />
                   Paramètres de Facturation
                 </DialogTitle>
+                <DialogDescription className="text-gray-400">
+                  Configurez vos préférences de facturation et de notification
+                </DialogDescription>
               </DialogHeader>
               <div className="space-y-6 py-4">
                 {/* Paiement automatique */}
@@ -227,7 +231,7 @@ const BillingManager = () => {
                         <SelectTrigger className="bg-gray-700 border-gray-600 text-[#FFF8F0]">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-gray-800 border-gray-700 z-50">
                           <SelectItem value="1">1 jour</SelectItem>
                           <SelectItem value="3">3 jours</SelectItem>
                           <SelectItem value="7">7 jours</SelectItem>
@@ -251,7 +255,7 @@ const BillingManager = () => {
                         <SelectTrigger className="bg-gray-700 border-gray-600 text-[#FFF8F0]">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-gray-800 border-gray-700 z-50">
                           <SelectItem value="monthly">Mensuelle</SelectItem>
                           <SelectItem value="quarterly">Trimestrielle</SelectItem>
                           <SelectItem value="yearly">Annuelle</SelectItem>
@@ -264,7 +268,7 @@ const BillingManager = () => {
                         <SelectTrigger className="bg-gray-700 border-gray-600 text-[#FFF8F0]">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-gray-800 border-gray-700 z-50">
                           <SelectItem value="FCFA">FCFA</SelectItem>
                           <SelectItem value="EUR">EUR</SelectItem>
                           <SelectItem value="USD">USD</SelectItem>
