@@ -16,11 +16,19 @@ import {
   Video,
   MoreVertical
 } from 'lucide-react';
+import MessageFiltersDialog, { MessageFilters } from './MessageFilters';
 
 const HotelierMessaging = () => {
   const [selectedConversation, setSelectedConversation] = useState('1');
   const [newMessage, setNewMessage] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState<MessageFilters>({
+    status: [],
+    hotels: [],
+    unreadOnly: false,
+    dateRange: 'all'
+  });
 
   const conversations = [
     {
@@ -120,11 +128,34 @@ const HotelierMessaging = () => {
     return status === 'online' ? 'bg-green-500' : 'bg-gray-500';
   };
 
-  const filteredConversations = conversations.filter(conv =>
-    conv.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    conv.hotelName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    conv.bookingRef.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Fonction de filtrage des conversations
+  const filterConversations = (conversations) => {
+    return conversations.filter(conv => {
+      // Filtre par terme de recherche
+      const matchesSearch = conv.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           conv.hotelName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           conv.bookingRef.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      // Filtre par statut
+      const matchesStatus = filters.status.length === 0 || filters.status.includes(conv.status);
+      
+      // Filtre par hôtel
+      const matchesHotel = filters.hotels.length === 0 || filters.hotels.includes(conv.hotelName);
+      
+      // Filtre par messages non lus
+      const matchesUnread = !filters.unreadOnly || conv.unread > 0;
+      
+      return matchesSearch && matchesStatus && matchesHotel && matchesUnread;
+    });
+  };
+
+  const filteredConversations = filterConversations(conversations);
+
+  // Compter les filtres actifs
+  const activeFiltersCount = filters.status.length + 
+                            filters.hotels.length + 
+                            (filters.unreadOnly ? 1 : 0) + 
+                            (filters.dateRange !== 'all' ? 1 : 0);
 
   return (
     <div className="space-y-6">
@@ -157,9 +188,23 @@ const HotelierMessaging = () => {
                   className="pl-10 bg-gray-700 border-gray-600"
                 />
               </div>
-              <Button variant="outline" size="sm" className="border-gray-600">
-                <Filter className="w-4 h-4" />
-              </Button>
+              <div className="relative">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="border-gray-600 relative"
+                  onClick={() => setShowFilters(true)}
+                >
+                  <Filter className="w-4 h-4" />
+                  {activeFiltersCount > 0 && (
+                    <Badge 
+                      className="absolute -top-2 -right-2 bg-[#F6B800] text-black text-xs min-w-[1.25rem] h-5 p-0 flex items-center justify-center"
+                    >
+                      {activeFiltersCount}
+                    </Badge>
+                  )}
+                </Button>
+              </div>
             </div>
           </CardHeader>
           <CardContent className="p-0">
@@ -199,6 +244,12 @@ const HotelierMessaging = () => {
                   </div>
                 </div>
               ))}
+              {filteredConversations.length === 0 && (
+                <div className="p-6 text-center text-gray-400">
+                  <MessageSquare className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                  <p>Aucune conversation trouvée</p>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -308,6 +359,14 @@ const HotelierMessaging = () => {
           </Card>
         </div>
       </div>
+
+      {/* Dialog de filtres */}
+      <MessageFiltersDialog
+        isOpen={showFilters}
+        onClose={() => setShowFilters(false)}
+        filters={filters}
+        onFiltersChange={setFilters}
+      />
     </div>
   );
 };
