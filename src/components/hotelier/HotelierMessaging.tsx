@@ -1,9 +1,18 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -34,6 +43,8 @@ const HotelierMessaging = () => {
   const [newMessage, setNewMessage] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [showFilters, setShowFilters] = useState(false);
+  const [showBlockDialog, setShowBlockDialog] = useState(false);
+  const [conversationToBlock, setConversationToBlock] = useState(null);
   const [filters, setFilters] = useState<MessageFilters>({
     status: [],
     hotels: [],
@@ -50,7 +61,10 @@ const HotelierMessaging = () => {
       unread: 0,
       status: 'online',
       hotelName: 'Villa Prestige Cocody',
-      bookingRef: 'WDB-2024-0156'
+      bookingRef: 'WDB-2024-0156',
+      isArchived: false,
+      isFlagged: false,
+      isBlocked: false
     },
     {
       id: '2',
@@ -60,7 +74,10 @@ const HotelierMessaging = () => {
       unread: 2,
       status: 'offline',
       hotelName: 'Villa Prestige Cocody',
-      bookingRef: 'WDB-2024-0155'
+      bookingRef: 'WDB-2024-0155',
+      isArchived: false,
+      isFlagged: false,
+      isBlocked: false
     },
     {
       id: '3',
@@ -70,7 +87,10 @@ const HotelierMessaging = () => {
       unread: 1,
       status: 'online',
       hotelName: 'Relax Inn Plateau',
-      bookingRef: 'WDB-2024-0154'
+      bookingRef: 'WDB-2024-0154',
+      isArchived: false,
+      isFlagged: false,
+      isBlocked: false
     },
     {
       id: '4',
@@ -80,7 +100,10 @@ const HotelierMessaging = () => {
       unread: 0,
       status: 'offline',
       hotelName: 'Villa Prestige Cocody',
-      bookingRef: 'WDB-2024-0153'
+      bookingRef: 'WDB-2024-0153',
+      isArchived: false,
+      isFlagged: false,
+      isBlocked: false
     }
   ];
 
@@ -154,31 +177,83 @@ const HotelierMessaging = () => {
   const handleArchiveConversation = () => {
     if (selectedConv) {
       console.log('Archiving conversation:', selectedConv.id);
-      alert(`Conversation avec ${selectedConv.clientName} archivée`);
+      // Mise à jour du statut archivé
+      const updatedConversations = conversations.map(conv => 
+        conv.id === selectedConv.id 
+          ? { ...conv, isArchived: true }
+          : conv
+      );
+      console.log('Updated conversations:', updatedConversations);
+      alert(`Conversation avec ${selectedConv.clientName} archivée avec succès`);
     }
   };
 
   const handleFlagConversation = () => {
     if (selectedConv) {
       console.log('Flagging conversation:', selectedConv.id);
-      alert(`Conversation avec ${selectedConv.clientName} signalée`);
+      // Mise à jour du statut signalé
+      const updatedConversations = conversations.map(conv => 
+        conv.id === selectedConv.id 
+          ? { ...conv, isFlagged: !conv.isFlagged }
+          : conv
+      );
+      console.log('Updated conversations:', updatedConversations);
+      const action = selectedConv.isFlagged ? 'désignalée' : 'signalée';
+      alert(`Conversation avec ${selectedConv.clientName} ${action} avec succès`);
     }
   };
 
   const handleBlockClient = () => {
     if (selectedConv) {
-      console.log('Blocking client:', selectedConv.id);
-      const confirmed = confirm(`Êtes-vous sûr de vouloir bloquer ${selectedConv.clientName} ?`);
-      if (confirmed) {
-        alert(`${selectedConv.clientName} a été bloqué`);
-      }
+      setConversationToBlock(selectedConv);
+      setShowBlockDialog(true);
+    }
+  };
+
+  const confirmBlockClient = () => {
+    if (conversationToBlock) {
+      console.log('Blocking client:', conversationToBlock.id);
+      // Mise à jour du statut bloqué
+      const updatedConversations = conversations.map(conv => 
+        conv.id === conversationToBlock.id 
+          ? { ...conv, isBlocked: true }
+          : conv
+      );
+      console.log('Updated conversations:', updatedConversations);
+      alert(`${conversationToBlock.clientName} a été bloqué avec succès`);
+      setShowBlockDialog(false);
+      setConversationToBlock(null);
+      // Retour à la liste des conversations
+      setSelectedConversation('');
     }
   };
 
   const handleViewBookingDetails = () => {
     if (selectedConv) {
       console.log('Viewing booking details for:', selectedConv.bookingRef);
-      alert(`Détails de la réservation ${selectedConv.bookingRef}`);
+      // Ouvrir une nouvelle fenêtre ou modal avec les détails de réservation
+      const bookingDetails = {
+        reference: selectedConv.bookingRef,
+        hotel: selectedConv.hotelName,
+        client: selectedConv.clientName,
+        status: 'Confirmée',
+        checkIn: '2024-01-15',
+        checkOut: '2024-01-16',
+        amount: '75000 FCFA'
+      };
+      
+      // Simulation d'ouverture des détails
+      const detailsText = `
+Référence: ${bookingDetails.reference}
+Hôtel: ${bookingDetails.hotel}
+Client: ${bookingDetails.client}
+Statut: ${bookingDetails.status}
+Arrivée: ${bookingDetails.checkIn}
+Départ: ${bookingDetails.checkOut}
+Montant: ${bookingDetails.amount}
+      `;
+      
+      alert(`Détails de la réservation:\n${detailsText}`);
     }
   };
 
@@ -186,7 +261,6 @@ const HotelierMessaging = () => {
     return status === 'online' ? 'bg-green-500' : 'bg-gray-500';
   };
 
-  // Fonction de filtrage des conversations
   const filterConversations = (conversations) => {
     return conversations.filter(conv => {
       // Filtre par terme de recherche
@@ -209,7 +283,6 @@ const HotelierMessaging = () => {
 
   const filteredConversations = filterConversations(conversations);
 
-  // Compter les filtres actifs
   const activeFiltersCount = filters.status.length + 
                             filters.hotels.length + 
                             (filters.unreadOnly ? 1 : 0) + 
@@ -287,6 +360,12 @@ const HotelierMessaging = () => {
                           </span>
                         </div>
                         <div className={`w-2 h-2 rounded-full ${getStatusColor(conversation.status)}`} />
+                        {conversation.isFlagged && (
+                          <Flag className="w-3 h-3 text-red-400" />
+                        )}
+                        {conversation.isArchived && (
+                          <Archive className="w-3 h-3 text-gray-400" />
+                        )}
                       </div>
                       <p className="text-xs text-gray-400 mb-1">{conversation.hotelName}</p>
                       <p className="text-sm text-gray-300 truncate">{conversation.lastMessage}</p>
@@ -378,14 +457,14 @@ const HotelierMessaging = () => {
                             className="hover:bg-gray-700 cursor-pointer"
                           >
                             <Archive className="w-4 h-4 mr-2" />
-                            Archiver la conversation
+                            {selectedConv.isArchived ? 'Désarchiver' : 'Archiver'} la conversation
                           </ContextMenuItem>
                           <ContextMenuItem 
                             onClick={handleFlagConversation}
                             className="hover:bg-gray-700 cursor-pointer"
                           >
                             <Flag className="w-4 h-4 mr-2" />
-                            Signaler la conversation
+                            {selectedConv.isFlagged ? 'Désignaler' : 'Signaler'} la conversation
                           </ContextMenuItem>
                           <ContextMenuSeparator className="bg-gray-600" />
                           <ContextMenuItem 
@@ -470,6 +549,35 @@ const HotelierMessaging = () => {
           </Card>
         </div>
       </div>
+
+      {/* Dialog de confirmation de blocage */}
+      <AlertDialog open={showBlockDialog} onOpenChange={setShowBlockDialog}>
+        <AlertDialogContent className="bg-gray-800 border-gray-700">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-[#FFF8F0]">
+              Bloquer le client
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-gray-400">
+              Êtes-vous sûr de vouloir bloquer {conversationToBlock?.clientName} ? 
+              Cette action empêchera le client de vous contacter à l'avenir.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel 
+              onClick={() => setShowBlockDialog(false)}
+              className="border-gray-600 text-gray-300 hover:bg-gray-700"
+            >
+              Annuler
+            </AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={confirmBlockClient}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Bloquer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Dialog de filtres */}
       <MessageFiltersDialog
