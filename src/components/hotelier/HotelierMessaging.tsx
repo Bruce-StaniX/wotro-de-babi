@@ -107,7 +107,7 @@ const HotelierMessaging = () => {
     }
   ];
 
-  const messages = {
+  const [messages, setMessages] = useState({
     '1': [
       {
         id: '1',
@@ -145,16 +145,48 @@ const HotelierMessaging = () => {
         read: true
       }
     ]
-  };
+  });
 
   const selectedConv = conversations.find(c => c.id === selectedConversation);
   const conversationMessages = messages[selectedConversation] || [];
 
   const handleSendMessage = () => {
-    if (newMessage.trim()) {
-      // Logique d'envoi de message
-      console.log('Sending message:', newMessage);
+    if (newMessage.trim() && selectedConversation) {
+      const currentTime = new Date();
+      const timestamp = currentTime.toLocaleTimeString('fr-FR', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+
+      // Create new message object
+      const newMessageObj = {
+        id: Date.now().toString(), // Simple ID generation
+        sender: 'hotelier',
+        content: newMessage.trim(),
+        timestamp: timestamp,
+        read: false // Message just sent, not yet read by client
+      };
+
+      // Update messages state
+      setMessages(prevMessages => ({
+        ...prevMessages,
+        [selectedConversation]: [
+          ...(prevMessages[selectedConversation] || []),
+          newMessageObj
+        ]
+      }));
+
+      // Clear input field
       setNewMessage('');
+
+      // Log for debugging
+      console.log('Message sent:', {
+        conversationId: selectedConversation,
+        message: newMessageObj
+      });
+
+      // TODO: In a real app, this would send the message to the backend
+      // and update the conversation's last message and timestamp
     }
   };
 
