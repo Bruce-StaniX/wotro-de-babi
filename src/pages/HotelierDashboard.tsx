@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ import {
   Clock,
   DollarSign
 } from 'lucide-react';
+import Header from '@/components/Header';
 import HotelManagement from '@/components/hotelier/HotelManagement';
 import DynamicPricing from '@/components/hotelier/DynamicPricing';
 import HotelierStats from '@/components/hotelier/HotelierStats';
@@ -44,6 +46,8 @@ const HotelierDashboard = () => {
 
   return (
     <div className="min-h-screen bg-[#121212] text-[#FFF8F0]">
+      <Header />
+      
       <div className="border-b border-gray-800 bg-[#1A1A1A]">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
