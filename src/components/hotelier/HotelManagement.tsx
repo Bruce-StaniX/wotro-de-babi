@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -24,7 +23,6 @@ import {
   Plus,
   Edit,
   Trash2,
-  Upload,
   MapPin,
   Star,
   Users,
@@ -34,6 +32,8 @@ import {
   Tv,
   Bath
 } from 'lucide-react';
+import ImageUpload from './ImageUpload';
+import { useToast } from '@/hooks/use-toast';
 
 const HotelManagement = () => {
   const [hotels, setHotels] = useState([
@@ -71,6 +71,18 @@ const HotelManagement = () => {
 
   const [isAddingHotel, setIsAddingHotel] = useState(false);
   const [editingHotel, setEditingHotel] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    commune: '',
+    address: '',
+    pricePerHour: '',
+    pricePerNight: '',
+    description: '',
+    amenities: [],
+    images: []
+  });
+
+  const { toast } = useToast();
 
   const amenitiesOptions = [
     { id: 'wifi', label: 'WiFi', icon: Wifi },
@@ -85,6 +97,79 @@ const HotelManagement = () => {
     'Attécoubé', 'Abobo', 'Koumassi', 'Treichville', 'Port-Bouët'
   ];
 
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleAmenityChange = (amenityId) => {
+    setFormData(prev => ({
+      ...prev,
+      amenities: prev.amenities.includes(amenityId)
+        ? prev.amenities.filter(id => id !== amenityId)
+        : [...prev.amenities, amenityId]
+    }));
+  };
+
+  const handleImagesChange = (images) => {
+    setFormData(prev => ({
+      ...prev,
+      images
+    }));
+  };
+
+  const handleSubmit = () => {
+    // Validation basique
+    if (!formData.name || !formData.commune || !formData.pricePerHour) {
+      toast({
+        title: "Erreur de validation",
+        description: "Veuillez remplir tous les champs obligatoires.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Simuler la création de l'établissement
+    const newHotel = {
+      id: Date.now().toString(),
+      name: formData.name,
+      commune: formData.commune,
+      address: formData.address,
+      pricePerHour: parseInt(formData.pricePerHour),
+      pricePerNight: parseInt(formData.pricePerNight) || 0,
+      rating: 0,
+      status: 'pending',
+      amenities: formData.amenities,
+      images: formData.images.map(img => img.name), // En réalité, on uploadrait les fichiers
+      description: formData.description,
+      bookings: 0,
+      views: 0
+    };
+
+    setHotels(prev => [...prev, newHotel]);
+    
+    // Réinitialiser le formulaire
+    setFormData({
+      name: '',
+      commune: '',
+      address: '',
+      pricePerHour: '',
+      pricePerNight: '',
+      description: '',
+      amenities: [],
+      images: []
+    });
+    
+    setIsAddingHotel(false);
+    
+    toast({
+      title: "Établissement créé",
+      description: `${formData.name} a été ajouté avec succès. ${formData.images.length} photo(s) téléchargée(s).`,
+    });
+  };
+
   const handleAddHotel = () => {
     setIsAddingHotel(true);
   };
@@ -95,6 +180,10 @@ const HotelManagement = () => {
 
   const handleDeleteHotel = (hotelId) => {
     setHotels(hotels.filter(h => h.id !== hotelId));
+    toast({
+      title: "Établissement supprimé",
+      description: "L'établissement a été supprimé avec succès.",
+    });
   };
 
   const getStatusColor = (status) => {
@@ -129,19 +218,24 @@ const HotelManagement = () => {
               Ajouter un établissement
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-gray-800 border-gray-700 max-w-2xl">
+          <DialogContent className="bg-gray-800 border-gray-700 max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-[#F6B800]">Nouvel Établissement</DialogTitle>
             </DialogHeader>
-            <div className="space-y-4 max-h-96 overflow-y-auto">
+            <div className="space-y-6">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="name" className="text-[#FFF8F0]">Nom de l'établissement</Label>
-                  <Input id="name" className="bg-gray-700 border-gray-600" />
+                  <Label htmlFor="name" className="text-[#FFF8F0]">Nom de l'établissement *</Label>
+                  <Input 
+                    id="name" 
+                    className="bg-gray-700 border-gray-600"
+                    value={formData.name}
+                    onChange={(e) => handleInputChange('name', e.target.value)}
+                  />
                 </div>
                 <div>
-                  <Label htmlFor="commune" className="text-[#FFF8F0]">Commune</Label>
-                  <Select>
+                  <Label htmlFor="commune" className="text-[#FFF8F0]">Commune *</Label>
+                  <Select value={formData.commune} onValueChange={(value) => handleInputChange('commune', value)}>
                     <SelectTrigger className="bg-gray-700 border-gray-600">
                       <SelectValue placeholder="Sélectionner une commune" />
                     </SelectTrigger>
@@ -158,23 +252,46 @@ const HotelManagement = () => {
 
               <div>
                 <Label htmlFor="address" className="text-[#FFF8F0]">Adresse complète</Label>
-                <Input id="address" className="bg-gray-700 border-gray-600" />
+                <Input 
+                  id="address" 
+                  className="bg-gray-700 border-gray-600"
+                  value={formData.address}
+                  onChange={(e) => handleInputChange('address', e.target.value)}
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="priceHour" className="text-[#FFF8F0]">Prix par heure (FCFA)</Label>
-                  <Input id="priceHour" type="number" className="bg-gray-700 border-gray-600" />
+                  <Label htmlFor="priceHour" className="text-[#FFF8F0]">Prix par heure (FCFA) *</Label>
+                  <Input 
+                    id="priceHour" 
+                    type="number" 
+                    className="bg-gray-700 border-gray-600"
+                    value={formData.pricePerHour}
+                    onChange={(e) => handleInputChange('pricePerHour', e.target.value)}
+                  />
                 </div>
                 <div>
                   <Label htmlFor="priceNight" className="text-[#FFF8F0]">Prix par nuit (FCFA)</Label>
-                  <Input id="priceNight" type="number" className="bg-gray-700 border-gray-600" />
+                  <Input 
+                    id="priceNight" 
+                    type="number" 
+                    className="bg-gray-700 border-gray-600"
+                    value={formData.pricePerNight}
+                    onChange={(e) => handleInputChange('pricePerNight', e.target.value)}
+                  />
                 </div>
               </div>
 
               <div>
                 <Label htmlFor="description" className="text-[#FFF8F0]">Description</Label>
-                <Textarea id="description" className="bg-gray-700 border-gray-600" rows={3} />
+                <Textarea 
+                  id="description" 
+                  className="bg-gray-700 border-gray-600" 
+                  rows={3}
+                  value={formData.description}
+                  onChange={(e) => handleInputChange('description', e.target.value)}
+                />
               </div>
 
               <div>
@@ -182,7 +299,13 @@ const HotelManagement = () => {
                 <div className="grid grid-cols-3 gap-2 mt-2">
                   {amenitiesOptions.map((amenity) => (
                     <div key={amenity.id} className="flex items-center space-x-2">
-                      <input type="checkbox" id={amenity.id} className="rounded" />
+                      <input 
+                        type="checkbox" 
+                        id={amenity.id} 
+                        className="rounded"
+                        checked={formData.amenities.includes(amenity.id)}
+                        onChange={() => handleAmenityChange(amenity.id)}
+                      />
                       <label htmlFor={amenity.id} className="text-sm text-gray-300 flex items-center">
                         <amenity.icon className="w-4 h-4 mr-1" />
                         {amenity.label}
@@ -192,20 +315,20 @@ const HotelManagement = () => {
                 </div>
               </div>
 
-              <div>
-                <Label className="text-[#FFF8F0]">Photos de l'établissement</Label>
-                <div className="border-2 border-dashed border-gray-600 rounded-lg p-4 text-center">
-                  <Upload className="w-8 h-8 mx-auto text-gray-400 mb-2" />
-                  <p className="text-sm text-gray-400">Cliquez pour télécharger des photos</p>
-                  <p className="text-xs text-gray-500">JPG, PNG, WebP jusqu'à 5MB</p>
-                </div>
-              </div>
+              <ImageUpload
+                onImagesChange={handleImagesChange}
+                maxImages={10}
+                maxSizeInMB={5}
+              />
 
-              <div className="flex justify-end space-x-2 pt-4">
+              <div className="flex justify-end space-x-2 pt-4 border-t border-gray-700">
                 <Button variant="outline" onClick={() => setIsAddingHotel(false)}>
                   Annuler
                 </Button>
-                <Button className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90">
+                <Button 
+                  className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90"
+                  onClick={handleSubmit}
+                >
                   Créer l'établissement
                 </Button>
               </div>
@@ -214,6 +337,7 @@ const HotelManagement = () => {
         </Dialog>
       </div>
 
+      
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {hotels.map((hotel) => (
           <Card key={hotel.id} className="bg-gray-800 border-gray-700">
