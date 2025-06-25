@@ -67,7 +67,7 @@ const FilterPanel = ({ onFiltersChange, isOpen, onToggle, isMobile = false }: Fi
   }
 
   // Sur desktop, toujours afficher le panel
-  if (!isMobile || isOpen) {
+  if (!isMobile) {
     return (
       <Card className="bg-gray-800 border-gray-700">
         <FilterHeader
