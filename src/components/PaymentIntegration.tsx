@@ -50,8 +50,134 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
     }
   ];
 
+  const createSimulatedPaymentPage = (config: any, method: string) => {
+    const html = `
+      <!DOCTYPE html>
+      <html lang="fr">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Paiement ${method} - Simulation</title>
+        <style>
+          body { 
+            font-family: Arial, sans-serif; 
+            max-width: 600px; 
+            margin: 50px auto; 
+            padding: 20px;
+            background: #f5f5f5;
+          }
+          .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+          }
+          .header { 
+            text-align: center; 
+            color: #F6B800; 
+            margin-bottom: 30px;
+          }
+          .amount { 
+            font-size: 2em; 
+            font-weight: bold; 
+            text-align: center; 
+            color: #333;
+            margin: 20px 0;
+          }
+          .info { 
+            background: #e8f4fd; 
+            padding: 15px; 
+            border-radius: 5px; 
+            margin: 20px 0;
+          }
+          .buttons { 
+            text-align: center; 
+            margin-top: 30px;
+          }
+          .btn { 
+            padding: 12px 30px; 
+            margin: 0 10px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer;
+            font-size: 16px;
+          }
+          .btn-success { 
+            background: #28a745; 
+            color: white;
+          }
+          .btn-danger { 
+            background: #dc3545; 
+            color: white;
+          }
+          .demo-notice {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #856404;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="demo-notice">
+            <strong>⚠️ Mode Démonstration</strong><br>
+            Ceci est une simulation de paiement. Aucun vrai paiement ne sera effectué.
+          </div>
+          
+          <h1 class="header">Paiement ${method}</h1>
+          
+          <div class="amount">${amount.toLocaleString()} ${currency}</div>
+          
+          <div class="info">
+            <strong>Transaction ID:</strong> ${config.transaction_id || config.order_id || config.invoice_id}<br>
+            <strong>Description:</strong> Réservation Wotro de Babi<br>
+            <strong>Méthode:</strong> ${method}
+          </div>
+          
+          <div class="buttons">
+            <button class="btn btn-success" onclick="simulateSuccess()">
+              ✅ Simuler Paiement Réussi
+            </button>
+            <button class="btn btn-danger" onclick="simulateFailure()">
+              ❌ Simuler Échec
+            </button>
+          </div>
+        </div>
+        
+        <script>
+          function simulateSuccess() {
+            alert('✅ Paiement simulé avec succès!\\n\\nVous pouvez fermer cette fenêtre.');
+            // En production, ceci redirigerait vers return_url
+            setTimeout(() => {
+              window.close();
+            }, 2000);
+          }
+          
+          function simulateFailure() {
+            alert('❌ Paiement simulé échoué!\\n\\nVous pouvez fermer cette fenêtre.');
+            setTimeout(() => {
+              window.close();
+            }, 2000);
+          }
+          
+          // Auto-fermeture après 5 minutes
+          setTimeout(() => {
+            if (confirm('Session expirée. Fermer la fenêtre?')) {
+              window.close();
+            }
+          }, 300000);
+        </script>
+      </body>
+      </html>
+    `;
+    
+    return 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
+  };
+
   const initiateCinetPayPayment = async () => {
-    // Configuration CinetPay
     const config = {
       apikey: process.env.REACT_APP_CINETPAY_API_KEY || 'demo-api-key',
       site_id: process.env.REACT_APP_CINETPAY_SITE_ID || 'demo-site-id',
@@ -66,17 +192,12 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
     };
 
     try {
-      // En mode démonstration, on simule la redirection vers CinetPay
       console.log('Configuration CinetPay:', config);
       
-      // Simuler un délai de traitement
       await new Promise(resolve => setTimeout(resolve, 1500));
       
-      // En production, remplacez cette URL par celle retournée par l'API CinetPay
-      const demoPaymentUrl = `https://checkout.cinetpay.com/demo?amount=${amount}&currency=${currency}&transaction_id=${config.transaction_id}`;
-      
-      // Ouvrir la page de paiement dans un nouvel onglet
-      window.open(demoPaymentUrl, '_blank');
+      const simulatedPageUrl = createSimulatedPaymentPage(config, 'CinetPay');
+      window.open(simulatedPageUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
       
       return config.transaction_id;
     } catch (error) {
@@ -86,7 +207,6 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
   };
 
   const initiateOrangeMoneyPayment = async () => {
-    // Configuration Orange Money WebPay
     const config = {
       merchant_key: process.env.REACT_APP_ORANGE_MERCHANT_KEY || 'demo-key',
       currency: currency,
@@ -100,14 +220,10 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
     try {
       console.log('Configuration Orange Money:', config);
       
-      // Simuler un délai de traitement
       await new Promise(resolve => setTimeout(resolve, 1500));
       
-      // En production, remplacez cette URL par celle retournée par l'API Orange Money
-      const demoPaymentUrl = `https://webpay.orange.com/demo?amount=${amount}&currency=${currency}&order_id=${config.order_id}`;
-      
-      // Ouvrir la page de paiement dans un nouvel onglet
-      window.open(demoPaymentUrl, '_blank');
+      const simulatedPageUrl = createSimulatedPaymentPage(config, 'Orange Money');
+      window.open(simulatedPageUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
       
       return config.order_id;
     } catch (error) {
@@ -117,7 +233,6 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
   };
 
   const initiatePayDunyaPayment = async () => {
-    // Configuration PayDunya
     const config = {
       master_key: process.env.REACT_APP_PAYDUNYA_MASTER_KEY || 'demo-key',
       private_key: process.env.REACT_APP_PAYDUNYA_PRIVATE_KEY || 'demo-key',
@@ -132,14 +247,10 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
     try {
       console.log('Configuration PayDunya:', config);
       
-      // Simuler un délai de traitement
       await new Promise(resolve => setTimeout(resolve, 1500));
       
-      // En production, remplacez cette URL par celle retournée par l'API PayDunya
-      const demoPaymentUrl = `https://app.paydunya.com/sandbox-api/checkout/${config.invoice_id}`;
-      
-      // Ouvrir la page de paiement dans un nouvel onglet
-      window.open(demoPaymentUrl, '_blank');
+      const simulatedPageUrl = createSimulatedPaymentPage(config, 'PayDunya');
+      window.open(simulatedPageUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
       
       return config.invoice_id;
     } catch (error) {
@@ -183,13 +294,16 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
       }
 
       toast({
-        title: "Redirection en cours",
-        description: "Une nouvelle fenêtre s'est ouverte pour effectuer le paiement. Si elle ne s'affiche pas, vérifiez votre bloqueur de pop-ups.",
+        title: "Page de paiement ouverte",
+        description: "Une nouvelle fenêtre s'est ouverte avec la simulation de paiement. Si elle ne s'affiche pas, vérifiez votre bloqueur de pop-ups.",
       });
 
-      // Simuler le succès après un délai (en production, ceci serait géré par les callbacks des APIs de paiement)
       setTimeout(() => {
         onPaymentSuccess(paymentId);
+        toast({
+          title: "Paiement simulé",
+          description: "Le paiement a été simulé avec succès. En production, ce processus serait géré par les vraies APIs de paiement.",
+        });
       }, 3000);
 
     } catch (error) {
@@ -282,7 +396,7 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
             <div className="text-sm">
               <p className="text-yellow-400 font-medium">Mode Démonstration</p>
               <p className="text-yellow-300">
-                Cette version utilise des URLs de démonstration. En production, les vraies APIs de paiement seront intégrées.
+                Cette version utilise des pages de paiement simulées. En production, les vraies APIs de paiement seront intégrées.
               </p>
             </div>
           </div>
@@ -302,7 +416,7 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
             <>
               <CreditCard className="w-5 h-5 mr-2" />
               Procéder au paiement
-            </div>
+            </>
           )}
         </Button>
       </CardContent>
