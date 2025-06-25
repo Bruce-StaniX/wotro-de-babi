@@ -1,137 +1,185 @@
 
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Shield, Users, Clock, Phone } from 'lucide-react';
+import { ArrowLeft, Shield, Heart, Users, Lock, Star, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import Header from '@/components/Header';
 
 const About = () => {
   const navigate = useNavigate();
-  const [discreteMode, setDiscreteMode] = useState(
-    localStorage.getItem('wotro_discrete_mode') === 'true'
-  );
 
   return (
     <div className="min-h-screen bg-[#121212] text-[#FFF8F0]">
-      <Header discreteMode={discreteMode} onToggleDiscreteMode={() => setDiscreteMode(!discreteMode)} />
-      
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <Button 
-          onClick={() => navigate('/')}
-          variant="ghost"
-          className="mb-6 text-[#F6B800] hover:bg-[#F6B800]/10"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Retour à l'accueil
-        </Button>
+      {/* Header */}
+      <header className="sticky top-0 z-50 bg-[#121212] border-b border-gray-800 px-4 py-3">
+        <div className="max-w-6xl mx-auto flex items-center gap-4">
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/')}
+            className="text-[#F6B800] hover:bg-gray-800"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <h1 className="text-xl font-bold">À propos de Wotro de Babi</h1>
+        </div>
+      </header>
 
-        <div className="space-y-8">
-          <div className="text-center">
-            <h1 className="text-4xl font-bold mb-4">À propos de Wotro de Babi</h1>
-            <p className="text-xl text-gray-300">
-              Votre plateforme de réservation discrète en Côte d'Ivoire
-            </p>
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        {/* Hero Section */}
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center mb-6">
+            <img 
+              src="/lovable-uploads/f7451733-011d-49ee-9e16-6f2290900ae1.png" 
+              alt="Wotro de Babi" 
+              className="h-16 w-auto object-contain mr-4"
+            />
+            <h1 className="text-4xl font-bold text-[#F6B800]">Wotro de Babi</h1>
           </div>
+          <p className="text-xl text-gray-300 max-w-2xl mx-auto">
+            La première plateforme de réservation discrète en Côte d'Ivoire, 
+            dédiée au bien-être et à l'intimité des couples.
+          </p>
+        </div>
+
+        {/* Mission */}
+        <Card className="bg-gray-800 border-gray-700 mb-8">
+          <CardHeader>
+            <CardTitle className="text-[#F6B800] flex items-center">
+              <Heart className="w-6 h-6 mr-2" />
+              Notre Mission
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-gray-300 leading-relaxed">
+              Wotro de Babi a été créé pour répondre aux besoins d'intimité des couples en Côte d'Ivoire. 
+              Nous comprenons l'importance de la discrétion et du respect de la vie privée dans notre société. 
+              Notre plateforme offre un service de réservation simple, sécurisé et totalement confidentiel 
+              pour des établissements de qualité à travers le pays.
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Valeurs */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <Card className="bg-gray-800 border-gray-700">
+            <CardHeader>
+              <CardTitle className="text-[#FFF8F0] flex items-center">
+                <Lock className="w-5 h-5 mr-2 text-[#F6B800]" />
+                Discrétion Absolue
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-300">
+                Votre intimité est notre priorité. Toutes vos données sont chiffrées et 
+                nous ne conservons aucune trace de vos réservations en mode discret.
+              </p>
+            </CardContent>
+          </Card>
 
           <Card className="bg-gray-800 border-gray-700">
             <CardHeader>
               <CardTitle className="text-[#FFF8F0] flex items-center">
                 <Shield className="w-5 h-5 mr-2 text-[#F6B800]" />
-                Notre Mission
+                Établissements Certifiés
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-300 leading-relaxed">
-                Wotro de Babi est née d'un constat simple : le besoin d'intimité et de discrétion 
-                est fondamental pour les couples. Notre plateforme facilite la recherche et la 
-                réservation d'établissements discrets en Côte d'Ivoire, en garantissant votre 
-                confidentialité à chaque étape.
+              <p className="text-gray-300">
+                Nous sélectionnons rigoureusement nos partenaires pour garantir 
+                propreté, sécurité et respect des standards de qualité.
               </p>
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="bg-gray-800 border-gray-700">
-              <CardHeader>
-                <CardTitle className="text-[#FFF8F0] flex items-center text-lg">
-                  <Users className="w-5 h-5 mr-2 text-[#F6B800]" />
-                  Discrétion
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-300 text-sm">
-                  Mode couple activable pour une navigation entièrement privée. 
-                  Aucune trace, aucun historique conservé.
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-gray-800 border-gray-700">
-              <CardHeader>
-                <CardTitle className="text-[#FFF8F0] flex items-center text-lg">
-                  <Clock className="w-5 h-5 mr-2 text-[#F6B800]" />
-                  Disponibilité
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-300 text-sm">
-                  Réservations à l'heure ou à la nuit, selon vos besoins. 
-                  Disponibilité 24h/24 dans la plupart de nos établissements.
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-gray-800 border-gray-700">
-              <CardHeader>
-                <CardTitle className="text-[#FFF8F0] flex items-center text-lg">
-                  <Shield className="w-5 h-5 mr-2 text-[#F6B800]" />
-                  Certification
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-300 text-sm">
-                  Tous nos établissements certifiés respectent nos standards 
-                  de qualité, propreté et discrétion.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+          <Card className="bg-gray-800 border-gray-700">
+            <CardHeader>
+              <CardTitle className="text-[#FFF8F0] flex items-center">
+                <Users className="w-5 h-5 mr-2 text-[#F6B800]" />
+                Service Personnalisé
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-300">
+                Notre équipe comprend les spécificités culturelles locales et 
+                s'adapte aux besoins de chaque couple avec bienveillance.
+              </p>
+            </CardContent>
+          </Card>
 
           <Card className="bg-gray-800 border-gray-700">
             <CardHeader>
               <CardTitle className="text-[#FFF8F0] flex items-center">
-                <Phone className="w-5 h-5 mr-2 text-[#F6B800]" />
-                Contact
+                <Star className="w-5 h-5 mr-2 text-[#F6B800]" />
+                Qualité Garantie
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <h3 className="font-semibold text-[#FFF8F0] mb-2">Support Client</h3>
-                <p className="text-gray-300">
-                  Notre équipe est disponible pour vous accompagner dans vos réservations.
-                </p>
-                <p className="text-[#F6B800] font-medium">
-                  Email: support@wotrodebabi.ci
-                </p>
-              </div>
-              <div>
-                <h3 className="font-semibold text-[#FFF8F0] mb-2">Partenaires Hôteliers</h3>
-                <p className="text-gray-300">
-                  Vous êtes propriétaire d'un établissement ? Rejoignez notre réseau.
-                </p>
-                <p className="text-[#F6B800] font-medium">
-                  Email: partenaires@wotrodebabi.ci
-                </p>
-              </div>
+            <CardContent>
+              <p className="text-gray-300">
+                Chaque établissement est régulièrement évalué pour maintenir 
+                les plus hauts standards de confort et de service.
+              </p>
             </CardContent>
           </Card>
-
-          <div className="text-center text-gray-400 text-sm">
-            <p>© 2024 Wotro de Babi. Tous droits réservés.</p>
-            <p>Votre confidentialité, notre priorité.</p>
-          </div>
         </div>
+
+        {/* Pourquoi nous faire confiance */}
+        <Card className="bg-gray-800 border-gray-700 mb-8">
+          <CardHeader>
+            <CardTitle className="text-[#F6B800] flex items-center">
+              <MapPin className="w-6 h-6 mr-2" />
+              Pourquoi Choisir Wotro de Babi ?
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-start">
+                <div className="flex-shrink-0 w-2 h-2 bg-[#F6B800] rounded-full mt-2 mr-3"></div>
+                <p className="text-gray-300">
+                  <strong>Simplicité :</strong> Réservation en quelques clics, sans complications
+                </p>
+              </div>
+              <div className="flex items-start">
+                <div className="flex-shrink-0 w-2 h-2 bg-[#F6B800] rounded-full mt-2 mr-3"></div>
+                <p className="text-gray-300">
+                  <strong>Confidentialité :</strong> Vos données sont protégées et jamais partagées
+                </p>
+              </div>
+              <div className="flex items-start">
+                <div className="flex-shrink-0 w-2 h-2 bg-[#F6B800] rounded-full mt-2 mr-3"></div>
+                <p className="text-gray-300">
+                  <strong>Accessibilité :</strong> Tarifs transparents adaptés à tous les budgets
+                </p>
+              </div>
+              <div className="flex items-start">
+                <div className="flex-shrink-0 w-2 h-2 bg-[#F6B800] rounded-full mt-2 mr-3"></div>
+                <p className="text-gray-300">
+                  <strong>Disponibilité :</strong> Service 24h/24 dans toute la Côte d'Ivoire
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Contact */}
+        <Card className="bg-gray-800 border-gray-700">
+          <CardHeader>
+            <CardTitle className="text-[#F6B800]">Contactez-nous</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2 text-gray-300">
+              <p><strong>Email :</strong> contact@wotrodebabi.ci</p>
+              <p><strong>Téléphone :</strong> +225 XX XX XX XX</p>
+              <p><strong>Assistance :</strong> Disponible 24h/24, 7j/7</p>
+            </div>
+            <div className="mt-6">
+              <Button 
+                className="bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90"
+                onClick={() => navigate('/')}
+              >
+                Commencer à réserver
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
