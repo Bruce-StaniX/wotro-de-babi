@@ -275,7 +275,7 @@ const BillingManager = () => {
                 Paramètres
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-gray-800 border-gray-700 text-[#FFF8F0] max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="bg-gray-800 border-gray-700 text-[#FFF8F0] max-w-2xl max-h-[90vh] overflow-y-auto z-50">
               <DialogHeader>
                 <DialogTitle className="text-[#F6B800] flex items-center">
                   <Settings className="w-5 h-5 mr-2" />
@@ -445,7 +445,7 @@ const BillingManager = () => {
                 Export
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-gray-800 border-gray-700 text-[#FFF8F0] max-w-lg">
+            <DialogContent className="bg-gray-800 border-gray-700 text-[#FFF8F0] max-w-lg z-[100]">
               <DialogHeader>
                 <DialogTitle className="text-[#F6B800] flex items-center">
                   <Download className="w-5 h-5 mr-2" />
@@ -463,7 +463,7 @@ const BillingManager = () => {
                     <SelectTrigger className="bg-gray-700 border-gray-600 text-[#FFF8F0]">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-gray-700 z-50">
+                    <SelectContent className="bg-gray-800 border-gray-700 z-[110]">
                       <SelectItem value="pdf">PDF</SelectItem>
                       <SelectItem value="excel">Excel (.xlsx)</SelectItem>
                       <SelectItem value="csv">CSV</SelectItem>
@@ -478,7 +478,7 @@ const BillingManager = () => {
                     <SelectTrigger className="bg-gray-700 border-gray-600 text-[#FFF8F0]">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-gray-700 z-50">
+                    <SelectContent className="bg-gray-800 border-gray-700 z-[110]">
                       <SelectItem value="current">Mois en cours</SelectItem>
                       <SelectItem value="last-month">Mois dernier</SelectItem>
                       <SelectItem value="quarter">Trimestre en cours</SelectItem>
