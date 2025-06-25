@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,7 +19,11 @@ import {
 } from 'lucide-react';
 import PlanUpgradeDialog from './PlanUpgradeDialog';
 
-const SubscriptionManager = () => {
+interface SubscriptionManagerProps {
+  onNavigateToBilling?: () => void;
+}
+
+const SubscriptionManager: React.FC<SubscriptionManagerProps> = ({ onNavigateToBilling }) => {
   const [currentPlan, setCurrentPlan] = useState('premium');
   const [upgradeDialog, setUpgradeDialog] = useState<{
     isOpen: boolean;
@@ -143,6 +146,23 @@ const SubscriptionManager = () => {
     setUpgradeDialog({ isOpen: false, plan: null, isDowngrade: false });
   };
 
+  const handleBillingClick = () => {
+    if (onNavigateToBilling) {
+      onNavigateToBilling();
+      toast({
+        title: "Redirection vers la facturation",
+        description: "Vous allez être redirigé vers la gestion de la facturation",
+        duration: 2000,
+      });
+    } else {
+      toast({
+        title: "Accès à la facturation",
+        description: "Veuillez accéder à l'onglet Facturation pour gérer vos paiements",
+        duration: 3000,
+      });
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -154,7 +174,10 @@ const SubscriptionManager = () => {
           <Badge className={`${currentPlanData?.bgColor} text-white`}>
             Plan {currentPlanData?.name}
           </Badge>
-          <Button className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90">
+          <Button 
+            className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90"
+            onClick={handleBillingClick}
+          >
             <CreditCard className="w-4 h-4 mr-2" />
             Facturation
           </Button>

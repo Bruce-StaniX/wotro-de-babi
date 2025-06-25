@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -37,6 +36,10 @@ const HotelierDashboard = () => {
     revenue: 2850000,
     averageRating: 4.6,
     conversionRate: 7.1
+  };
+
+  const handleNavigateToBilling = () => {
+    setActiveTab('billing');
   };
 
   return (
@@ -95,7 +98,6 @@ const HotelierDashboard = () => {
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
-            {/* Quick Stats */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
               <Card className="bg-gray-800 border-gray-700">
                 <CardContent className="p-6">
@@ -174,7 +176,7 @@ const HotelierDashboard = () => {
           </TabsContent>
 
           <TabsContent value="subscription">
-            <SubscriptionManager />
+            <SubscriptionManager onNavigateToBilling={handleNavigateToBilling} />
           </TabsContent>
 
           <TabsContent value="billing">
