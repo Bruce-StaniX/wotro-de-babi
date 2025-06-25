@@ -27,12 +27,14 @@ import {
   Shield
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import AddPaymentMethodDialog from './AddPaymentMethodDialog';
 
 const BillingManager = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedPeriod, setSelectedPeriod] = useState('current');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [addPaymentMethodOpen, setAddPaymentMethodOpen] = useState(false);
   const [exportFormat, setExportFormat] = useState('pdf');
   const [exportPeriod, setExportPeriod] = useState('current');
   const [exportData, setExportData] = useState({
@@ -52,6 +54,10 @@ const BillingManager = () => {
     lateFees: true,
     reminderDays: 3
   });
+  const [paymentMethods, setPaymentMethods] = useState([
+    { id: 1, type: 'card', brand: 'Visa', last4: '4242', expiry: '12/25', isDefault: true },
+    { id: 2, type: 'card', brand: 'Mastercard', last4: '5555', expiry: '10/26', isDefault: false }
+  ]);
   const { toast } = useToast();
 
   // Mock data for demonstration
@@ -73,11 +79,6 @@ const BillingManager = () => {
     { id: 'INV-2024-003', date: '2024-03-01', period: 'Mars 2024', amount: 25000, status: 'failed' },
     { id: 'INV-2024-002', date: '2024-02-01', period: 'Février 2024', amount: 25000, status: 'paid' },
     { id: 'INV-2024-001', date: '2024-01-01', period: 'Janvier 2024', amount: 25000, status: 'paid' }
-  ];
-
-  const paymentMethods = [
-    { id: 1, type: 'card', brand: 'Visa', last4: '4242', expiry: '12/25', isDefault: true },
-    { id: 2, type: 'card', brand: 'Mastercard', last4: '5555', expiry: '10/26', isDefault: false }
   ];
 
   const billingInfo = {
@@ -123,6 +124,31 @@ const BillingManager = () => {
     });
   };
 
+  const handlePaymentMethodAdded = (newPaymentMethod: any) => {
+    setPaymentMethods(prev => [...prev, newPaymentMethod]);
+  };
+
+  const handleSetDefaultPaymentMethod = (methodId: number) => {
+    setPaymentMethods(prev => 
+      prev.map(method => ({
+        ...method,
+        isDefault: method.id === methodId
+      }))
+    );
+    toast({
+      title: "Moyen de paiement par défaut mis à jour",
+      description: "Ce moyen de paiement sera utilisé par défaut",
+    });
+  };
+
+  const handleRemovePaymentMethod = (methodId: number) => {
+    setPaymentMethods(prev => prev.filter(method => method.id !== methodId));
+    toast({
+      title: "Moyen de paiement supprimé",
+      description: "Le moyen de paiement a été retiré de votre compte",
+    });
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'paid':
@@ -156,13 +182,11 @@ const BillingManager = () => {
       return;
     }
 
-    // Simuler l'export
     toast({
       title: "Export en cours",
       description: `Export ${exportFormat.toUpperCase()} des données de facturation en cours...`,
     });
 
-    // Simuler un délai d'export
     setTimeout(() => {
       toast({
         title: "Export terminé",
@@ -667,7 +691,10 @@ const BillingManager = () => {
                   <CreditCard className="w-5 h-5 mr-2" />
                   Moyens de Paiement
                 </span>
-                <Button className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90">
+                <Button 
+                  className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90"
+                  onClick={() => setAddPaymentMethodOpen(true)}
+                >
                   <Plus className="w-4 h-4 mr-2" />
                   Ajouter
                 </Button>
@@ -691,13 +718,21 @@ const BillingManager = () => {
                     </div>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Button variant="outline" size="sm" className="border-gray-600 text-gray-300">
-                      Modifier
-                    </Button>
+                    {!method.isDefault && (
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="border-gray-600 text-gray-300"
+                        onClick={() => handleSetDefaultPaymentMethod(method.id)}
+                      >
+                        Par défaut
+                      </Button>
+                    )}
                     <Button 
                       variant="outline" 
                       size="sm" 
                       className="border-red-600 text-red-400 hover:bg-red-600 hover:text-white"
+                      onClick={() => handleRemovePaymentMethod(method.id)}
                     >
                       Supprimer
                     </Button>
@@ -807,6 +842,12 @@ const BillingManager = () => {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <AddPaymentMethodDialog
+        open={addPaymentMethodOpen}
+        onOpenChange={setAddPaymentMethodOpen}
+        onPaymentMethodAdded={handlePaymentMethodAdded}
+      />
     </div>
   );
 };
