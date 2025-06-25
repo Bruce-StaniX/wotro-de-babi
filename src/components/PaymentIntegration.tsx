@@ -66,30 +66,22 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
     };
 
     try {
-      // Simulation de l'intégration CinetPay
+      // En mode démonstration, on simule la redirection vers CinetPay
       console.log('Configuration CinetPay:', config);
       
-      // En production, vous utiliseriez l'API CinetPay réelle
-      const response = await fetch('https://api-checkout.cinetpay.com/v2/payment', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(config)
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        // Rediriger vers la page de paiement CinetPay
-        window.open(data.data.payment_url, '_blank');
-        return data.data.payment_token;
-      } else {
-        throw new Error('Erreur lors de l\'initialisation du paiement');
-      }
+      // Simuler un délai de traitement
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      // En production, remplacez cette URL par celle retournée par l'API CinetPay
+      const demoPaymentUrl = `https://checkout.cinetpay.com/demo?amount=${amount}&currency=${currency}&transaction_id=${config.transaction_id}`;
+      
+      // Ouvrir la page de paiement dans un nouvel onglet
+      window.open(demoPaymentUrl, '_blank');
+      
+      return config.transaction_id;
     } catch (error) {
       console.error('Erreur CinetPay:', error);
-      // Fallback vers une simulation
-      return simulatePayment();
+      throw new Error('Erreur lors de l\'initialisation du paiement CinetPay');
     }
   };
 
@@ -107,11 +99,20 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
 
     try {
       console.log('Configuration Orange Money:', config);
-      // Simulation - en production, utilisez l'API Orange Money réelle
-      return simulatePayment();
+      
+      // Simuler un délai de traitement
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      // En production, remplacez cette URL par celle retournée par l'API Orange Money
+      const demoPaymentUrl = `https://webpay.orange.com/demo?amount=${amount}&currency=${currency}&order_id=${config.order_id}`;
+      
+      // Ouvrir la page de paiement dans un nouvel onglet
+      window.open(demoPaymentUrl, '_blank');
+      
+      return config.order_id;
     } catch (error) {
       console.error('Erreur Orange Money:', error);
-      return simulatePayment();
+      throw new Error('Erreur lors de l\'initialisation du paiement Orange Money');
     }
   };
 
@@ -121,6 +122,7 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
       master_key: process.env.REACT_APP_PAYDUNYA_MASTER_KEY || 'demo-key',
       private_key: process.env.REACT_APP_PAYDUNYA_PRIVATE_KEY || 'demo-key',
       token: process.env.REACT_APP_PAYDUNYA_TOKEN || 'demo-token',
+      invoice_id: `WDB_PD_${Date.now()}`,
       invoice: {
         total_amount: amount,
         description: 'Réservation Wotro de Babi'
@@ -129,23 +131,20 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
 
     try {
       console.log('Configuration PayDunya:', config);
-      // Simulation - en production, utilisez l'API PayDunya réelle
-      return simulatePayment();
+      
+      // Simuler un délai de traitement
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      // En production, remplacez cette URL par celle retournée par l'API PayDunya
+      const demoPaymentUrl = `https://app.paydunya.com/sandbox-api/checkout/${config.invoice_id}`;
+      
+      // Ouvrir la page de paiement dans un nouvel onglet
+      window.open(demoPaymentUrl, '_blank');
+      
+      return config.invoice_id;
     } catch (error) {
       console.error('Erreur PayDunya:', error);
-      return simulatePayment();
-    }
-  };
-
-  const simulatePayment = async (): Promise<string> => {
-    // Simulation d'un paiement pour la démo
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    const success = Math.random() > 0.2; // 80% de succès
-    
-    if (success) {
-      return `payment_${Date.now()}`;
-    } else {
-      throw new Error('Paiement échoué - Simulation');
+      throw new Error('Erreur lors de l\'initialisation du paiement PayDunya');
     }
   };
 
@@ -164,6 +163,11 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
     try {
       let paymentId: string;
 
+      toast({
+        title: "Initialisation du paiement",
+        description: "Préparation de votre session de paiement...",
+      });
+
       switch (selectedMethod) {
         case 'cinetpay':
           paymentId = await initiateCinetPayPayment();
@@ -179,11 +183,15 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
       }
 
       toast({
-        title: "Paiement initié",
-        description: "Vous allez être redirigé vers la page de paiement",
+        title: "Redirection en cours",
+        description: "Une nouvelle fenêtre s'est ouverte pour effectuer le paiement. Si elle ne s'affiche pas, vérifiez votre bloqueur de pop-ups.",
       });
 
-      onPaymentSuccess(paymentId);
+      // Simuler le succès après un délai (en production, ceci serait géré par les callbacks des APIs de paiement)
+      setTimeout(() => {
+        onPaymentSuccess(paymentId);
+      }, 3000);
+
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
       toast({
@@ -268,6 +276,18 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
           </div>
         </div>
 
+        <div className="bg-yellow-900/20 border border-yellow-700 rounded-lg p-3">
+          <div className="flex items-start">
+            <AlertCircle className="w-5 h-5 text-yellow-400 mr-2 mt-0.5" />
+            <div className="text-sm">
+              <p className="text-yellow-400 font-medium">Mode Démonstration</p>
+              <p className="text-yellow-300">
+                Cette version utilise des URLs de démonstration. En production, les vraies APIs de paiement seront intégrées.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <Button
           onClick={handlePayment}
           disabled={!selectedMethod || isProcessing}
@@ -276,13 +296,13 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
           {isProcessing ? (
             <div className="flex items-center">
               <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#121212] mr-2"></div>
-              Traitement en cours...
+              Initialisation en cours...
             </div>
           ) : (
             <>
               <CreditCard className="w-5 h-5 mr-2" />
               Procéder au paiement
-            </>
+            </div>
           )}
         </Button>
       </CardContent>
