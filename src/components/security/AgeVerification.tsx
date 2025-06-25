@@ -127,14 +127,14 @@ const AgeVerification: React.FC<AgeVerificationProps> = ({ onVerified, onError }
 
     const birthDate = new Date(attestationData.dateNaissance);
     const today = new Date();
-    const age = today.getFullYear() - birthDate.getFullYear();
+    let calculatedAge = today.getFullYear() - birthDate.getFullYear();
     const monthDiff = today.getMonth() - birthDate.getMonth();
     
     if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
+      calculatedAge--;
     }
 
-    if (age >= 18) {
+    if (calculatedAge >= 18) {
       toast.success('Auto-attestation acceptée');
       onVerified(true, 'attestation');
     } else {

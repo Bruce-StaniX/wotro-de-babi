@@ -49,11 +49,12 @@ const SecurityHeaders = () => {
 
     // Désactiver la sélection de texte pour les pages sensibles
     const disableSelection = () => {
-      document.body.style.webkitUserSelect = 'none';
-      document.body.style.webkitTouchCallout = 'none';
-      document.body.style.mozUserSelect = 'none';
-      document.body.style.msUserSelect = 'none';
-      document.body.style.userSelect = 'none';
+      const style = document.body.style;
+      (style as any).webkitUserSelect = 'none';
+      (style as any).webkitTouchCallout = 'none';
+      (style as any).mozUserSelect = 'none';
+      (style as any).msUserSelect = 'none';
+      style.userSelect = 'none';
     };
 
     // Bloquer le clic droit sur les pages sensibles
@@ -144,11 +145,12 @@ const SecurityHeaders = () => {
         clearInterval(devToolsDetector);
         
         // Restaurer la sélection
-        document.body.style.webkitUserSelect = '';
-        document.body.style.webkitTouchCallout = '';
-        document.body.style.mozUserSelect = '';
-        document.body.style.msUserSelect = '';
-        document.body.style.userSelect = '';
+        const style = document.body.style;
+        (style as any).webkitUserSelect = '';
+        (style as any).webkitTouchCallout = '';
+        (style as any).mozUserSelect = '';
+        (style as any).msUserSelect = '';
+        style.userSelect = '';
       };
     }
   }, []);
