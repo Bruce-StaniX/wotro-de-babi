@@ -30,9 +30,11 @@ import {
   Car,
   Coffee,
   Tv,
-  Bath
+  Bath,
+  Eye
 } from 'lucide-react';
 import ImageUpload from './ImageUpload';
+import HotelDetailsDialog from './HotelDetailsDialog';
 import { useToast } from '@/hooks/use-toast';
 
 const HotelManagement = () => {
@@ -71,6 +73,8 @@ const HotelManagement = () => {
 
   const [isAddingHotel, setIsAddingHotel] = useState(false);
   const [editingHotel, setEditingHotel] = useState(null);
+  const [selectedHotel, setSelectedHotel] = useState(null);
+  const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     commune: '',
@@ -185,6 +189,11 @@ const HotelManagement = () => {
       title: "Établissement supprimé",
       description: "L'établissement a été supprimé avec succès.",
     });
+  };
+
+  const handleViewDetails = (hotel) => {
+    setSelectedHotel(hotel);
+    setIsDetailsDialogOpen(true);
   };
 
   const getStatusColor = (status) => {
@@ -411,7 +420,12 @@ const HotelManagement = () => {
 
                 <div className="flex justify-between items-center pt-2 border-t border-gray-700">
                   <span className="text-sm text-gray-400">{hotel.views} vues ce mois</span>
-                  <Button variant="outline" className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black">
+                  <Button 
+                    variant="outline" 
+                    className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black"
+                    onClick={() => handleViewDetails(hotel)}
+                  >
+                    <Eye className="w-4 h-4 mr-2" />
                     Voir les détails
                   </Button>
                 </div>
@@ -420,6 +434,12 @@ const HotelManagement = () => {
           </Card>
         ))}
       </div>
+
+      <HotelDetailsDialog
+        isOpen={isDetailsDialogOpen}
+        onClose={() => setIsDetailsDialogOpen(false)}
+        hotel={selectedHotel}
+      />
     </div>
   );
 };
