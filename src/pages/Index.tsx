@@ -137,6 +137,7 @@ const Index = () => {
                 onFiltersChange={handleFiltersChange}
                 isOpen={showFilters}
                 onToggle={() => setShowFilters(!showFilters)}
+                isMobile={false}
               />
             </div>
 
@@ -162,6 +163,7 @@ const Index = () => {
                     onFiltersChange={handleFiltersChange}
                     isOpen={showFilters}
                     onToggle={() => setShowFilters(!showFilters)}
+                    isMobile={true}
                   />
                 </div>
               </div>
