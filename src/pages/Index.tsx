@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mockHotels } from '@/data/mockData';
 import { Hotel } from '@/types/hotel';
@@ -7,13 +7,14 @@ import Header from '@/components/Header';
 import SearchSection from '@/components/SearchSection';
 import HotelResultsSection from '@/components/HotelResultsSection';
 import Footer from '@/components/Footer';
+import OnboardingFlow from '@/components/OnboardingFlow';
 import { useHotelFiltering } from '@/hooks/useHotelFiltering';
+import { usePrivacyMode } from '@/hooks/usePrivacyMode';
 
 const Index = () => {
   const navigate = useNavigate();
-  const [discreteMode, setDiscreteMode] = useState(
-    localStorage.getItem('wotro_discrete_mode') === 'true'
-  );
+  const { privacyMode, isPrivate, isDiscrete } = usePrivacyMode();
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -27,16 +28,20 @@ const Index = () => {
     filteredHotels
   } = useHotelFiltering();
 
-  const toggleDiscreteMode = () => {
-    if (!discreteMode) {
-      localStorage.setItem('wotro_discrete_mode', 'true');
-      setDiscreteMode(true);
-    } else {
-      localStorage.removeItem('wotro_discrete_mode');
-      localStorage.removeItem('wotro_search_history');
-      localStorage.removeItem('wotro_viewed_hotels');
-      setDiscreteMode(false);
+  // Vérifier si l'onboarding a été complété
+  useEffect(() => {
+    const hasCompletedOnboarding = localStorage.getItem('wotro_onboarding_completed');
+    if (!hasCompletedOnboarding && !isPrivate) {
+      setShowOnboarding(true);
     }
+  }, [isPrivate]);
+
+  const handleOnboardingComplete = (commune: string, isAnonymous: boolean) => {
+    setSelectedCommune(commune);
+    if (!isAnonymous && !isPrivate) {
+      localStorage.setItem('wotro_onboarding_completed', 'true');
+    }
+    setShowOnboarding(false);
   };
 
   const handleSearch = async () => {
@@ -47,25 +52,36 @@ const Index = () => {
   };
 
   const handleViewDetails = (hotelId: string) => {
-    // Sauvegarder dans l'historique si pas en mode discret
-    if (!discreteMode) {
+    // Gestion de l'historique selon le mode de confidentialité
+    if (privacyMode === 'normal') {
+      // Mode normal : sauvegarder dans localStorage
       const viewed = JSON.parse(localStorage.getItem('wotro_viewed_hotels') || '[]');
       const hotel = mockHotels.find(h => h.id === hotelId);
       if (hotel && !viewed.find((h: Hotel) => h.id === hotelId)) {
         viewed.unshift(hotel);
         localStorage.setItem('wotro_viewed_hotels', JSON.stringify(viewed.slice(0, 10)));
       }
+    } else if (privacyMode === 'discrete') {
+      // Mode discret : sauvegarder dans sessionStorage
+      const viewed = JSON.parse(sessionStorage.getItem('wotro_viewed_hotels') || '[]');
+      const hotel = mockHotels.find(h => h.id === hotelId);
+      if (hotel && !viewed.find((h: Hotel) => h.id === hotelId)) {
+        viewed.unshift(hotel);
+        sessionStorage.setItem('wotro_viewed_hotels', JSON.stringify(viewed.slice(0, 5)));
+      }
     }
+    // Mode privé : pas de sauvegarde
     
     navigate(`/hotel/${hotelId}`);
   };
 
   return (
     <div className="min-h-screen bg-[#121212] text-[#FFF8F0]">
-      <Header 
-        discreteMode={discreteMode} 
-        onToggleDiscreteMode={toggleDiscreteMode} 
-      />
+      {showOnboarding && (
+        <OnboardingFlow onComplete={handleOnboardingComplete} />
+      )}
+
+      <Header />
 
       <SearchSection
         searchTerm={searchTerm}
