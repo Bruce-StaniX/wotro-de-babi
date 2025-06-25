@@ -1,9 +1,9 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { useToast } from '@/hooks/use-toast';
 import {
   CreditCard,
   Check,
@@ -17,9 +17,20 @@ import {
   Calendar,
   TrendingUp
 } from 'lucide-react';
+import PlanUpgradeDialog from './PlanUpgradeDialog';
 
 const SubscriptionManager = () => {
   const [currentPlan, setCurrentPlan] = useState('premium');
+  const [upgradeDialog, setUpgradeDialog] = useState<{
+    isOpen: boolean;
+    plan: any;
+    isDowngrade: boolean;
+  }>({
+    isOpen: false,
+    plan: null,
+    isDowngrade: false
+  });
+  const { toast } = useToast();
 
   const plans = [
     {
@@ -93,6 +104,30 @@ const SubscriptionManager = () => {
     if (percentage >= 90) return 'bg-red-500';
     if (percentage >= 70) return 'bg-yellow-500';
     return 'bg-green-500';
+  };
+
+  const handlePlanChange = (plan) => {
+    const isDowngrade = plan.id === 'freemium' && currentPlan === 'premium';
+    setUpgradeDialog({
+      isOpen: true,
+      plan,
+      isDowngrade
+    });
+  };
+
+  const handleUpgradeConfirm = () => {
+    const newPlan = upgradeDialog.plan;
+    setCurrentPlan(newPlan.id);
+    
+    toast({
+      title: "Plan mis à jour !",
+      description: `Vous êtes maintenant sur le plan ${newPlan.name}.`,
+      duration: 3000,
+    });
+  };
+
+  const closeUpgradeDialog = () => {
+    setUpgradeDialog({ isOpen: false, plan: null, isDowngrade: false });
   };
 
   return (
@@ -236,7 +271,7 @@ const SubscriptionManager = () => {
                 ) : (
                   <Button 
                     className="w-full bg-[#F6B800] text-black hover:bg-[#F6B800]/90"
-                    onClick={() => setCurrentPlan(plan.id)}
+                    onClick={() => handlePlanChange(plan)}
                   >
                     {plan.id === 'premium' ? 'Passer au Premium' : 'Rétrograder'}
                   </Button>
@@ -294,6 +329,15 @@ const SubscriptionManager = () => {
           </div>
         </CardContent>
       </Card>
+
+      <PlanUpgradeDialog
+        isOpen={upgradeDialog.isOpen}
+        onClose={closeUpgradeDialog}
+        onUpgrade={handleUpgradeConfirm}
+        planName={upgradeDialog.plan?.name || ''}
+        price={upgradeDialog.plan?.price || 0}
+        isDowngrade={upgradeDialog.isDowngrade}
+      />
     </div>
   );
 };
