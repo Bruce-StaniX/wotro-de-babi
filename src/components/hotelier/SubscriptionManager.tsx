@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -107,23 +108,35 @@ const SubscriptionManager = () => {
   };
 
   const handlePlanChange = (plan) => {
+    console.log('Changement de plan demandé:', plan);
     const isDowngrade = plan.id === 'freemium' && currentPlan === 'premium';
+    
     setUpgradeDialog({
       isOpen: true,
-      plan,
-      isDowngrade
+      plan: plan,
+      isDowngrade: isDowngrade
     });
+    
+    console.log('Dialog ouvert:', { planName: plan.name, isDowngrade });
   };
 
   const handleUpgradeConfirm = () => {
+    console.log('Confirmation du changement de plan');
     const newPlan = upgradeDialog.plan;
-    setCurrentPlan(newPlan.id);
     
-    toast({
-      title: "Plan mis à jour !",
-      description: `Vous êtes maintenant sur le plan ${newPlan.name}.`,
-      duration: 3000,
-    });
+    if (newPlan) {
+      setCurrentPlan(newPlan.id);
+      
+      toast({
+        title: "Plan mis à jour !",
+        description: `Vous êtes maintenant sur le plan ${newPlan.name}.`,
+        duration: 3000,
+      });
+      
+      console.log('Plan changé vers:', newPlan.name);
+    }
+    
+    closeUpgradeDialog();
   };
 
   const closeUpgradeDialog = () => {
@@ -271,9 +284,12 @@ const SubscriptionManager = () => {
                 ) : (
                   <Button 
                     className="w-full bg-[#F6B800] text-black hover:bg-[#F6B800]/90"
-                    onClick={() => handlePlanChange(plan)}
+                    onClick={() => {
+                      console.log('Clic sur le bouton pour le plan:', plan.name);
+                      handlePlanChange(plan);
+                    }}
                   >
-                    {plan.id === 'premium' ? 'Passer au Premium' : 'Rétrograder'}
+                    {plan.id === 'premium' ? 'Passer au Premium' : 'Rétrograder vers Freemium'}
                   </Button>
                 )}
               </div>
