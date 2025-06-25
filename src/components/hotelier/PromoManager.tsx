@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -33,6 +32,7 @@ import {
   Eye,
   TrendingUp
 } from 'lucide-react';
+import PromoDetailsDialog from './PromoDetailsDialog';
 
 const PromoManager = () => {
   const [promos, setPromos] = useState([
@@ -90,6 +90,8 @@ const PromoManager = () => {
   ]);
 
   const [isCreatingPromo, setIsCreatingPromo] = useState(false);
+  const [selectedPromo, setSelectedPromo] = useState(null);
+  const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
 
   const hotels = [
     { id: '1', name: 'Villa Prestige Cocody' },
@@ -124,6 +126,16 @@ const PromoManager = () => {
   const getConversionRate = (views, conversions) => {
     if (views === 0) return 0;
     return ((conversions / views) * 100).toFixed(1);
+  };
+
+  const handleShowDetails = (promo) => {
+    setSelectedPromo(promo);
+    setIsDetailsDialogOpen(true);
+  };
+
+  const handleCloseDetails = () => {
+    setIsDetailsDialogOpen(false);
+    setSelectedPromo(null);
   };
 
   return (
@@ -354,7 +366,12 @@ const PromoManager = () => {
                       </div>
                     </div>
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="sm" className="border-gray-600 text-gray-300">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="border-gray-600 text-gray-300 hover:bg-gray-700 hover:text-[#F6B800]"
+                        onClick={() => handleShowDetails(promo)}
+                      >
                         <Eye className="w-4 h-4 mr-1" />
                         Détails
                       </Button>
@@ -372,6 +389,13 @@ const PromoManager = () => {
           </Card>
         ))}
       </div>
+
+      {/* Dialog de détails */}
+      <PromoDetailsDialog
+        isOpen={isDetailsDialogOpen}
+        onClose={handleCloseDetails}
+        promo={selectedPromo}
+      />
     </div>
   );
 };
