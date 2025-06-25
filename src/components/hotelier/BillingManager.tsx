@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,6 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
 import {
   CreditCard,
   Download,
@@ -20,13 +21,28 @@ import {
   Settings,
   Plus,
   Eye,
-  Mail
+  Mail,
+  Bell,
+  Clock,
+  Shield
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const BillingManager = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedPeriod, setSelectedPeriod] = useState('current');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings, setSettings] = useState({
+    autoPayment: true,
+    emailNotifications: true,
+    smsNotifications: false,
+    invoiceReminders: true,
+    billingFrequency: 'monthly',
+    currency: 'FCFA',
+    taxIncluded: true,
+    lateFees: true,
+    reminderDays: 3
+  });
   const { toast } = useToast();
 
   // Mock data for demonstration
@@ -87,6 +103,17 @@ const BillingManager = () => {
     });
   };
 
+  const handleSettingsChange = (key: string, value: any) => {
+    setSettings(prev => ({
+      ...prev,
+      [key]: value
+    }));
+    toast({
+      title: "Paramètre mis à jour",
+      description: "Vos préférences ont été enregistrées",
+    });
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'paid':
@@ -114,10 +141,173 @@ const BillingManager = () => {
           <p className="text-gray-400">Gérez vos factures et moyens de paiement</p>
         </div>
         <div className="flex items-center space-x-3">
-          <Button variant="outline" className="border-gray-600 text-gray-300">
-            <Settings className="w-4 h-4 mr-2" />
-            Paramètres
-          </Button>
+          <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="border-gray-600 text-gray-300">
+                <Settings className="w-4 h-4 mr-2" />
+                Paramètres
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-gray-800 border-gray-700 text-[#FFF8F0] max-w-2xl">
+              <DialogHeader>
+                <DialogTitle className="text-[#F6B800] flex items-center">
+                  <Settings className="w-5 h-5 mr-2" />
+                  Paramètres de Facturation
+                </DialogTitle>
+              </DialogHeader>
+              <div className="space-y-6 py-4">
+                {/* Paiement automatique */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-[#F6B800] flex items-center">
+                    <CreditCard className="w-4 h-4 mr-2" />
+                    Paiement
+                  </h3>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-gray-300">Paiement automatique</Label>
+                      <p className="text-sm text-gray-400">Débiter automatiquement le moyen de paiement par défaut</p>
+                    </div>
+                    <Switch
+                      checked={settings.autoPayment}
+                      onCheckedChange={(checked) => handleSettingsChange('autoPayment', checked)}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-gray-300">Frais de retard</Label>
+                      <p className="text-sm text-gray-400">Appliquer des frais en cas de retard de paiement</p>
+                    </div>
+                    <Switch
+                      checked={settings.lateFees}
+                      onCheckedChange={(checked) => handleSettingsChange('lateFees', checked)}
+                    />
+                  </div>
+                </div>
+
+                {/* Notifications */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-[#F6B800] flex items-center">
+                    <Bell className="w-4 h-4 mr-2" />
+                    Notifications
+                  </h3>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-gray-300">Notifications par email</Label>
+                      <p className="text-sm text-gray-400">Recevoir les factures et rappels par email</p>
+                    </div>
+                    <Switch
+                      checked={settings.emailNotifications}
+                      onCheckedChange={(checked) => handleSettingsChange('emailNotifications', checked)}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-gray-300">Notifications par SMS</Label>
+                      <p className="text-sm text-gray-400">Recevoir les alertes importantes par SMS</p>
+                    </div>
+                    <Switch
+                      checked={settings.smsNotifications}
+                      onCheckedChange={(checked) => handleSettingsChange('smsNotifications', checked)}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-gray-300">Rappels de facture</Label>
+                      <p className="text-sm text-gray-400">Recevoir des rappels avant l'échéance</p>
+                    </div>
+                    <Switch
+                      checked={settings.invoiceReminders}
+                      onCheckedChange={(checked) => handleSettingsChange('invoiceReminders', checked)}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-gray-300">Rappel (jours avant)</Label>
+                      <Select value={settings.reminderDays.toString()} onValueChange={(value) => handleSettingsChange('reminderDays', parseInt(value))}>
+                        <SelectTrigger className="bg-gray-700 border-gray-600 text-[#FFF8F0]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1">1 jour</SelectItem>
+                          <SelectItem value="3">3 jours</SelectItem>
+                          <SelectItem value="7">7 jours</SelectItem>
+                          <SelectItem value="14">14 jours</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Préférences de facturation */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-[#F6B800] flex items-center">
+                    <FileText className="w-4 h-4 mr-2" />
+                    Préférences
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-gray-300">Fréquence de facturation</Label>
+                      <Select value={settings.billingFrequency} onValueChange={(value) => handleSettingsChange('billingFrequency', value)}>
+                        <SelectTrigger className="bg-gray-700 border-gray-600 text-[#FFF8F0]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="monthly">Mensuelle</SelectItem>
+                          <SelectItem value="quarterly">Trimestrielle</SelectItem>
+                          <SelectItem value="yearly">Annuelle</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-gray-300">Devise</Label>
+                      <Select value={settings.currency} onValueChange={(value) => handleSettingsChange('currency', value)}>
+                        <SelectTrigger className="bg-gray-700 border-gray-600 text-[#FFF8F0]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="FCFA">FCFA</SelectItem>
+                          <SelectItem value="EUR">EUR</SelectItem>
+                          <SelectItem value="USD">USD</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-gray-300">Taxes incluses</Label>
+                      <p className="text-sm text-gray-400">Afficher les prix TTC sur les factures</p>
+                    </div>
+                    <Switch
+                      checked={settings.taxIncluded}
+                      onCheckedChange={(checked) => handleSettingsChange('taxIncluded', checked)}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end space-x-3 pt-4 border-t border-gray-700">
+                  <Button 
+                    variant="outline" 
+                    className="border-gray-600 text-gray-300"
+                    onClick={() => setSettingsOpen(false)}
+                  >
+                    Fermer
+                  </Button>
+                  <Button 
+                    className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90"
+                    onClick={() => {
+                      toast({
+                        title: "Paramètres sauvegardés",
+                        description: "Vos préférences de facturation ont été mises à jour",
+                      });
+                      setSettingsOpen(false);
+                    }}
+                  >
+                    Sauvegarder
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
           <Button className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90">
             <Download className="w-4 h-4 mr-2" />
             Export
