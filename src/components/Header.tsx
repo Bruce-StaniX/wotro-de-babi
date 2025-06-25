@@ -15,7 +15,7 @@ const Header = ({ discreteMode, onToggleDiscreteMode }: HeaderProps) => {
           <img 
             src="/lovable-uploads/f7451733-011d-49ee-9e16-6f2290900ae1.png" 
             alt="Wotro de Babi" 
-            className="h-16 w-auto object-contain"
+            className="h-12 w-auto object-contain"
           />
           <h1 className="text-3xl md:text-4xl font-bold text-[#F6B800] tracking-wide">
             Wotro de Babi
