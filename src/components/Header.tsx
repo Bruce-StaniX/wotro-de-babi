@@ -1,6 +1,6 @@
 
 import { Button } from '@/components/ui/button';
-import { Award } from 'lucide-react';
+import { Award, Building2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PrivacyModeSelector from './PrivacyModeSelector';
 
@@ -25,6 +25,15 @@ const Header = () => {
         </div>
         
         <div className="flex items-center gap-3">
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/hotelier')}
+            className="text-[#F6B800] hover:bg-gray-800 flex items-center gap-2"
+          >
+            <Building2 className="w-4 h-4" />
+            <span className="hidden sm:inline">Espace Hôtelier</span>
+          </Button>
+          
           <Button
             variant="ghost"
             onClick={() => navigate('/gamification')}
