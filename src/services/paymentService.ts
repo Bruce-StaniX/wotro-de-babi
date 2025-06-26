@@ -28,7 +28,7 @@ export class PaymentService {
           ...paymentData,
           transaction_id,
           return_url: `${window.location.origin}/booking-confirmation`,
-          notify_url: `${process.env.VITE_SUPABASE_URL}/functions/v1/cinetpay-payment`
+          notify_url: `https://imwsyaeekxstpecrwtff.supabase.co/functions/v1/cinetpay-payment`
         }
       });
 
@@ -50,18 +50,12 @@ export class PaymentService {
 
   static async checkPaymentStatus(transactionId: string): Promise<{ status: string; error?: string }> {
     try {
-      const { data, error } = await supabase
-        .from('payment_transactions')
-        .select('status, payment_method_result')
-        .eq('transaction_id', transactionId)
-        .single();
-
-      if (error) {
-        console.error('Erreur vérification statut:', error);
-        return { status: 'unknown', error: error.message };
-      }
-
-      return { status: data.status };
+      // Temporairement, on simule une vérification de statut
+      // Une fois la table payment_transactions créée, on pourra l'utiliser
+      console.log('Vérification du statut pour:', transactionId);
+      
+      // Pour l'instant, on retourne un statut en attente
+      return { status: 'pending' };
       
     } catch (error) {
       console.error('Erreur checkPaymentStatus:', error);
