@@ -1,5 +1,5 @@
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Session, User as SupabaseUser } from '@supabase/supabase-js';
 import { AuthContextType, User, AppRole, AuthResult } from '@/types/auth';
@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [isLoading, setIsLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
 
-  const fetchUserRole = async (userId: string) => {
+  const fetchUserRole = useCallback(async (userId: string) => {
     try {
       const { data, error } = await supabase
         .from('user_roles')
@@ -42,9 +42,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       console.error('Error fetching user role:', error);
       return null;
     }
-  };
+  }, []);
 
-  const updateUserState = async (supabaseUser: SupabaseUser | null) => {
+  const updateUserState = useCallback(async (supabaseUser: SupabaseUser | null) => {
     if (supabaseUser) {
       const userRole = await fetchUserRole(supabaseUser.id);
       setUser({
@@ -57,12 +57,16 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setUser(null);
       setRole(null);
     }
-  };
+  }, [fetchUserRole]);
 
   useEffect(() => {
+    let mounted = true;
+
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
+        if (!mounted) return;
+        
         setSession(session);
         if (session?.user) {
           await updateUserState(session.user);
@@ -75,18 +79,33 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     );
 
     // Check for existing session
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      setSession(session);
-      if (session?.user) {
-        await updateUserState(session.user);
+    const initializeAuth = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!mounted) return;
+        
+        setSession(session);
+        if (session?.user) {
+          await updateUserState(session.user);
+        }
+      } catch (error) {
+        console.error('Error initializing auth:', error);
+      } finally {
+        if (mounted) {
+          setIsLoading(false);
+        }
       }
-      setIsLoading(false);
-    });
+    };
 
-    return () => subscription.unsubscribe();
-  }, []);
+    initializeAuth();
 
-  const signIn = async (email: string, password: string): Promise<AuthResult> => {
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, [updateUserState]);
+
+  const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email,
@@ -101,9 +120,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     } catch (error) {
       return { error: 'Une erreur inattendue s\'est produite' };
     }
-  };
+  }, []);
 
-  const signUp = async (email: string, password: string): Promise<AuthResult> => {
+  const signUp = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     try {
       const redirectUrl = `${window.location.origin}/`;
       
@@ -123,13 +142,13 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     } catch (error) {
       return { error: 'Une erreur inattendue s\'est produite' };
     }
-  };
+  }, []);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     await supabase.auth.signOut();
-  };
+  }, []);
 
-  const resetPassword = async (email: string): Promise<AuthResult> => {
+  const resetPassword = useCallback(async (email: string): Promise<AuthResult> => {
     try {
       const redirectUrl = `${window.location.origin}/reset-password`;
       
@@ -145,11 +164,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     } catch (error) {
       return { error: 'Une erreur inattendue s\'est produite' };
     }
-  };
+  }, []);
 
-  const updateProfile = async (profileData: Partial<any>) => {
+  const updateProfile = useCallback(async (profileData: Partial<any>) => {
     // Implementation for profile update
-  };
+  }, []);
 
   const value: AuthContextType = {
     user,

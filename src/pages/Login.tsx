@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -21,13 +21,15 @@ const Login = () => {
   const { signIn, signUp, resetPassword, user } = useAuth();
   const navigate = useNavigate();
 
-  // Redirect if already logged in
-  if (user) {
-    navigate('/');
+  // Redirect if already logged in - optimized check
+  const shouldRedirect = useMemo(() => !!user, [user]);
+  if (shouldRedirect) {
+    navigate('/', { replace: true });
     return null;
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Optimized handlers with useCallback
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError('');
@@ -53,7 +55,7 @@ const Login = () => {
           if (isSignUp) {
             setSuccess('Inscription réussie ! Vérifiez votre email pour confirmer votre compte.');
           } else {
-            navigate('/');
+            navigate('/', { replace: true });
           }
         }
       }
@@ -66,16 +68,28 @@ const Login = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [email, password, isResetPassword, isSignUp, resetPassword, signUp, signIn, navigate]);
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setIsSignUp(false);
     setIsResetPassword(false);
     setError('');
     setSuccess('');
     setEmail('');
     setPassword('');
-  };
+  }, []);
+
+  const togglePasswordVisibility = useCallback(() => {
+    setShowPassword(prev => !prev);
+  }, []);
+
+  const toggleSignUp = useCallback(() => {
+    setIsSignUp(prev => !prev);
+  }, []);
+
+  const handleResetPassword = useCallback(() => {
+    setIsResetPassword(true);
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#121212] flex items-center justify-center px-4">
@@ -86,6 +100,7 @@ const Login = () => {
               src="/lovable-uploads/f7451733-011d-49ee-9e16-6f2290900ae1.png" 
               alt="Wotro de Babi" 
               className="h-12 w-auto mx-auto mb-2"
+              loading="eager"
             />
             <h1 className="text-2xl font-bold text-[#F6B800]">Wotro de Babi</h1>
           </div>
@@ -118,6 +133,7 @@ const Login = () => {
                 required
                 className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
                 placeholder="votre@email.com"
+                autoComplete="email"
               />
             </div>
             
@@ -133,13 +149,15 @@ const Login = () => {
                     required
                     className="bg-gray-700 border-gray-600 text-[#FFF8F0] pr-10"
                     placeholder="Votre mot de passe"
+                    autoComplete={isSignUp ? "new-password" : "current-password"}
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
                     className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                    onClick={() => setShowPassword(!showPassword)}
+                    onClick={togglePasswordVisibility}
+                    tabIndex={-1}
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4 text-gray-400" />
@@ -197,7 +215,7 @@ const Login = () => {
               <>
                 <Button
                   variant="link"
-                  onClick={() => setIsSignUp(!isSignUp)}
+                  onClick={toggleSignUp}
                   className="w-full text-[#F6B800] hover:text-[#E5A700]"
                 >
                   {isSignUp 
@@ -209,7 +227,7 @@ const Login = () => {
                 {!isSignUp && (
                   <Button
                     variant="link"
-                    onClick={() => setIsResetPassword(true)}
+                    onClick={handleResetPassword}
                     className="w-full text-gray-400 hover:text-[#F6B800] text-sm"
                   >
                     Mot de passe oublié ?
