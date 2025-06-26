@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Session, User as SupabaseUser } from '@supabase/supabase-js';
@@ -46,13 +47,16 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const updateUserState = useCallback(async (supabaseUser: SupabaseUser | null) => {
     if (supabaseUser) {
       const userRole = await fetchUserRole(supabaseUser.id);
-      setUser({
+      const newUser = {
         id: supabaseUser.id,
         email: supabaseUser.email || '',
         role: userRole || undefined,
-      });
+      };
+      console.log('Setting user state:', newUser.email);
+      setUser(newUser);
       setRole(userRole);
     } else {
+      console.log('Clearing user state');
       setUser(null);
       setRole(null);
     }
@@ -68,12 +72,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         
         console.log('Auth state changed:', event, session?.user?.email);
         setSession(session);
+        
         if (session?.user) {
           await updateUserState(session.user);
         } else {
           setUser(null);
           setRole(null);
         }
+        
         setIsLoading(false);
       }
     );
@@ -120,6 +126,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
 
       console.log('SignIn successful for:', data.user?.email);
+      // La redirection sera gérée par onAuthStateChange
       return {}; // Succès - pas d'erreur
     } catch (error) {
       console.error('SignIn unexpected error:', error);

@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -19,14 +20,19 @@ const Login = () => {
   const [isResetPassword, setIsResetPassword] = useState(false);
   const { signIn, signUp, resetPassword, user, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const { toast } = useToast();
 
   // Redirect if already logged in
   useEffect(() => {
     if (user && !authLoading) {
-      console.log('User already logged in, redirecting...', user.email);
+      console.log('User already logged in, redirecting to home...', user.email);
+      toast({
+        title: "Connexion réussie",
+        description: `Bienvenue ${user.email}!`,
+      });
       navigate('/', { replace: true });
     }
-  }, [user, authLoading, navigate]);
+  }, [user, authLoading, navigate, toast]);
 
   // Don't render the form if user is already logged in
   if (user && !authLoading) {
@@ -73,9 +79,19 @@ const Login = () => {
         result = await signIn(email, password);
         
         if (!result.error) {
-          console.log('Sign in successful, user should be redirected automatically');
+          console.log('Sign in successful, waiting for redirect...');
           setSuccess('Connexion réussie ! Redirection en cours...');
-          // La redirection se fera automatiquement via useEffect quand user sera mis à jour
+          toast({
+            title: "Connexion réussie",
+            description: "Redirection vers la page d'accueil...",
+          });
+          
+          // Force redirect after a short delay if automatic redirect doesn't work
+          setTimeout(() => {
+            console.log('Force redirecting to home page');
+            navigate('/', { replace: true });
+          }, 1000);
+          
           return;
         }
       }
@@ -83,14 +99,25 @@ const Login = () => {
       if (result && result.error) {
         console.log('Authentication error:', result.error);
         setError(result.error);
+        toast({
+          title: "Erreur de connexion",
+          description: result.error,
+          variant: "destructive",
+        });
       }
     } catch (err) {
       console.error('Unexpected error during authentication:', err);
-      setError('Une erreur inattendue s\'est produite');
+      const errorMessage = 'Une erreur inattendue s\'est produite';
+      setError(errorMessage);
+      toast({
+        title: "Erreur",
+        description: errorMessage,
+        variant: "destructive",
+      });
     } finally {
       setIsLoading(false);
     }
-  }, [email, password, isResetPassword, isSignUp, resetPassword, signUp, signIn]);
+  }, [email, password, isResetPassword, isSignUp, resetPassword, signUp, signIn, navigate, toast]);
 
   const resetForm = useCallback(() => {
     setIsSignUp(false);
