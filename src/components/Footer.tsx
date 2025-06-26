@@ -52,11 +52,11 @@ const Footer = () => {
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-gray-300">
                 <Phone className="w-4 h-4" />
-                <span>+225 XX XX XX XX</span>
+                <span>0709156825</span>
               </div>
               <div className="flex items-center gap-2 text-gray-300">
                 <Mail className="w-4 h-4" />
-                <span>contact@wotrodebabi.ci</span>
+                <span>wotrodebabi@gmail.com</span>
               </div>
               <div className="text-sm text-gray-400">
                 <p>Assistance 24h/24</p>
