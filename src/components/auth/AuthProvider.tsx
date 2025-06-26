@@ -24,12 +24,36 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   useEffect(() => {
     let mounted = true;
 
+    // Initialize auth immediately
+    const initializeAuth = async () => {
+      try {
+        console.log('Initializing auth...');
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!mounted) return;
+        
+        console.log('Initial session check:', session?.user?.email || 'No user');
+        setSession(session);
+        if (session?.user) {
+          await updateUserState(session.user);
+        } else {
+          await updateUserState(null);
+        }
+      } catch (error) {
+        console.error('Error initializing auth:', error);
+      } finally {
+        if (mounted) {
+          console.log('Setting isLoading to false after initialization');
+          setIsLoading(false);
+        }
+      }
+    };
+
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         if (!mounted) return;
         
-        console.log('Auth state changed:', event, session?.user?.email);
+        console.log('Auth state changed:', event, session?.user?.email || 'No user');
         setSession(session);
         
         if (session?.user) {
@@ -38,31 +62,13 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           await updateUserState(null);
         }
         
-        // CRITICAL FIX: Always set loading to false after processing auth state
+        // Always ensure loading is false after auth state change
+        console.log('Setting isLoading to false after auth state change');
         setIsLoading(false);
       }
     );
 
-    // Check for existing session
-    const initializeAuth = async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!mounted) return;
-        
-        console.log('Initial session check:', session?.user?.email);
-        setSession(session);
-        if (session?.user) {
-          await updateUserState(session.user);
-        }
-      } catch (error) {
-        console.error('Error initializing auth:', error);
-      } finally {
-        if (mounted) {
-          setIsLoading(false);
-        }
-      }
-    };
-
+    // Initialize auth
     initializeAuth();
 
     return () => {

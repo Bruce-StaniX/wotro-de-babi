@@ -36,14 +36,14 @@ export const LoginForm = ({
   handleSubmit,
   togglePasswordVisibility,
 }: LoginFormProps) => {
-  // Debug log to help identify button state
-  const canSubmit = email.trim() && (!isResetPassword ? password.trim() : true);
-  const isDisabled = isLoading || authLoading || !canSubmit;
+  // Simplified button logic - only disable if actually loading or missing required fields
+  const hasRequiredFields = email.trim() && (!isResetPassword ? password.trim() : true);
+  const isDisabled = isLoading || !hasRequiredFields;
   
-  console.log('Button state:', { 
-    email: email.trim(), 
-    password: password.trim(), 
-    canSubmit, 
+  console.log('LoginForm render state:', { 
+    email: !!email.trim(), 
+    password: !!password.trim(), 
+    hasRequiredFields, 
     isLoading, 
     authLoading, 
     isDisabled,
