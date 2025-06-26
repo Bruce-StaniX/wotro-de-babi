@@ -1,3 +1,4 @@
+
 import { supabase } from '@/integrations/supabase/client';
 import { NotificationService } from './notificationService';
 
@@ -76,7 +77,7 @@ export class PaymentService {
       }
 
       // Si le paiement vient d'être confirmé, envoyer les notifications
-      if (data.status === 'completed' && data.customer_email) {
+      if (data && data.status === 'completed' && data.customer_email) {
         await NotificationService.sendPaymentConfirmation(
           data.customer_email,
           data.customer_phone || '',
@@ -90,7 +91,7 @@ export class PaymentService {
         );
       }
 
-      return { status: data.status };
+      return { status: data?.status || 'unknown' };
       
     } catch (error) {
       console.error('Erreur checkPaymentStatus:', error);

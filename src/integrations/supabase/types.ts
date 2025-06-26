@@ -16,6 +16,7 @@ export type Database = {
           currency: string
           customer_email: string | null
           customer_name: string | null
+          customer_phone: string | null
           id: string
           payment_method: string
           payment_method_result: string | null
@@ -29,6 +30,7 @@ export type Database = {
           currency?: string
           customer_email?: string | null
           customer_name?: string | null
+          customer_phone?: string | null
           id?: string
           payment_method: string
           payment_method_result?: string | null
@@ -42,6 +44,7 @@ export type Database = {
           currency?: string
           customer_email?: string | null
           customer_name?: string | null
+          customer_phone?: string | null
           id?: string
           payment_method?: string
           payment_method_result?: string | null
