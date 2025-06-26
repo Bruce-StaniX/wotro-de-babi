@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Send, Hotel, Phone, Info, CheckCheck } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface Message {
   id: string;
@@ -30,9 +31,10 @@ const ClientConversationView: React.FC<ClientConversationViewProps> = ({
   conversations
 }) => {
   const [newMessage, setNewMessage] = useState('');
+  const { toast } = useToast();
   
   // Mock messages data
-  const [messages] = useState<Message[]>([
+  const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
       sender: 'client',
@@ -67,15 +69,38 @@ const ClientConversationView: React.FC<ClientConversationViewProps> = ({
 
   const handleSendMessage = () => {
     if (newMessage.trim()) {
-      console.log('Envoi du message au service client:', {
-        conversationId,
-        message: newMessage,
-        timestamp: new Date().toLocaleTimeString('fr-FR', { 
-          hour: '2-digit', 
-          minute: '2-digit' 
-        })
+      const timestamp = new Date().toLocaleTimeString('fr-FR', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
       });
+      
+      // Create new message
+      const newMsg: Message = {
+        id: Date.now().toString(),
+        sender: 'client',
+        content: newMessage.trim(),
+        timestamp: timestamp,
+        read: false
+      };
+
+      // Add message to the list
+      setMessages(prev => [...prev, newMsg]);
+      
+      // Clear input
       setNewMessage('');
+      
+      // Show success toast
+      toast({
+        title: "Message envoyé",
+        description: `Votre message a été envoyé à ${selectedConversation?.hotelName}`,
+      });
+
+      // Log for debugging
+      console.log('Message envoyé:', {
+        conversationId,
+        message: newMsg,
+        hotelName: selectedConversation?.hotelName
+      });
     }
   };
 
@@ -88,14 +113,20 @@ const ClientConversationView: React.FC<ClientConversationViewProps> = ({
   const handleCall = () => {
     if (selectedConversation) {
       console.log('Appel vers:', selectedConversation.hotelName);
-      alert(`Fonction d'appel vers ${selectedConversation.hotelName} sera disponible prochainement`);
+      toast({
+        title: "Fonction d'appel",
+        description: `La fonction d'appel vers ${selectedConversation.hotelName} sera disponible prochainement`,
+      });
     }
   };
 
   const handleViewBooking = () => {
     if (selectedConversation) {
       console.log('Voir réservation:', selectedConversation.bookingRef);
-      alert(`Redirection vers les détails de la réservation ${selectedConversation.bookingRef}`);
+      toast({
+        title: "Détails de réservation",
+        description: `Redirection vers les détails de la réservation ${selectedConversation.bookingRef}`,
+      });
     }
   };
 
