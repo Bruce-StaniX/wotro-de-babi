@@ -40,6 +40,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         }
       } catch (error) {
         console.error('Error initializing auth:', error);
+        if (mounted) {
+          await updateUserState(null);
+        }
       } finally {
         if (mounted) {
           console.log('Setting isLoading to false after initialization');
@@ -56,15 +59,20 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         console.log('Auth state changed:', event, session?.user?.email || 'No user');
         setSession(session);
         
-        if (session?.user) {
-          await updateUserState(session.user);
-        } else {
+        try {
+          if (session?.user) {
+            await updateUserState(session.user);
+          } else {
+            await updateUserState(null);
+          }
+        } catch (error) {
+          console.error('Error updating user state:', error);
           await updateUserState(null);
+        } finally {
+          // Always ensure loading is false after auth state change
+          console.log('Setting isLoading to false after auth state change');
+          setIsLoading(false);
         }
-        
-        // Always ensure loading is false after auth state change
-        console.log('Setting isLoading to false after auth state change');
-        setIsLoading(false);
       }
     );
 
