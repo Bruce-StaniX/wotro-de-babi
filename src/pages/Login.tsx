@@ -26,20 +26,25 @@ const Login = () => {
     handleResetPassword,
   } = useLoginForm();
 
-  console.log('Login page render:', { user: !!user, authLoading });
+  console.log('Login page render:', { user: !!user, authLoading, isLoading });
 
   // Show loading while checking auth state
   if (authLoading) {
     return (
       <div className="min-h-screen bg-[#121212] flex items-center justify-center px-4">
-        <div className="text-[#F6B800]">Chargement...</div>
+        <div className="text-[#F6B800] text-lg">Chargement de l'authentification...</div>
       </div>
     );
   }
 
   // Don't render the form if user is already logged in
   if (user) {
-    return null;
+    console.log('User is logged in, redirecting...');
+    return (
+      <div className="min-h-screen bg-[#121212] flex items-center justify-center px-4">
+        <div className="text-[#F6B800] text-lg">Redirection en cours...</div>
+      </div>
+    );
   }
 
   return (

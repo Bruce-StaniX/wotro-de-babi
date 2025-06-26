@@ -11,6 +11,3 @@ export const useAuth = () => {
   }
   return context;
 };
-
-// Export AuthProvider for backward compatibility
-export { AuthProvider } from '@/components/auth/AuthProvider';

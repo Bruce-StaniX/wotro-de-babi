@@ -7,7 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ScreenshotProtection from "@/components/ScreenshotProtection";
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import { PerformanceMonitor } from "@/components/analytics/PerformanceMonitor";
-import { AuthProvider } from "@/hooks/useAuth";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 import { RoleProtectedRoute } from "@/components/auth/RoleProtectedRoute";
 import { ConsentProvider } from "@/hooks/useConsent";
 import Index from "./pages/Index";
