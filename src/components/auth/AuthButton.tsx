@@ -8,6 +8,15 @@ export const AuthButton = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
 
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      navigate('/', { replace: true });
+    } catch (error) {
+      console.error('Erreur lors de la déconnexion:', error);
+    }
+  };
+
   if (!user) {
     return (
       <Button
@@ -28,7 +37,7 @@ export const AuthButton = () => {
       </span>
       <Button
         variant="outline"
-        onClick={signOut}
+        onClick={handleSignOut}
         className="border-red-500 text-red-400 hover:bg-red-500 hover:text-white"
       >
         <LogOut className="w-4 h-4 mr-2" />
