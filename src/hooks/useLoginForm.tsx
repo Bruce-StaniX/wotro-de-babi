@@ -1,11 +1,11 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
+import { useSimpleAuth } from '@/hooks/useSimpleAuth';
 import { useToast } from '@/hooks/use-toast';
 
 export const useLoginForm = () => {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState('test@exemple.com');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -14,7 +14,7 @@ export const useLoginForm = () => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [isResetPassword, setIsResetPassword] = useState(false);
   
-  const { signIn, signUp, resetPassword, user, isLoading: authLoading } = useAuth();
+  const { signIn, user, isLoading: authLoading } = useSimpleAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -42,58 +42,23 @@ export const useLoginForm = () => {
       setError('Veuillez saisir votre email');
       return;
     }
-
-    if (!isResetPassword && !password.trim()) {
-      setError('Veuillez saisir votre mot de passe');
-      return;
-    }
     
     setIsLoading(true);
     setError('');
     setSuccess('');
 
     try {
-      let result;
+      console.log('Attempting sign in for:', email);
+      await signIn(email);
       
-      if (isResetPassword) {
-        console.log('Attempting password reset for:', email);
-        result = await resetPassword(email);
-        if (!result.error) {
-          setSuccess('Un email de réinitialisation a été envoyé à votre adresse email.');
-          setIsResetPassword(false);
-        }
-      } else if (isSignUp) {
-        console.log('Attempting sign up for:', email);
-        result = await signUp(email, password);
-        if (!result.error) {
-          setSuccess('Inscription réussie ! Vérifiez votre email pour confirmer votre compte.');
-          setIsSignUp(false);
-        }
-      } else {
-        console.log('Attempting sign in for:', email);
-        result = await signIn(email, password);
-        
-        if (!result.error) {
-          console.log('Sign in successful, waiting for auth state update...');
-          setSuccess('Connexion réussie !');
-          toast({
-            title: "Connexion réussie",
-            description: "Redirection en cours...",
-          });
-          // La redirection sera gérée par le useEffect qui surveille user
-          return;
-        }
-      }
-
-      if (result && result.error) {
-        console.log('Authentication error:', result.error);
-        setError(result.error);
-        toast({
-          title: "Erreur de connexion",
-          description: result.error,
-          variant: "destructive",
-        });
-      }
+      console.log('Sign in successful, waiting for auth state update...');
+      setSuccess('Connexion réussie !');
+      toast({
+        title: "Connexion réussie",
+        description: "Redirection en cours...",
+      });
+      // La redirection sera gérée par le useEffect qui surveille user
+      return;
     } catch (err) {
       console.error('Unexpected error during authentication:', err);
       const errorMessage = 'Une erreur inattendue s\'est produite';
@@ -106,14 +71,14 @@ export const useLoginForm = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [email, password, isResetPassword, isSignUp, resetPassword, signUp, signIn, toast]);
+  }, [email, signIn, toast]);
 
   const resetForm = useCallback(() => {
     setIsSignUp(false);
     setIsResetPassword(false);
     setError('');
     setSuccess('');
-    setEmail('');
+    setEmail('test@exemple.com');
     setPassword('');
     setIsLoading(false);
   }, []);

@@ -3,28 +3,18 @@ import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoginForm } from '@/components/auth/LoginForm';
 import { AuthToggle } from '@/components/auth/AuthToggle';
-import { useLoginForm } from '@/hooks/useLoginForm';
+import { useSimpleAuth } from '@/hooks/useSimpleAuth';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useNavigate } from 'react-router-dom';
 
 const Login = () => {
-  const {
-    email,
-    password,
-    showPassword,
-    isLoading,
-    error,
-    success,
-    isSignUp,
-    isResetPassword,
-    user,
-    authLoading,
-    setEmail,
-    setPassword,
-    handleSubmit,
-    resetForm,
-    togglePasswordVisibility,
-    toggleSignUp,
-    handleResetPassword,
-  } = useLoginForm();
+  const [email, setEmail] = useState('test@exemple.com');
+  const [isLoading, setIsLoading] = useState(false);
+  const { signIn, user, isLoading: authLoading } = useSimpleAuth();
+  const navigate = useNavigate();
 
   console.log('Login page render:', { 
     user: !!user, 
@@ -52,6 +42,20 @@ const Login = () => {
     );
   }
 
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    
+    try {
+      await signIn(email);
+      navigate('/', { replace: true });
+    } catch (error) {
+      console.error('Erreur lors de la connexion:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#121212] flex items-center justify-center px-4">
       <Card className="w-full max-w-md bg-gray-800 border-gray-700">
@@ -66,47 +70,34 @@ const Login = () => {
             <h1 className="text-2xl font-bold text-[#F6B800]">Wotro de Babi</h1>
           </div>
           <CardTitle className="text-center text-[#FFF8F0]">
-            {isResetPassword 
-              ? 'Réinitialiser le mot de passe'
-              : isSignUp 
-                ? 'Créer un compte' 
-                : 'Connexion'
-            }
+            Connexion
           </CardTitle>
           <CardDescription className="text-center text-gray-400">
-            {isResetPassword 
-              ? 'Entrez votre email pour recevoir un lien de réinitialisation'
-              : isSignUp 
-                ? 'Rejoignez notre plateforme'
-                : 'Connectez-vous à votre compte'
-            }
+            Connectez-vous à votre compte
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <LoginForm
-            email={email}
-            password={password}
-            showPassword={showPassword}
-            isLoading={isLoading}
-            authLoading={authLoading}
-            error={error}
-            success={success}
-            isSignUp={isSignUp}
-            isResetPassword={isResetPassword}
-            setEmail={setEmail}
-            setPassword={setPassword}
-            handleSubmit={handleSubmit}
-            togglePasswordVisibility={togglePasswordVisibility}
-          />
-
-          <AuthToggle
-            isResetPassword={isResetPassword}
-            isSignUp={isSignUp}
-            isLoading={isLoading}
-            resetForm={resetForm}
-            toggleSignUp={toggleSignUp}
-            handleResetPassword={handleResetPassword}
-          />
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <Label htmlFor="email" className="text-gray-300">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-gray-700 border-gray-600 text-white"
+                placeholder="Entrez votre email"
+              />
+            </div>
+            
+            <Button
+              type="submit"
+              disabled={isLoading}
+              className="w-full bg-[#F6B800] hover:bg-[#F6B800]/90 text-black"
+            >
+              {isLoading ? 'Connexion...' : 'Se connecter'}
+            </Button>
+          </form>
 
           <div className="mt-4 text-center">
             <Link to="/" className="text-gray-400 hover:text-[#F6B800] text-sm">

@@ -8,7 +8,6 @@ import ScreenshotProtection from "@/components/ScreenshotProtection";
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import { PerformanceMonitor } from "@/components/analytics/PerformanceMonitor";
 import { SimpleAuthProvider } from "@/hooks/useSimpleAuth";
-import { SimpleAuthButton } from "@/components/auth/SimpleAuthButton";
 import { ConsentProvider } from "@/hooks/useConsent";
 import Index from "./pages/Index";
 import HotelDetails from "./pages/HotelDetails";
@@ -39,12 +38,6 @@ const App = () => (
               <Toaster />
               <Sonner />
               <BrowserRouter>
-                {/* Header avec bouton d'authentification */}
-                <div className="p-4 flex justify-between items-center border-b bg-[#121212] border-gray-700">
-                  <h1 className="text-xl font-bold text-[#F6B800]">Wotro de Babi</h1>
-                  <SimpleAuthButton />
-                </div>
-                
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/hotel/:id" element={<HotelDetails />} />
