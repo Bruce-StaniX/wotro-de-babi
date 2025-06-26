@@ -25,6 +25,7 @@ import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
 import Forbidden from "./pages/Forbidden";
 import NotFound from "./pages/NotFound";
+import ClientMessaging from "./pages/ClientMessaging";
 
 const queryClient = new QueryClient();
 
@@ -44,6 +45,7 @@ const App = () => (
                   <Route path="/booking/:id" element={<BookingEnhanced />} />
                   <Route path="/booking-confirmation" element={<BookingConfirmation />} />
                   <Route path="/gamification" element={<Gamification />} />
+                  <Route path="/messages" element={<ClientMessaging />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
                   <Route path="/403" element={<Forbidden />} />
