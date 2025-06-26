@@ -1,4 +1,3 @@
-
 import { Heart, Shield, Phone, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -50,14 +49,20 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold text-[#F6B800] mb-4">Contact</h4>
             <div className="space-y-3">
-              <div className="flex items-center gap-2 text-gray-300">
+              <a 
+                href="tel:+2250709156825" 
+                className="flex items-center gap-2 text-gray-300 hover:text-[#F6B800] transition-colors cursor-pointer"
+              >
                 <Phone className="w-4 h-4" />
                 <span>+225 0709156825</span>
-              </div>
-              <div className="flex items-center gap-2 text-gray-300">
+              </a>
+              <a 
+                href="mailto:wotrodebabi@gmail.com" 
+                className="flex items-center gap-2 text-gray-300 hover:text-[#F6B800] transition-colors cursor-pointer"
+              >
                 <Mail className="w-4 h-4" />
                 <span>wotrodebabi@gmail.com</span>
-              </div>
+              </a>
               <div className="text-sm text-gray-400">
                 <p>Assistance 24h/24</p>
                 <p>Service discret garanti</p>

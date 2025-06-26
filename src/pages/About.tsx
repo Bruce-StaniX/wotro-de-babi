@@ -1,4 +1,3 @@
-
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Shield, Heart, Users, Lock, Star, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -166,8 +165,24 @@ const About = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-2 text-gray-300">
-              <p><strong>Email :</strong> wotrodebabi@gmail.com</p>
-              <p><strong>Téléphone :</strong> +225 0709156825</p>
+              <p>
+                <strong>Email :</strong> 
+                <a 
+                  href="mailto:wotrodebabi@gmail.com" 
+                  className="text-[#F6B800] hover:underline ml-2"
+                >
+                  wotrodebabi@gmail.com
+                </a>
+              </p>
+              <p>
+                <strong>Téléphone :</strong> 
+                <a 
+                  href="tel:+2250709156825" 
+                  className="text-[#F6B800] hover:underline ml-2"
+                >
+                  +225 0709156825
+                </a>
+              </p>
               <p><strong>Assistance :</strong> Disponible 24h/24, 7j/7</p>
             </div>
             <div className="mt-6">
