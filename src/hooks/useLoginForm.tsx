@@ -19,19 +19,15 @@ export const useLoginForm = () => {
   const { toast } = useToast();
 
   // Debug log to help identify the issue
-  console.log('Form state:', { email, password, isLoading, authLoading, isSignUp, isResetPassword });
+  console.log('Form state:', { email, password, isLoading, authLoading, isSignUp, isResetPassword, user: !!user });
 
-  // Redirect if already logged in
+  // Redirect if already logged in - simplified logic
   useEffect(() => {
     if (user && !authLoading) {
-      console.log('User already logged in, redirecting to home...', user.email);
-      toast({
-        title: "Connexion réussie",
-        description: `Bienvenue ${user.email}!`,
-      });
+      console.log('User detected, redirecting to home...', user.email);
       navigate('/', { replace: true });
     }
-  }, [user, authLoading, navigate, toast]);
+  }, [user, authLoading, navigate]);
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,19 +69,14 @@ export const useLoginForm = () => {
         result = await signIn(email, password);
         
         if (!result.error) {
-          console.log('Sign in successful, waiting for redirect...');
-          setSuccess('Connexion réussie ! Redirection en cours...');
+          console.log('Sign in successful!');
+          setSuccess('Connexion réussie !');
           toast({
             title: "Connexion réussie",
-            description: "Redirection vers la page d'accueil...",
+            description: "Redirection en cours...",
           });
           
-          // Force redirect after a short delay if automatic redirect doesn't work
-          setTimeout(() => {
-            console.log('Force redirecting to home page');
-            navigate('/', { replace: true });
-          }, 1000);
-          
+          // Don't manually redirect here - let the useEffect handle it when user state updates
           return;
         }
       }
@@ -111,7 +102,7 @@ export const useLoginForm = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [email, password, isResetPassword, isSignUp, resetPassword, signUp, signIn, navigate, toast]);
+  }, [email, password, isResetPassword, isSignUp, resetPassword, signUp, signIn, toast]);
 
   const resetForm = useCallback(() => {
     setIsSignUp(false);
@@ -120,7 +111,7 @@ export const useLoginForm = () => {
     setSuccess('');
     setEmail('');
     setPassword('');
-    setIsLoading(false); // Explicitly reset loading state
+    setIsLoading(false);
   }, []);
 
   const togglePasswordVisibility = useCallback(() => {
@@ -131,14 +122,14 @@ export const useLoginForm = () => {
     setIsSignUp(prev => !prev);
     setError('');
     setSuccess('');
-    setIsLoading(false); // Reset loading state when switching modes
+    setIsLoading(false);
   }, []);
 
   const handleResetPassword = useCallback(() => {
     setIsResetPassword(true);
     setError('');
     setSuccess('');
-    setIsLoading(false); // Reset loading state
+    setIsLoading(false);
   }, []);
 
   return {
