@@ -1,6 +1,5 @@
-
 import React from 'react';
-import { Gift, Share2 } from 'lucide-react';
+import { Gift, Share2, Copy } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -25,9 +24,9 @@ const ReferralSection = ({ referralData }: ReferralSectionProps) => {
     const shareText = `Rejoins-moi sur Wotro de Babi ! Utilise mon code de parrainage ${referralData.code} et obtiens 1h offerte sur ta première réservation !`;
     const shareUrl = `${window.location.origin}?ref=${referralData.code}`;
 
-    try {
-      // Essayer d'utiliser l'API Web Share si disponible
-      if (navigator.share) {
+    // Essayer d'abord l'API Web Share
+    if (navigator.share && navigator.canShare) {
+      try {
         await navigator.share({
           title: 'Rejoins-moi sur Wotro de Babi',
           text: shareText,
@@ -37,20 +36,53 @@ const ReferralSection = ({ referralData }: ReferralSectionProps) => {
           title: "Partagé avec succès !",
           description: "Votre code de parrainage a été partagé",
         });
-      } else {
-        // Fallback: copier dans le presse-papiers
-        const textToCopy = `${shareText}\n${shareUrl}`;
-        await navigator.clipboard.writeText(textToCopy);
+        return;
+      } catch (error) {
+        console.log('Web Share API failed, trying clipboard fallback');
+      }
+    }
+
+    // Fallback: copier dans le presse-papiers
+    copyToClipboard(`${shareText}\n${shareUrl}`);
+  };
+
+  const copyToClipboard = async (text: string) => {
+    try {
+      // Méthode moderne avec l'API Clipboard
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
         toast({
           title: "Code copié !",
           description: "Votre code de parrainage a été copié dans le presse-papiers",
         });
+        return;
+      }
+
+      // Fallback pour les navigateurs plus anciens
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.opacity = '0';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      
+      const successful = document.execCommand('copy');
+      document.body.removeChild(textArea);
+      
+      if (successful) {
+        toast({
+          title: "Code copié !",
+          description: "Votre code de parrainage a été copié dans le presse-papiers",
+        });
+      } else {
+        throw new Error('Copy command failed');
       }
     } catch (error) {
-      console.error('Erreur de partage:', error);
+      console.error('Failed to copy to clipboard:', error);
       toast({
-        title: "Erreur",
-        description: "Impossible de partager le code. Veuillez réessayer.",
+        title: "Erreur de copie",
+        description: "Impossible de copier le code. Voici votre code : " + referralData?.code,
         variant: "destructive"
       });
     }
@@ -71,13 +103,23 @@ const ReferralSection = ({ referralData }: ReferralSectionProps) => {
           <div className="text-center">
             <p className="text-[#FFF8F0] font-semibold mb-2">Votre code de parrainage</p>
             <p className="text-2xl font-bold text-[#F6B800] mb-4">{referralData.code}</p>
-            <Button
-              onClick={shareReferralCode}
-              className="bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90"
-            >
-              <Share2 className="w-4 h-4 mr-2" />
-              Partager mon code
-            </Button>
+            <div className="flex gap-2 justify-center">
+              <Button
+                onClick={shareReferralCode}
+                className="bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90"
+              >
+                <Share2 className="w-4 h-4 mr-2" />
+                Partager mon code
+              </Button>
+              <Button
+                onClick={() => copyToClipboard(referralData.code)}
+                variant="outline"
+                className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800]/10"
+              >
+                <Copy className="w-4 h-4 mr-2" />
+                Copier
+              </Button>
+            </div>
           </div>
         </div>
 
