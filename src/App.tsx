@@ -22,6 +22,7 @@ import Gamification from "./pages/Gamification";
 import HotelierDashboard from "./pages/HotelierDashboard";
 import AdvertiserDashboard from "./pages/AdvertiserDashboard";
 import Login from "./pages/Login";
+import ResetPassword from "./pages/ResetPassword";
 import Forbidden from "./pages/Forbidden";
 import NotFound from "./pages/NotFound";
 
@@ -44,6 +45,7 @@ const App = () => (
                   <Route path="/booking-confirmation" element={<BookingConfirmation />} />
                   <Route path="/gamification" element={<Gamification />} />
                   <Route path="/login" element={<Login />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
                   <Route path="/403" element={<Forbidden />} />
                   <Route 
                     path="/hotelier" 

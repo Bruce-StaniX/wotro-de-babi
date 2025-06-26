@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -15,8 +15,10 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
-  const { signIn, signUp, user } = useAuth();
+  const [isResetPassword, setIsResetPassword] = useState(false);
+  const { signIn, signUp, resetPassword, user } = useAuth();
   const navigate = useNavigate();
 
   // Redirect if already logged in
@@ -29,27 +31,50 @@ const Login = () => {
     e.preventDefault();
     setIsLoading(true);
     setError('');
+    setSuccess('');
 
     try {
-      const result = isSignUp 
-        ? await signUp(email, password)
-        : await signIn(email, password);
+      let result;
+      
+      if (isResetPassword) {
+        result = await resetPassword(email);
+        if (!result.error) {
+          setSuccess('Un email de réinitialisation a été envoyé à votre adresse email.');
+          setIsResetPassword(false);
+        }
+      } else {
+        result = isSignUp 
+          ? await signUp(email, password)
+          : await signIn(email, password);
+
+        if (result.error) {
+          setError(result.error);
+        } else {
+          if (isSignUp) {
+            setSuccess('Inscription réussie ! Vérifiez votre email pour confirmer votre compte.');
+          } else {
+            navigate('/');
+          }
+        }
+      }
 
       if (result.error) {
         setError(result.error);
-      } else {
-        if (isSignUp) {
-          setError('');
-          alert('Inscription réussie ! Vérifiez votre email pour confirmer votre compte.');
-        } else {
-          navigate('/');
-        }
       }
     } catch (err) {
       setError('Une erreur inattendue s\'est produite');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const resetForm = () => {
+    setIsSignUp(false);
+    setIsResetPassword(false);
+    setError('');
+    setSuccess('');
+    setEmail('');
+    setPassword('');
   };
 
   return (
@@ -65,12 +90,19 @@ const Login = () => {
             <h1 className="text-2xl font-bold text-[#F6B800]">Wotro de Babi</h1>
           </div>
           <CardTitle className="text-center text-[#FFF8F0]">
-            {isSignUp ? 'Créer un compte' : 'Connexion'}
+            {isResetPassword 
+              ? 'Réinitialiser le mot de passe'
+              : isSignUp 
+                ? 'Créer un compte' 
+                : 'Connexion'
+            }
           </CardTitle>
           <CardDescription className="text-center text-gray-400">
-            {isSignUp 
-              ? 'Rejoignez notre plateforme'
-              : 'Connectez-vous à votre compte'
+            {isResetPassword 
+              ? 'Entrez votre email pour recevoir un lien de réinitialisation'
+              : isSignUp 
+                ? 'Rejoignez notre plateforme'
+                : 'Connectez-vous à votre compte'
             }
           </CardDescription>
         </CardHeader>
@@ -88,33 +120,36 @@ const Login = () => {
                 placeholder="votre@email.com"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-[#FFF8F0]">Mot de passe</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className="bg-gray-700 border-gray-600 text-[#FFF8F0] pr-10"
-                  placeholder="Votre mot de passe"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4 text-gray-400" />
-                  ) : (
-                    <Eye className="h-4 w-4 text-gray-400" />
-                  )}
-                </Button>
+            
+            {!isResetPassword && (
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-[#FFF8F0]">Mot de passe</Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="bg-gray-700 border-gray-600 text-[#FFF8F0] pr-10"
+                    placeholder="Votre mot de passe"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4 text-gray-400" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-gray-400" />
+                    )}
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
             
             {error && (
               <Alert className="bg-red-900 border-red-700">
@@ -124,26 +159,64 @@ const Login = () => {
               </Alert>
             )}
 
+            {success && (
+              <Alert className="bg-green-900 border-green-700">
+                <AlertDescription className="text-green-200">
+                  {success}
+                </AlertDescription>
+              </Alert>
+            )}
+
             <Button
               type="submit"
               className="w-full bg-[#F6B800] hover:bg-[#E5A700] text-black"
               disabled={isLoading}
             >
-              {isLoading ? 'Chargement...' : (isSignUp ? 'S\'inscrire' : 'Se connecter')}
+              {isLoading 
+                ? 'Chargement...' 
+                : isResetPassword 
+                  ? 'Envoyer le lien'
+                  : isSignUp 
+                    ? 'S\'inscrire' 
+                    : 'Se connecter'
+              }
             </Button>
           </form>
 
-          <div className="mt-4 text-center">
-            <Button
-              variant="link"
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="text-[#F6B800] hover:text-[#E5A700]"
-            >
-              {isSignUp 
-                ? 'Déjà un compte ? Se connecter'
-                : 'Pas de compte ? S\'inscrire'
-              }
-            </Button>
+          <div className="mt-4 space-y-2">
+            {isResetPassword ? (
+              <Button
+                variant="link"
+                onClick={resetForm}
+                className="w-full text-[#F6B800] hover:text-[#E5A700] flex items-center justify-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Retour à la connexion
+              </Button>
+            ) : (
+              <>
+                <Button
+                  variant="link"
+                  onClick={() => setIsSignUp(!isSignUp)}
+                  className="w-full text-[#F6B800] hover:text-[#E5A700]"
+                >
+                  {isSignUp 
+                    ? 'Déjà un compte ? Se connecter'
+                    : 'Pas de compte ? S\'inscrire'
+                  }
+                </Button>
+                
+                {!isSignUp && (
+                  <Button
+                    variant="link"
+                    onClick={() => setIsResetPassword(true)}
+                    className="w-full text-gray-400 hover:text-[#F6B800] text-sm"
+                  >
+                    Mot de passe oublié ?
+                  </Button>
+                )}
+              </>
+            )}
           </div>
 
           <div className="mt-4 text-center">
