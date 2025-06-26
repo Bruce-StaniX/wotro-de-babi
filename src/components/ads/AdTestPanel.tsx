@@ -12,16 +12,21 @@ const AdTestPanel = () => {
       (window as any).showInterstitialAd();
     } else {
       console.log('Interstitiel non disponible - mode test web');
-      // Simuler un interstitiel en mode web
+      // Simuler un interstitiel en mode web avec image
       const modal = document.createElement('div');
       modal.className = 'fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50';
       modal.innerHTML = `
-        <div class="bg-white p-8 rounded-lg max-w-sm mx-4 text-center">
-          <h3 class="text-xl font-bold mb-4 text-black">Publicité Interstitielle</h3>
-          <p class="text-gray-600 mb-4">Ceci est un exemple de publicité interstitielle</p>
-          <button onclick="this.parentElement.parentElement.remove()" class="bg-blue-500 text-white px-4 py-2 rounded">
-            Fermer
-          </button>
+        <div class="bg-white rounded-lg max-w-md mx-4 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?w=400&h=200&fit=crop&auto=format" 
+               alt="Publicité" class="w-full h-48 object-cover"/>
+          <div class="p-6 text-center">
+            <h3 class="text-xl font-bold mb-2 text-black">Publicité Interstitielle</h3>
+            <p class="text-gray-600 mb-4">Découvrez nos dernières offres technologiques</p>
+            <button onclick="this.closest('.fixed').remove()" 
+                    class="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600">
+              Fermer
+            </button>
+          </div>
         </div>
       `;
       document.body.appendChild(modal);
@@ -31,7 +36,7 @@ const AdTestPanel = () => {
         if (modal.parentElement) {
           modal.remove();
         }
-      }, 3000);
+      }, 5000);
     }
   };
 
@@ -69,18 +74,25 @@ const AdTestPanel = () => {
         
         <div className="border-t border-gray-700 pt-4">
           <h4 className="text-white font-medium mb-2">Publicité Native Exemple</h4>
-          <div className="bg-gray-700 rounded-lg p-4">
-            <div className="text-xs text-gray-400 mb-2">Publicité sponsorisée</div>
-            <div className="flex items-start space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-[#F6B800] to-orange-500 rounded-lg flex items-center justify-center">
-                <span className="text-black font-bold text-sm">🏨</span>
-              </div>
-              <div className="flex-1">
-                <h5 className="text-white font-semibold text-sm mb-1">Hôtel Premium Partenaire</h5>
-                <p className="text-gray-300 text-xs mb-2">Réservez maintenant et bénéficiez de 20% de réduction sur votre première nuit</p>
-                <Button size="sm" className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90 text-xs">
-                  Voir l'offre
-                </Button>
+          <div className="bg-gray-700 rounded-lg p-4 relative overflow-hidden">
+            <img 
+              src="https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=600&h=300&fit=crop&auto=format"
+              alt="Publicité native"
+              className="absolute inset-0 w-full h-full object-cover opacity-20"
+            />
+            <div className="relative z-10">
+              <div className="text-xs text-gray-400 mb-2">Publicité sponsorisée</div>
+              <div className="flex items-start space-x-3">
+                <div className="w-12 h-12 bg-gradient-to-br from-[#F6B800] to-orange-500 rounded-lg flex items-center justify-center">
+                  <span className="text-black font-bold text-sm">🏨</span>
+                </div>
+                <div className="flex-1">
+                  <h5 className="text-white font-semibold text-sm mb-1">Hôtel Premium Partenaire</h5>
+                  <p className="text-gray-300 text-xs mb-2">Réservez maintenant et bénéficiez de 20% de réduction sur votre première nuit</p>
+                  <Button size="sm" className="bg-[#F6B800] text-black hover:bg-[#F6B800]/90 text-xs">
+                    Voir l'offre
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

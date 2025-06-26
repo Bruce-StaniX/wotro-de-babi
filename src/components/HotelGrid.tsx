@@ -47,21 +47,28 @@ const HotelGrid = ({ hotels, onViewDetails }: HotelGridProps) => {
                 />
               </div>
             )}
-            {/* Publicité native tous les 6 hôtels */}
+            {/* Publicité native tous les 6 hôtels avec image */}
             {(index + 1) % 6 === 0 && (
               <div className="col-span-full">
-                <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 my-4">
-                  <div className="text-xs text-gray-500 mb-2">Publicité</div>
-                  <div className="flex items-center space-x-4">
-                    <div className="w-16 h-16 bg-[#F6B800] rounded-lg flex items-center justify-center">
-                      <span className="text-black font-bold text-xs">AD</span>
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-white font-semibold mb-1">Offre spéciale partenaire</h3>
-                      <p className="text-gray-300 text-sm">Découvrez nos établissements partenaires avec des tarifs préférentiels</p>
-                      <button className="mt-2 bg-[#F6B800] text-black px-3 py-1 rounded text-sm hover:bg-[#F6B800]/90">
-                        En savoir plus
-                      </button>
+                <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 my-4 relative overflow-hidden">
+                  <img 
+                    src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=400&fit=crop&auto=format"
+                    alt="Publicité native"
+                    className="absolute inset-0 w-full h-full object-cover opacity-10"
+                  />
+                  <div className="relative z-10">
+                    <div className="text-xs text-gray-500 mb-2">Publicité</div>
+                    <div className="flex items-center space-x-4">
+                      <div className="w-16 h-16 bg-gradient-to-br from-[#F6B800] to-orange-500 rounded-lg flex items-center justify-center">
+                        <span className="text-black font-bold text-xs">💻</span>
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="text-white font-semibold mb-1">Solutions Technologiques</h3>
+                        <p className="text-gray-300 text-sm">Découvrez nos équipements high-tech pour améliorer votre expérience</p>
+                        <button className="mt-2 bg-[#F6B800] text-black px-3 py-1 rounded text-sm hover:bg-[#F6B800]/90">
+                          En savoir plus
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
