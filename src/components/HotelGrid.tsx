@@ -32,7 +32,7 @@ const HotelGrid = ({ hotels, onViewDetails }: HotelGridProps) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {hotels.map((hotel, index) => (
-          <React.Fragment key={hotel.id}>
+          <div key={hotel.id}>
             <HotelCard 
               hotel={hotel} 
               onViewDetails={onViewDetails}
@@ -74,7 +74,7 @@ const HotelGrid = ({ hotels, onViewDetails }: HotelGridProps) => {
                 </div>
               </div>
             )}
-          </React.Fragment>
+          </div>
         ))}
       </div>
 
