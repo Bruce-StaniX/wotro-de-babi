@@ -50,3 +50,9 @@ enable_manual_linking = false
 
 [functions.cinetpay-payment]
 verify_jwt = false
+
+[functions.send-email-notification]
+verify_jwt = false
+
+[functions.send-sms-notification]
+verify_jwt = false

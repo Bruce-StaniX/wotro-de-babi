@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -12,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { HotelRepository } from '@/data/repositories/HotelRepository';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { useToast } from '@/hooks/use-toast';
+import { NotificationService } from '@/services/notificationService';
 
 const Booking = () => {
   const { id } = useParams<{ id: string }>();
@@ -44,7 +44,7 @@ const Booking = () => {
     return bookingData.duration === 'night' ? hotel.pricePerNight : hotel.pricePerHour;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     // Validation simple
@@ -57,20 +57,46 @@ const Booking = () => {
       return;
     }
 
-    // Simuler la réservation
-    toast({
-      title: "Réservation confirmée !",
-      description: `Votre réservation pour ${hotel?.name} a été confirmée.`,
-    });
-    
-    // Rediriger vers une page de confirmation
-    navigate('/booking-confirmation', { 
-      state: { 
-        hotel: hotel,
-        booking: bookingData,
+    try {
+      // Simuler la réservation avec un ID unique
+      const bookingId = `WDB-${Date.now().toString().slice(-8)}`;
+      const finalBookingData = {
+        ...bookingData,
+        bookingId,
         price: calculatePrice()
+      };
+
+      // Envoyer les notifications
+      if (bookingData.email || bookingData.phone) {
+        await NotificationService.sendBookingConfirmation(
+          bookingData.email || '',
+          bookingData.phone,
+          finalBookingData,
+          hotel
+        );
       }
-    });
+
+      toast({
+        title: "Réservation confirmée !",
+        description: `Votre réservation pour ${hotel?.name} a été confirmée. Vous allez recevoir une confirmation par email/SMS.`,
+      });
+      
+      // Rediriger vers une page de confirmation
+      navigate('/booking-confirmation', { 
+        state: { 
+          hotel: hotel,
+          booking: finalBookingData,
+          price: calculatePrice()
+        }
+      });
+    } catch (error) {
+      console.error('Erreur lors de la réservation:', error);
+      toast({
+        title: "Erreur",
+        description: "Une erreur est survenue lors de l'envoi des notifications.",
+        variant: "destructive"
+      });
+    }
   };
 
   if (isLoading) {
