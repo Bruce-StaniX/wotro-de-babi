@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Session, User as SupabaseUser } from '@supabase/supabase-js';
@@ -80,6 +79,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           setRole(null);
         }
         
+        // CRITICAL FIX: Always set loading to false after processing auth state
         setIsLoading(false);
       }
     );
