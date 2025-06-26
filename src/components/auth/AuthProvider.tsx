@@ -68,8 +68,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         } catch (error) {
           console.error('Error updating user state:', error);
           await updateUserState(null);
-        } finally {
-          // Always ensure loading is false after auth state change
+        }
+        
+        // Always set loading to false after processing auth state change
+        if (mounted) {
           console.log('Setting isLoading to false after auth state change');
           setIsLoading(false);
         }
