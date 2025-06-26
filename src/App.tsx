@@ -7,8 +7,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ScreenshotProtection from "@/components/ScreenshotProtection";
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import { PerformanceMonitor } from "@/components/analytics/PerformanceMonitor";
-import { AuthProvider } from "@/components/auth/AuthProvider";
-import { RoleProtectedRoute } from "@/components/auth/RoleProtectedRoute";
+import { SimpleAuthProvider } from "@/hooks/useSimpleAuth";
+import { SimpleAuthButton } from "@/components/auth/SimpleAuthButton";
 import { ConsentProvider } from "@/hooks/useConsent";
 import Index from "./pages/Index";
 import HotelDetails from "./pages/HotelDetails";
@@ -21,7 +21,7 @@ import BookingConfirmation from "./pages/BookingConfirmation";
 import Gamification from "./pages/Gamification";
 import HotelierDashboard from "./pages/HotelierDashboard";
 import AdvertiserDashboard from "./pages/AdvertiserDashboard";
-import Login from "./pages/Login";
+import SimpleLogin from "./pages/SimpleLogin";
 import ResetPassword from "./pages/ResetPassword";
 import Forbidden from "./pages/Forbidden";
 import NotFound from "./pages/NotFound";
@@ -31,7 +31,7 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <AuthProvider>
+    <SimpleAuthProvider>
       <ConsentProvider>
         <AnalyticsProvider>
           <TooltipProvider>
@@ -39,6 +39,12 @@ const App = () => (
               <Toaster />
               <Sonner />
               <BrowserRouter>
+                {/* Header avec bouton d'authentification */}
+                <div className="p-4 flex justify-between items-center border-b bg-[#121212] border-gray-700">
+                  <h1 className="text-xl font-bold text-[#F6B800]">Wotro de Babi</h1>
+                  <SimpleAuthButton />
+                </div>
+                
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/hotel/:id" element={<HotelDetails />} />
@@ -46,25 +52,11 @@ const App = () => (
                   <Route path="/booking-confirmation" element={<BookingConfirmation />} />
                   <Route path="/gamification" element={<Gamification />} />
                   <Route path="/messages" element={<ClientMessaging />} />
-                  <Route path="/login" element={<Login />} />
+                  <Route path="/login" element={<SimpleLogin />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
                   <Route path="/403" element={<Forbidden />} />
-                  <Route 
-                    path="/hotelier" 
-                    element={
-                      <RoleProtectedRoute allowedRoles={['super-admin', 'hotelier']}>
-                        <HotelierDashboard />
-                      </RoleProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/advertiser" 
-                    element={
-                      <RoleProtectedRoute allowedRoles={['super-admin', 'advertiser']}>
-                        <AdvertiserDashboard />
-                      </RoleProtectedRoute>
-                    } 
-                  />
+                  <Route path="/hotelier" element={<HotelierDashboard />} />
+                  <Route path="/advertiser" element={<AdvertiserDashboard />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/terms" element={<TermsOfService />} />
                   <Route path="/privacy" element={<PrivacyPolicy />} />
@@ -76,7 +68,7 @@ const App = () => (
           </TooltipProvider>
         </AnalyticsProvider>
       </ConsentProvider>
-    </AuthProvider>
+    </SimpleAuthProvider>
   </QueryClientProvider>
 );
 
