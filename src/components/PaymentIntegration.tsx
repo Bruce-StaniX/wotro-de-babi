@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { PaymentService, PaymentRequest } from '@/services/paymentService';
 
 interface PaymentMethod {
   id: string;
@@ -17,11 +18,22 @@ interface PaymentMethod {
 interface PaymentIntegrationProps {
   amount: number;
   currency: string;
+  customerData: {
+    name: string;
+    email: string;
+    phone: string;
+  };
   onPaymentSuccess: (paymentId: string) => void;
   onPaymentError: (error: string) => void;
 }
 
-const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError }: PaymentIntegrationProps) => {
+const PaymentIntegration = ({ 
+  amount, 
+  currency, 
+  customerData, 
+  onPaymentSuccess, 
+  onPaymentError 
+}: PaymentIntegrationProps) => {
   const [selectedMethod, setSelectedMethod] = useState<string>('');
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
@@ -38,226 +50,17 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
       id: 'orange_money',
       name: 'Orange Money',
       icon: <Smartphone className="w-5 h-5" />,
-      available: true,
-      description: 'Paiement mobile sécurisé'
+      available: false,
+      description: 'Bientôt disponible'
     },
     {
       id: 'paydunya',
       name: 'PayDunya',
       icon: <DollarSign className="w-5 h-5" />,
-      available: true,
-      description: 'Solution de paiement locale'
+      available: false,
+      description: 'Bientôt disponible'
     }
   ];
-
-  const createSimulatedPaymentPage = (config: any, method: string) => {
-    const html = `
-      <!DOCTYPE html>
-      <html lang="fr">
-      <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Paiement ${method} - Simulation</title>
-        <style>
-          body { 
-            font-family: Arial, sans-serif; 
-            max-width: 600px; 
-            margin: 50px auto; 
-            padding: 20px;
-            background: #f5f5f5;
-          }
-          .container {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-          }
-          .header { 
-            text-align: center; 
-            color: #F6B800; 
-            margin-bottom: 30px;
-          }
-          .amount { 
-            font-size: 2em; 
-            font-weight: bold; 
-            text-align: center; 
-            color: #333;
-            margin: 20px 0;
-          }
-          .info { 
-            background: #e8f4fd; 
-            padding: 15px; 
-            border-radius: 5px; 
-            margin: 20px 0;
-          }
-          .buttons { 
-            text-align: center; 
-            margin-top: 30px;
-          }
-          .btn { 
-            padding: 12px 30px; 
-            margin: 0 10px; 
-            border: none; 
-            border-radius: 5px; 
-            cursor: pointer;
-            font-size: 16px;
-          }
-          .btn-success { 
-            background: #28a745; 
-            color: white;
-          }
-          .btn-danger { 
-            background: #dc3545; 
-            color: white;
-          }
-          .demo-notice {
-            background: #fff3cd;
-            border: 1px solid #ffeaa7;
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            color: #856404;
-          }
-        </style>
-      </head>
-      <body>
-        <div class="container">
-          <div class="demo-notice">
-            <strong>⚠️ Mode Démonstration</strong><br>
-            Ceci est une simulation de paiement. Aucun vrai paiement ne sera effectué.
-          </div>
-          
-          <h1 class="header">Paiement ${method}</h1>
-          
-          <div class="amount">${amount.toLocaleString()} ${currency}</div>
-          
-          <div class="info">
-            <strong>Transaction ID:</strong> ${config.transaction_id || config.order_id || config.invoice_id}<br>
-            <strong>Description:</strong> Réservation Wotro de Babi<br>
-            <strong>Méthode:</strong> ${method}
-          </div>
-          
-          <div class="buttons">
-            <button class="btn btn-success" onclick="simulateSuccess()">
-              ✅ Simuler Paiement Réussi
-            </button>
-            <button class="btn btn-danger" onclick="simulateFailure()">
-              ❌ Simuler Échec
-            </button>
-          </div>
-        </div>
-        
-        <script>
-          function simulateSuccess() {
-            alert('✅ Paiement simulé avec succès!\\n\\nVous pouvez fermer cette fenêtre.');
-            // En production, ceci redirigerait vers return_url
-            setTimeout(() => {
-              window.close();
-            }, 2000);
-          }
-          
-          function simulateFailure() {
-            alert('❌ Paiement simulé échoué!\\n\\nVous pouvez fermer cette fenêtre.');
-            setTimeout(() => {
-              window.close();
-            }, 2000);
-          }
-          
-          // Auto-fermeture après 5 minutes
-          setTimeout(() => {
-            if (confirm('Session expirée. Fermer la fenêtre?')) {
-              window.close();
-            }
-          }, 300000);
-        </script>
-      </body>
-      </html>
-    `;
-    
-    return 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
-  };
-
-  const initiateCinetPayPayment = async () => {
-    const config = {
-      apikey: process.env.REACT_APP_CINETPAY_API_KEY || 'demo-api-key',
-      site_id: process.env.REACT_APP_CINETPAY_SITE_ID || 'demo-site-id',
-      transaction_id: `WDB_${Date.now()}`,
-      amount: amount,
-      currency: currency,
-      description: 'Réservation Wotro de Babi',
-      return_url: window.location.origin + '/booking-confirmation',
-      notify_url: process.env.REACT_APP_CINETPAY_NOTIFY_URL || '',
-      customer_name: 'Client Wotro',
-      customer_email: 'client@wotro.com'
-    };
-
-    try {
-      console.log('Configuration CinetPay:', config);
-      
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      const simulatedPageUrl = createSimulatedPaymentPage(config, 'CinetPay');
-      window.open(simulatedPageUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
-      
-      return config.transaction_id;
-    } catch (error) {
-      console.error('Erreur CinetPay:', error);
-      throw new Error('Erreur lors de l\'initialisation du paiement CinetPay');
-    }
-  };
-
-  const initiateOrangeMoneyPayment = async () => {
-    const config = {
-      merchant_key: process.env.REACT_APP_ORANGE_MERCHANT_KEY || 'demo-key',
-      currency: currency,
-      order_id: `WDB_OM_${Date.now()}`,
-      amount: amount,
-      return_url: window.location.origin + '/booking-confirmation',
-      cancel_url: window.location.origin + '/booking',
-      notif_url: process.env.REACT_APP_ORANGE_NOTIFY_URL || ''
-    };
-
-    try {
-      console.log('Configuration Orange Money:', config);
-      
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      const simulatedPageUrl = createSimulatedPaymentPage(config, 'Orange Money');
-      window.open(simulatedPageUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
-      
-      return config.order_id;
-    } catch (error) {
-      console.error('Erreur Orange Money:', error);
-      throw new Error('Erreur lors de l\'initialisation du paiement Orange Money');
-    }
-  };
-
-  const initiatePayDunyaPayment = async () => {
-    const config = {
-      master_key: process.env.REACT_APP_PAYDUNYA_MASTER_KEY || 'demo-key',
-      private_key: process.env.REACT_APP_PAYDUNYA_PRIVATE_KEY || 'demo-key',
-      token: process.env.REACT_APP_PAYDUNYA_TOKEN || 'demo-token',
-      invoice_id: `WDB_PD_${Date.now()}`,
-      invoice: {
-        total_amount: amount,
-        description: 'Réservation Wotro de Babi'
-      }
-    };
-
-    try {
-      console.log('Configuration PayDunya:', config);
-      
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      const simulatedPageUrl = createSimulatedPaymentPage(config, 'PayDunya');
-      window.open(simulatedPageUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
-      
-      return config.invoice_id;
-    } catch (error) {
-      console.error('Erreur PayDunya:', error);
-      throw new Error('Erreur lors de l\'initialisation du paiement PayDunya');
-    }
-  };
 
   const handlePayment = async () => {
     if (!selectedMethod) {
@@ -269,42 +72,50 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
       return;
     }
 
+    if (!customerData.name || !customerData.phone) {
+      toast({
+        title: "Erreur",
+        description: "Informations client manquantes",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsProcessing(true);
 
     try {
-      let paymentId: string;
-
       toast({
         title: "Initialisation du paiement",
         description: "Préparation de votre session de paiement...",
       });
 
-      switch (selectedMethod) {
-        case 'cinetpay':
-          paymentId = await initiateCinetPayPayment();
-          break;
-        case 'orange_money':
-          paymentId = await initiateOrangeMoneyPayment();
-          break;
-        case 'paydunya':
-          paymentId = await initiatePayDunyaPayment();
-          break;
-        default:
-          throw new Error('Mode de paiement non supporté');
+      if (selectedMethod === 'cinetpay') {
+        const paymentRequest: PaymentRequest = {
+          amount: amount,
+          currency: currency,
+          customer_name: customerData.name,
+          customer_email: customerData.email || 'client@wotro-de-babi.com',
+          customer_phone: customerData.phone,
+          description: 'Réservation Wotro de Babi'
+        };
+
+        const result = await PaymentService.initiateCinetPayPayment(paymentRequest);
+
+        if (result.success && result.payment_url) {
+          toast({
+            title: "Redirection vers CinetPay",
+            description: "Vous allez être redirigé vers la page de paiement sécurisée.",
+          });
+
+          // Rediriger vers la page de paiement CinetPay
+          window.location.href = result.payment_url;
+          
+        } else {
+          throw new Error(result.error || 'Erreur lors de l\'initialisation du paiement CinetPay');
+        }
+      } else {
+        throw new Error('Mode de paiement non supporté');
       }
-
-      toast({
-        title: "Page de paiement ouverte",
-        description: "Une nouvelle fenêtre s'est ouverte avec la simulation de paiement. Si elle ne s'affiche pas, vérifiez votre bloqueur de pop-ups.",
-      });
-
-      setTimeout(() => {
-        onPaymentSuccess(paymentId);
-        toast({
-          title: "Paiement simulé",
-          description: "Le paiement a été simulé avec succès. En production, ce processus serait géré par les vraies APIs de paiement.",
-        });
-      }, 3000);
 
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
@@ -390,21 +201,9 @@ const PaymentIntegration = ({ amount, currency, onPaymentSuccess, onPaymentError
           </div>
         </div>
 
-        <div className="bg-yellow-900/20 border border-yellow-700 rounded-lg p-3">
-          <div className="flex items-start">
-            <AlertCircle className="w-5 h-5 text-yellow-400 mr-2 mt-0.5" />
-            <div className="text-sm">
-              <p className="text-yellow-400 font-medium">Mode Démonstration</p>
-              <p className="text-yellow-300">
-                Cette version utilise des pages de paiement simulées. En production, les vraies APIs de paiement seront intégrées.
-              </p>
-            </div>
-          </div>
-        </div>
-
         <Button
           onClick={handlePayment}
-          disabled={!selectedMethod || isProcessing}
+          disabled={!selectedMethod || isProcessing || !paymentMethods.find(m => m.id === selectedMethod)?.available}
           className="w-full bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90 text-lg py-3"
         >
           {isProcessing ? (

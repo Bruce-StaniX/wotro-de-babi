@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -305,6 +304,11 @@ const BookingEnhanced = () => {
               <PaymentIntegration
                 amount={selectedSlot.price}
                 currency="FCFA"
+                customerData={{
+                  name: bookingData.name,
+                  email: bookingData.email,
+                  phone: bookingData.phone
+                }}
                 onPaymentSuccess={handlePaymentSuccess}
                 onPaymentError={handlePaymentError}
               />
