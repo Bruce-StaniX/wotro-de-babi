@@ -1,6 +1,7 @@
+
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { AuthButton } from '@/components/auth/AuthButton';
+import { SimpleAuthButton } from '@/components/auth/SimpleAuthButton';
 import { MessageSquare } from 'lucide-react';
 
 const Header = () => {
@@ -30,7 +31,7 @@ const Header = () => {
           </Link>
         </nav>
 
-        <AuthButton />
+        <SimpleAuthButton />
       </div>
     </header>
   );
