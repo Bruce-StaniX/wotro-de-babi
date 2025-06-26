@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import BackButton from '@/components/BackButton';
 
 const BookingConfirmation = () => {
   const location = useLocation();
@@ -29,6 +30,11 @@ const BookingConfirmation = () => {
   return (
     <div className="min-h-screen bg-[#121212] text-[#FFF8F0]">
       <div className="max-w-4xl mx-auto px-4 py-8">
+        {/* Header avec bouton retour */}
+        <div className="flex items-center gap-4 mb-8">
+          <BackButton />
+        </div>
+
         {/* Header de confirmation */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">

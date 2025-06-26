@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import Header from '@/components/Header';
+import BackButton from '@/components/BackButton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { MessageSquare, Hotel } from 'lucide-react';
@@ -41,9 +42,12 @@ const ClientMessaging = () => {
       <div className="border-b border-gray-800 bg-[#1A1A1A]">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-[#F6B800]">Mes Messages</h1>
-              <p className="text-gray-400 mt-1">Communiquez avec vos établissements</p>
+            <div className="flex items-center gap-4">
+              <BackButton />
+              <div>
+                <h1 className="text-3xl font-bold text-[#F6B800]">Mes Messages</h1>
+                <p className="text-gray-400 mt-1">Communiquez avec vos établissements</p>
+              </div>
             </div>
             <div className="flex items-center gap-3">
               <Badge variant="outline" className="border-green-500 text-green-400">
