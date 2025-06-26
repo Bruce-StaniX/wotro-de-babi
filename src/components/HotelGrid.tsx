@@ -1,4 +1,5 @@
 
+import React from 'react';
 import { Hotel } from '@/types/hotel';
 import HotelCard from './HotelCard';
 import AdSlot from './ads/AdSlot';

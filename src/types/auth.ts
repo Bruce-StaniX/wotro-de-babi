@@ -1,3 +1,4 @@
+
 export interface User {
   id: string;
   email: string;
@@ -17,13 +18,17 @@ export interface UserProfile {
 
 export type AppRole = 'super-admin' | 'hotelier' | 'client' | 'support' | 'advertiser';
 
+export interface AuthResult {
+  error?: string;
+}
+
 export interface AuthContextType {
   user: User | null;
   profile: UserProfile | null;
   role: AppRole | null;
   isLoading: boolean;
-  signUp: (email: string, password: string) => Promise<void>;
-  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string) => Promise<AuthResult>;
+  signIn: (email: string, password: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   updateProfile: (profileData: Partial<UserProfile>) => Promise<void>;
 }

@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Session, User as SupabaseUser } from '@supabase/supabase-js';
-import { AuthContextType, User, AppRole } from '@/types/auth';
+import { AuthContextType, User, AppRole, AuthResult } from '@/types/auth';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -86,7 +86,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password: string): Promise<AuthResult> => {
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email,
@@ -103,7 +103,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   };
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (email: string, password: string): Promise<AuthResult> => {
     try {
       const redirectUrl = `${window.location.origin}/`;
       
@@ -129,13 +129,19 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     await supabase.auth.signOut();
   };
 
+  const updateProfile = async (profileData: Partial<any>) => {
+    // Implementation for profile update
+  };
+
   const value: AuthContextType = {
     user,
+    profile: null,
     role,
     isLoading,
     signIn,
     signUp,
     signOut,
+    updateProfile,
   };
 
   return (

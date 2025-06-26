@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { AdMob, BannerAdOptions, InterstitialAdOptions, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
+import { AdMob, BannerAdOptions, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
 import { getAdUnitId } from '@/services/adConfig';
 import { ConsentManager } from '@/services/consentManager';
 
@@ -64,7 +64,7 @@ const AdSlot: React.FC<AdSlotProps> = ({
   };
 
   const loadInterstitialAd = async (unitId: string, personalized: boolean) => {
-    const options: InterstitialAdOptions = {
+    const options = {
       adId: unitId,
       npa: !personalized,
     };
@@ -101,12 +101,10 @@ const AdSlot: React.FC<AdSlotProps> = ({
     );
   }
 
-  // Pour les interstitiels, on expose la fonction show
+  // Pour les interstitiels, on expose la fonction via un ref
   if (slot === 'interstitial') {
-    // Attacher la fonction au composant parent via une ref ou callback
-    React.useImperativeHandle(React.forwardRef(() => null), () => ({
-      show: showInterstitial
-    }));
+    // Stocker la fonction dans une propriété globale pour y accéder depuis l'extérieur
+    (window as any).showInterstitialAd = showInterstitial;
   }
 
   return null;
