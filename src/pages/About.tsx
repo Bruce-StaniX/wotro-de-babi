@@ -167,7 +167,7 @@ const About = () => {
           <CardContent>
             <div className="space-y-2 text-gray-300">
               <p><strong>Email :</strong> wotrodebabi@gmail.com</p>
-              <p><strong>Téléphone :</strong> 0709156825</p>
+              <p><strong>Téléphone :</strong> +225 0709156825</p>
               <p><strong>Assistance :</strong> Disponible 24h/24, 7j/7</p>
             </div>
             <div className="mt-6">
