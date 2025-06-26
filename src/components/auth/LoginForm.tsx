@@ -36,6 +36,20 @@ export const LoginForm = ({
   handleSubmit,
   togglePasswordVisibility,
 }: LoginFormProps) => {
+  // Debug log to help identify button state
+  const canSubmit = email.trim() && (!isResetPassword ? password.trim() : true);
+  const isDisabled = isLoading || authLoading || !canSubmit;
+  
+  console.log('Button state:', { 
+    email: email.trim(), 
+    password: password.trim(), 
+    canSubmit, 
+    isLoading, 
+    authLoading, 
+    isDisabled,
+    isResetPassword 
+  });
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
@@ -106,7 +120,7 @@ export const LoginForm = ({
       <Button
         type="submit"
         className="w-full bg-[#F6B800] hover:bg-[#E5A700] text-black"
-        disabled={isLoading || authLoading}
+        disabled={isDisabled}
       >
         {isLoading 
           ? 'Chargement...' 

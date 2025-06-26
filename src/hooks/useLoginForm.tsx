@@ -18,6 +18,9 @@ export const useLoginForm = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  // Debug log to help identify the issue
+  console.log('Form state:', { email, password, isLoading, authLoading, isSignUp, isResetPassword });
+
   // Redirect if already logged in
   useEffect(() => {
     if (user && !authLoading) {
@@ -117,6 +120,7 @@ export const useLoginForm = () => {
     setSuccess('');
     setEmail('');
     setPassword('');
+    setIsLoading(false); // Explicitly reset loading state
   }, []);
 
   const togglePasswordVisibility = useCallback(() => {
@@ -127,12 +131,14 @@ export const useLoginForm = () => {
     setIsSignUp(prev => !prev);
     setError('');
     setSuccess('');
+    setIsLoading(false); // Reset loading state when switching modes
   }, []);
 
   const handleResetPassword = useCallback(() => {
     setIsResetPassword(true);
     setError('');
     setSuccess('');
+    setIsLoading(false); // Reset loading state
   }, []);
 
   return {
