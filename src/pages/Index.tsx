@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mockHotels } from '@/data/mockData';
@@ -8,6 +7,7 @@ import SearchSection from '@/components/SearchSection';
 import HotelResultsSection from '@/components/HotelResultsSection';
 import Footer from '@/components/Footer';
 import OnboardingFlow from '@/components/OnboardingFlow';
+import AdTestPanel from '@/components/ads/AdTestPanel';
 import { useHotelFiltering } from '@/hooks/useHotelFiltering';
 import { usePrivacyMode } from '@/hooks/usePrivacyMode';
 
@@ -17,6 +17,7 @@ const Index = () => {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [showAdTest, setShowAdTest] = useState(false);
 
   const {
     searchTerm,
@@ -34,6 +35,11 @@ const Index = () => {
     const hasCompletedOnboarding = localStorage.getItem('wotro_onboarding_completed');
     if (!hasCompletedOnboarding && !isPrivate) {
       setShowOnboarding(true);
+    }
+    
+    // Afficher le panel de test publicitaire en développement
+    if (process.env.NODE_ENV === 'development') {
+      setShowAdTest(true);
     }
   }, [isPrivate]);
 
@@ -92,6 +98,10 @@ const Index = () => {
         onCommuneChange={setSelectedCommune}
         onSearch={handleSearch}
       />
+
+      <div className="container mx-auto px-4 py-8">
+        {showAdTest && <AdTestPanel />}
+      </div>
 
       <HotelResultsSection
         filteredHotels={filteredHotels}

@@ -21,6 +21,15 @@ const HotelGrid = ({ hotels, onViewDetails }: HotelGridProps) => {
 
   return (
     <div className="space-y-6">
+      {/* Publicité en haut de la liste */}
+      <div className="w-full">
+        <AdSlot 
+          slot="banner" 
+          className="mb-6"
+          onAdFailed={(error) => console.log('Top banner ad failed:', error)}
+        />
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {hotels.map((hotel, index) => (
           <React.Fragment key={hotel.id}>
@@ -28,18 +37,47 @@ const HotelGrid = ({ hotels, onViewDetails }: HotelGridProps) => {
               hotel={hotel} 
               onViewDetails={onViewDetails}
             />
-            {/* Insérer une pub tous les 6 hôtels */}
-            {(index + 1) % 6 === 0 && (
+            {/* Insérer une pub tous les 3 hôtels pour plus de visibilité */}
+            {(index + 1) % 3 === 0 && (
               <div className="col-span-full">
                 <AdSlot 
                   slot="banner" 
-                  className="my-4"
-                  onAdFailed={(error) => console.log('Banner ad failed:', error)}
+                  className="my-6"
+                  onAdFailed={(error) => console.log('Inline banner ad failed:', error)}
                 />
+              </div>
+            )}
+            {/* Publicité native tous les 6 hôtels */}
+            {(index + 1) % 6 === 0 && (
+              <div className="col-span-full">
+                <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 my-4">
+                  <div className="text-xs text-gray-500 mb-2">Publicité</div>
+                  <div className="flex items-center space-x-4">
+                    <div className="w-16 h-16 bg-[#F6B800] rounded-lg flex items-center justify-center">
+                      <span className="text-black font-bold text-xs">AD</span>
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="text-white font-semibold mb-1">Offre spéciale partenaire</h3>
+                      <p className="text-gray-300 text-sm">Découvrez nos établissements partenaires avec des tarifs préférentiels</p>
+                      <button className="mt-2 bg-[#F6B800] text-black px-3 py-1 rounded text-sm hover:bg-[#F6B800]/90">
+                        En savoir plus
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
           </React.Fragment>
         ))}
+      </div>
+
+      {/* Publicité en bas de la liste */}
+      <div className="w-full">
+        <AdSlot 
+          slot="banner" 
+          className="mt-6"
+          onAdFailed={(error) => console.log('Bottom banner ad failed:', error)}
+        />
       </div>
     </div>
   );
