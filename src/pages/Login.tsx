@@ -31,6 +31,8 @@ const Login = () => {
   // Optimized handlers with useCallback
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('Form submitted:', { email, isSignUp, isResetPassword });
+    
     setIsLoading(true);
     setError('');
     setSuccess('');
@@ -39,31 +41,37 @@ const Login = () => {
       let result;
       
       if (isResetPassword) {
+        console.log('Attempting password reset for:', email);
         result = await resetPassword(email);
         if (!result.error) {
           setSuccess('Un email de réinitialisation a été envoyé à votre adresse email.');
           setIsResetPassword(false);
         }
+      } else if (isSignUp) {
+        console.log('Attempting sign up for:', email);
+        result = await signUp(email, password);
+        if (!result.error) {
+          setSuccess('Inscription réussie ! Vérifiez votre email pour confirmer votre compte.');
+        }
       } else {
-        result = isSignUp 
-          ? await signUp(email, password)
-          : await signIn(email, password);
-
-        if (result.error) {
-          setError(result.error);
-        } else {
-          if (isSignUp) {
-            setSuccess('Inscription réussie ! Vérifiez votre email pour confirmer votre compte.');
-          } else {
-            navigate('/', { replace: true });
-          }
+        console.log('Attempting sign in for:', email);
+        result = await signIn(email, password);
+        
+        // Si la connexion réussit (pas d'erreur), rediriger immédiatement
+        if (!result.error) {
+          console.log('Sign in successful, redirecting...');
+          navigate('/', { replace: true });
+          return; // Sortir de la fonction pour éviter d'autres traitements
         }
       }
 
-      if (result.error) {
+      // Gérer les erreurs seulement si il y en a une
+      if (result && result.error) {
+        console.log('Authentication error:', result.error);
         setError(result.error);
       }
     } catch (err) {
+      console.error('Unexpected error during authentication:', err);
       setError('Une erreur inattendue s\'est produite');
     } finally {
       setIsLoading(false);
@@ -85,10 +93,14 @@ const Login = () => {
 
   const toggleSignUp = useCallback(() => {
     setIsSignUp(prev => !prev);
+    setError('');
+    setSuccess('');
   }, []);
 
   const handleResetPassword = useCallback(() => {
     setIsResetPassword(true);
+    setError('');
+    setSuccess('');
   }, []);
 
   return (

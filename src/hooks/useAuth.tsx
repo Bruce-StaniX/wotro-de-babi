@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Session, User as SupabaseUser } from '@supabase/supabase-js';
@@ -67,6 +66,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       async (event, session) => {
         if (!mounted) return;
         
+        console.log('Auth state changed:', event, session?.user?.email);
         setSession(session);
         if (session?.user) {
           await updateUserState(session.user);
@@ -84,6 +84,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         const { data: { session } } = await supabase.auth.getSession();
         if (!mounted) return;
         
+        console.log('Initial session check:', session?.user?.email);
         setSession(session);
         if (session?.user) {
           await updateUserState(session.user);
@@ -106,18 +107,22 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, [updateUserState]);
 
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
+    console.log('SignIn attempt for:', email);
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
       if (error) {
+        console.log('SignIn error:', error.message);
         return { error: error.message };
       }
 
-      return {};
+      console.log('SignIn successful for:', data.user?.email);
+      return {}; // Succès - pas d'erreur
     } catch (error) {
+      console.error('SignIn unexpected error:', error);
       return { error: 'Une erreur inattendue s\'est produite' };
     }
   }, []);
