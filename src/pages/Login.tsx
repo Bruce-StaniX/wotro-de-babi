@@ -1,5 +1,4 @@
-
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -18,20 +17,35 @@ const Login = () => {
   const [success, setSuccess] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
   const [isResetPassword, setIsResetPassword] = useState(false);
-  const { signIn, signUp, resetPassword, user } = useAuth();
+  const { signIn, signUp, resetPassword, user, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
 
-  // Redirect if already logged in - optimized check
-  const shouldRedirect = useMemo(() => !!user, [user]);
-  if (shouldRedirect) {
-    navigate('/', { replace: true });
+  // Redirect if already logged in
+  useEffect(() => {
+    if (user && !authLoading) {
+      console.log('User already logged in, redirecting...', user.email);
+      navigate('/', { replace: true });
+    }
+  }, [user, authLoading, navigate]);
+
+  // Don't render the form if user is already logged in
+  if (user && !authLoading) {
     return null;
   }
 
-  // Optimized handlers with useCallback
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     console.log('Form submitted:', { email, isSignUp, isResetPassword });
+    
+    if (!email.trim()) {
+      setError('Veuillez saisir votre email');
+      return;
+    }
+
+    if (!isResetPassword && !password.trim()) {
+      setError('Veuillez saisir votre mot de passe');
+      return;
+    }
     
     setIsLoading(true);
     setError('');
@@ -52,20 +66,20 @@ const Login = () => {
         result = await signUp(email, password);
         if (!result.error) {
           setSuccess('Inscription réussie ! Vérifiez votre email pour confirmer votre compte.');
+          setIsSignUp(false);
         }
       } else {
         console.log('Attempting sign in for:', email);
         result = await signIn(email, password);
         
-        // Si la connexion réussit (pas d'erreur), rediriger immédiatement
         if (!result.error) {
-          console.log('Sign in successful, redirecting...');
-          navigate('/', { replace: true });
-          return; // Sortir de la fonction pour éviter d'autres traitements
+          console.log('Sign in successful, user should be redirected automatically');
+          setSuccess('Connexion réussie ! Redirection en cours...');
+          // La redirection se fera automatiquement via useEffect quand user sera mis à jour
+          return;
         }
       }
 
-      // Gérer les erreurs seulement si il y en a une
       if (result && result.error) {
         console.log('Authentication error:', result.error);
         setError(result.error);
@@ -76,7 +90,7 @@ const Login = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [email, password, isResetPassword, isSignUp, resetPassword, signUp, signIn, navigate]);
+  }, [email, password, isResetPassword, isSignUp, resetPassword, signUp, signIn]);
 
   const resetForm = useCallback(() => {
     setIsSignUp(false);
@@ -146,6 +160,7 @@ const Login = () => {
                 className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
                 placeholder="votre@email.com"
                 autoComplete="email"
+                disabled={isLoading}
               />
             </div>
             
@@ -162,6 +177,7 @@ const Login = () => {
                     className="bg-gray-700 border-gray-600 text-[#FFF8F0] pr-10"
                     placeholder="Votre mot de passe"
                     autoComplete={isSignUp ? "new-password" : "current-password"}
+                    disabled={isLoading}
                   />
                   <Button
                     type="button"
@@ -170,6 +186,7 @@ const Login = () => {
                     className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                     onClick={togglePasswordVisibility}
                     tabIndex={-1}
+                    disabled={isLoading}
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4 text-gray-400" />
@@ -200,7 +217,7 @@ const Login = () => {
             <Button
               type="submit"
               className="w-full bg-[#F6B800] hover:bg-[#E5A700] text-black"
-              disabled={isLoading}
+              disabled={isLoading || authLoading}
             >
               {isLoading 
                 ? 'Chargement...' 
@@ -219,6 +236,7 @@ const Login = () => {
                 variant="link"
                 onClick={resetForm}
                 className="w-full text-[#F6B800] hover:text-[#E5A700] flex items-center justify-center gap-2"
+                disabled={isLoading}
               >
                 <ArrowLeft className="w-4 h-4" />
                 Retour à la connexion
@@ -229,6 +247,7 @@ const Login = () => {
                   variant="link"
                   onClick={toggleSignUp}
                   className="w-full text-[#F6B800] hover:text-[#E5A700]"
+                  disabled={isLoading}
                 >
                   {isSignUp 
                     ? 'Déjà un compte ? Se connecter'
@@ -241,6 +260,7 @@ const Login = () => {
                     variant="link"
                     onClick={handleResetPassword}
                     className="w-full text-gray-400 hover:text-[#F6B800] text-sm"
+                    disabled={isLoading}
                   >
                     Mot de passe oublié ?
                   </Button>
