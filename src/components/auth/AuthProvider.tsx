@@ -24,15 +24,16 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   useEffect(() => {
     let mounted = true;
 
-    // Initialize auth immediately
     const initializeAuth = async () => {
       try {
         console.log('Initializing auth...');
         const { data: { session } } = await supabase.auth.getSession();
+        
         if (!mounted) return;
         
         console.log('Initial session check:', session?.user?.email || 'No user');
         setSession(session);
+        
         if (session?.user) {
           await updateUserState(session.user);
         } else {
@@ -45,7 +46,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         }
       } finally {
         if (mounted) {
-          console.log('Setting isLoading to false after initialization');
+          console.log('Auth initialization complete, setting isLoading to false');
           setIsLoading(false);
         }
       }
@@ -70,9 +71,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           await updateUserState(null);
         }
         
-        // Always set loading to false after processing auth state change
+        // Toujours définir loading à false après le changement d'état d'authentification
         if (mounted) {
-          console.log('Setting isLoading to false after auth state change');
+          console.log('Auth state change processed, setting isLoading to false');
           setIsLoading(false);
         }
       }

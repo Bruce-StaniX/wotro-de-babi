@@ -18,13 +18,18 @@ export const useLoginForm = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  // Debug log to help identify the issue
-  console.log('Form state:', { email, password, isLoading, authLoading, isSignUp, isResetPassword, user: !!user });
+  console.log('useLoginForm state:', { 
+    email: !!email, 
+    isLoading, 
+    authLoading, 
+    user: !!user,
+    userEmail: user?.email 
+  });
 
-  // Redirect if already logged in - simplified logic
+  // Redirection immédiate si l'utilisateur est connecté
   useEffect(() => {
     if (user && !authLoading) {
-      console.log('User detected, redirecting to home...', user.email);
+      console.log('User authenticated, redirecting immediately:', user.email);
       navigate('/', { replace: true });
     }
   }, [user, authLoading, navigate]);
@@ -69,14 +74,13 @@ export const useLoginForm = () => {
         result = await signIn(email, password);
         
         if (!result.error) {
-          console.log('Sign in successful!');
+          console.log('Sign in successful, waiting for auth state update...');
           setSuccess('Connexion réussie !');
           toast({
             title: "Connexion réussie",
             description: "Redirection en cours...",
           });
-          
-          // Don't manually redirect here - let the useEffect handle it when user state updates
+          // La redirection sera gérée par le useEffect qui surveille user
           return;
         }
       }
