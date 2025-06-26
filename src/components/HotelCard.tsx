@@ -1,5 +1,5 @@
 
-import { MapPin, Star, Shield, Bed } from 'lucide-react';
+import { MapPin, Star, Shield, Heart } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,10 +12,17 @@ interface HotelCardProps {
 
 const HotelCard = ({ hotel, onViewDetails }: HotelCardProps) => {
   return (
-    <Card className="bg-gray-800 border-gray-700 hover:border-[#F6B800] transition-colors">
+    <Card className="bg-gray-800 border-gray-700 hover:border-[#F6B800] transition-colors overflow-hidden">
       <CardHeader className="pb-3">
-        <div className="aspect-video bg-gray-700 rounded-lg mb-3 flex items-center justify-center">
-          <Bed className="w-8 h-8 text-gray-500" />
+        <div className="aspect-video bg-gray-700 rounded-lg mb-3 overflow-hidden">
+          <img 
+            src={hotel.image} 
+            alt={hotel.name}
+            className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+            onError={(e) => {
+              e.currentTarget.src = 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&h=600&fit=crop';
+            }}
+          />
         </div>
         <div className="flex items-start justify-between">
           <CardTitle className="text-[#FFF8F0] text-lg">{hotel.name}</CardTitle>

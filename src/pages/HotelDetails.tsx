@@ -1,7 +1,7 @@
 
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, MapPin, Star, Shield, Wifi, Car, Phone, Clock, Users } from 'lucide-react';
+import { ArrowLeft, MapPin, Star, Shield, Wifi, Car, Phone, Clock, Users, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -76,11 +76,15 @@ const HotelDetails = () => {
 
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Image principale */}
-        <div className="aspect-video bg-gray-700 rounded-lg mb-8 flex items-center justify-center">
-          <div className="text-center text-gray-400">
-            <Users className="w-16 h-16 mx-auto mb-4" />
-            <p>Image de l'établissement</p>
-          </div>
+        <div className="aspect-video bg-gray-700 rounded-lg mb-8 overflow-hidden">
+          <img 
+            src={hotel.image} 
+            alt={hotel.name}
+            className="w-full h-full object-cover"
+            onError={(e) => {
+              e.currentTarget.src = 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&h=600&fit=crop';
+            }}
+          />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

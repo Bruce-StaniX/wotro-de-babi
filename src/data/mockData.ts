@@ -10,7 +10,7 @@ export const mockHotels: Hotel[] = [
     pricePerNight: 25000,
     rating: 4.5,
     certified: true,
-    image: '/placeholder.svg',
+    image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&h=600&fit=crop',
     amenities: ['WiFi', 'Climatisation', 'Parking discret'],
     discretion: 'high'
   },
@@ -22,7 +22,7 @@ export const mockHotels: Hotel[] = [
     pricePerNight: 18000,
     rating: 4.2,
     certified: true,
-    image: '/placeholder.svg',
+    image: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800&h=600&fit=crop',
     amenities: ['WiFi', 'Room service'],
     discretion: 'medium'
   },
@@ -34,7 +34,7 @@ export const mockHotels: Hotel[] = [
     pricePerNight: 20000,
     rating: 4.0,
     certified: false,
-    image: '/placeholder.svg',
+    image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&h=600&fit=crop',
     amenities: ['Parking', 'Climatisation'],
     discretion: 'high'
   },
@@ -46,7 +46,7 @@ export const mockHotels: Hotel[] = [
     pricePerNight: 15000,
     rating: 3.8,
     certified: true,
-    image: '/placeholder.svg',
+    image: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800&h=600&fit=crop',
     amenities: ['WiFi', 'Parking discret', 'Room service'],
     discretion: 'high'
   },
@@ -58,7 +58,7 @@ export const mockHotels: Hotel[] = [
     pricePerNight: 22000,
     rating: 4.3,
     certified: true,
-    image: '/placeholder.svg',
+    image: 'https://images.unsplash.com/photo-1549294413-26f195200c16?w=800&h=600&fit=crop',
     amenities: ['WiFi', 'Climatisation', 'Parking'],
     discretion: 'medium'
   },
@@ -70,7 +70,7 @@ export const mockHotels: Hotel[] = [
     pricePerNight: 30000,
     rating: 4.7,
     certified: true,
-    image: '/placeholder.svg',
+    image: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=800&h=600&fit=crop',
     amenities: ['WiFi', 'Climatisation', 'Parking discret', 'Room service'],
     discretion: 'high'
   },
@@ -82,7 +82,7 @@ export const mockHotels: Hotel[] = [
     pricePerNight: 12000,
     rating: 3.5,
     certified: false,
-    image: '/placeholder.svg',
+    image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&h=600&fit=crop',
     amenities: ['WiFi', 'Parking'],
     discretion: 'low'
   },
@@ -94,7 +94,7 @@ export const mockHotels: Hotel[] = [
     pricePerNight: 19000,
     rating: 4.1,
     certified: true,
-    image: '/placeholder.svg',
+    image: 'https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=800&h=600&fit=crop',
     amenities: ['WiFi', 'Climatisation', 'Room service'],
     discretion: 'medium'
   },
@@ -106,7 +106,7 @@ export const mockHotels: Hotel[] = [
     pricePerNight: 16000,
     rating: 3.9,
     certified: false,
-    image: '/placeholder.svg',
+    image: 'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=800&h=600&fit=crop',
     amenities: ['WiFi', 'Parking'],
     discretion: 'medium'
   },
@@ -118,7 +118,7 @@ export const mockHotels: Hotel[] = [
     pricePerNight: 35000,
     rating: 4.8,
     certified: true,
-    image: '/placeholder.svg',
+    image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800&h=600&fit=crop',
     amenities: ['WiFi', 'Climatisation', 'Parking discret', 'Room service'],
     discretion: 'high'
   }
