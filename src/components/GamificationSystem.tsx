@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Award, Users, MapPin, Star, Gift, Share2, Trophy } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -111,18 +110,25 @@ const GamificationSystem = () => {
   const shareReferralCode = async () => {
     if (!referralData) return;
 
-    const shareData = {
-      title: 'Rejoins-moi sur Wotro de Babi',
-      text: `Utilise mon code de parrainage ${referralData.code} et obtiens 1h offerte sur ta première réservation !`,
-      url: `${window.location.origin}?ref=${referralData.code}`
-    };
+    const shareText = `Rejoins-moi sur Wotro de Babi ! Utilise mon code de parrainage ${referralData.code} et obtiens 1h offerte sur ta première réservation !`;
+    const shareUrl = `${window.location.origin}?ref=${referralData.code}`;
 
     try {
+      // Essayer d'utiliser l'API Web Share si disponible
       if (navigator.share) {
-        await navigator.share(shareData);
+        await navigator.share({
+          title: 'Rejoins-moi sur Wotro de Babi',
+          text: shareText,
+          url: shareUrl
+        });
+        toast({
+          title: "Partagé avec succès !",
+          description: "Votre code de parrainage a été partagé",
+        });
       } else {
         // Fallback: copier dans le presse-papiers
-        await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+        const textToCopy = `${shareText}\n${shareUrl}`;
+        await navigator.clipboard.writeText(textToCopy);
         toast({
           title: "Code copié !",
           description: "Votre code de parrainage a été copié dans le presse-papiers",
@@ -130,6 +136,11 @@ const GamificationSystem = () => {
       }
     } catch (error) {
       console.error('Erreur de partage:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de partager le code. Veuillez réessayer.",
+        variant: "destructive"
+      });
     }
   };
 
