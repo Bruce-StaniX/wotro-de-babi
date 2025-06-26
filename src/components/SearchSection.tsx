@@ -19,6 +19,12 @@ const SearchSection = ({
   onCommuneChange, 
   onSearch 
 }: SearchSectionProps) => {
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      onSearch();
+    }
+  };
+
   return (
     <section className="px-4 py-6 bg-gradient-to-b from-[#121212] to-gray-900">
       <div className="max-w-6xl mx-auto">
@@ -33,6 +39,7 @@ const SearchSection = ({
               placeholder="Rechercher un établissement..."
               value={searchTerm}
               onChange={(e) => onSearchChange(e.target.value)}
+              onKeyPress={handleKeyPress}
               className="bg-gray-800 border-gray-700 text-[#FFF8F0] placeholder-gray-400"
             />
           </div>

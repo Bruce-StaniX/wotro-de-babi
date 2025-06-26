@@ -7,6 +7,8 @@ import { FilterOptions } from '@/components/FilterPanel';
 export const useHotelFiltering = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCommune, setSelectedCommune] = useState('');
+  const [activeSearchTerm, setActiveSearchTerm] = useState('');
+  const [activeCommune, setActiveCommune] = useState('');
   const [filters, setFilters] = useState<FilterOptions>({
     priceRange: [0, 50000],
     minRating: 0,
@@ -15,20 +17,25 @@ export const useHotelFiltering = () => {
     amenities: []
   });
 
+  const executeSearch = () => {
+    setActiveSearchTerm(searchTerm);
+    setActiveCommune(selectedCommune);
+  };
+
   const filteredHotels = useMemo(() => {
     let filtered = mockHotels;
     
-    // Filtrage par terme de recherche
-    if (searchTerm) {
+    // Filtrage par terme de recherche actif
+    if (activeSearchTerm) {
       filtered = filtered.filter(hotel => 
-        hotel.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        hotel.commune.toLowerCase().includes(searchTerm.toLowerCase())
+        hotel.name.toLowerCase().includes(activeSearchTerm.toLowerCase()) ||
+        hotel.commune.toLowerCase().includes(activeSearchTerm.toLowerCase())
       );
     }
     
-    // Filtrage par commune
-    if (selectedCommune) {
-      filtered = filtered.filter(hotel => hotel.commune === selectedCommune);
+    // Filtrage par commune active
+    if (activeCommune) {
+      filtered = filtered.filter(hotel => hotel.commune === activeCommune);
     }
     
     // Filtrage par prix
@@ -62,7 +69,7 @@ export const useHotelFiltering = () => {
     }
     
     return filtered;
-  }, [searchTerm, selectedCommune, filters]);
+  }, [activeSearchTerm, activeCommune, filters]);
 
   return {
     searchTerm,
@@ -71,6 +78,7 @@ export const useHotelFiltering = () => {
     setSelectedCommune,
     filters,
     setFilters,
-    filteredHotels
+    filteredHotels,
+    executeSearch
   };
 };

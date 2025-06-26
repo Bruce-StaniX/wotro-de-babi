@@ -25,7 +25,8 @@ const Index = () => {
     setSelectedCommune,
     filters,
     setFilters,
-    filteredHotels
+    filteredHotels,
+    executeSearch
   } = useHotelFiltering();
 
   // Vérifier si l'onboarding a été complété
@@ -46,8 +47,9 @@ const Index = () => {
 
   const handleSearch = async () => {
     setIsLoading(true);
-    // Simuler une recherche
+    // Simuler une recherche avec un délai
     await new Promise(resolve => setTimeout(resolve, 1000));
+    executeSearch();
     setIsLoading(false);
   };
 
