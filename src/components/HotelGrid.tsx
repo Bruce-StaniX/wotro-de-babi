@@ -1,6 +1,7 @@
 
 import { Hotel } from '@/types/hotel';
 import HotelCard from './HotelCard';
+import AdSlot from './ads/AdSlot';
 
 interface HotelGridProps {
   hotels: Hotel[];
@@ -18,14 +19,27 @@ const HotelGrid = ({ hotels, onViewDetails }: HotelGridProps) => {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {hotels.map((hotel) => (
-        <HotelCard 
-          key={hotel.id} 
-          hotel={hotel} 
-          onViewDetails={onViewDetails}
-        />
-      ))}
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {hotels.map((hotel, index) => (
+          <React.Fragment key={hotel.id}>
+            <HotelCard 
+              hotel={hotel} 
+              onViewDetails={onViewDetails}
+            />
+            {/* Insérer une pub tous les 6 hôtels */}
+            {(index + 1) % 6 === 0 && (
+              <div className="col-span-full">
+                <AdSlot 
+                  slot="banner" 
+                  className="my-4"
+                  onAdFailed={(error) => console.log('Banner ad failed:', error)}
+                />
+              </div>
+            )}
+          </React.Fragment>
+        ))}
+      </div>
     </div>
   );
 };

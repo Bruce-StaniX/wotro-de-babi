@@ -1,17 +1,29 @@
-
-export type AppRole = 'super-admin' | 'hotelier' | 'client' | 'support';
-
 export interface User {
   id: string;
   email: string;
+  fullName?: string;
+  avatarUrl?: string;
   role?: AppRole;
 }
 
+export interface UserProfile {
+  id: string;
+  userId: string;
+  bio?: string;
+  location?: string;
+  website?: string;
+  // Add other profile fields here
+}
+
+export type AppRole = 'super-admin' | 'hotelier' | 'client' | 'support' | 'advertiser';
+
 export interface AuthContextType {
   user: User | null;
+  profile: UserProfile | null;
   role: AppRole | null;
   isLoading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error?: string }>;
-  signUp: (email: string, password: string) => Promise<{ error?: string }>;
+  signUp: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  updateProfile: (profileData: Partial<UserProfile>) => Promise<void>;
 }
