@@ -85,52 +85,89 @@ const HotelierDashboard = () => {
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-11 bg-gray-800 mb-8">
-            <TabsTrigger value="overview" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <BarChart3 className="w-4 h-4 mr-2" />
-              Vue d'ensemble
-            </TabsTrigger>
-            <TabsTrigger value="hotels" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <Building2 className="w-4 h-4 mr-2" />
-              Établissements
-            </TabsTrigger>
-            <TabsTrigger value="availability" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <Calendar className="w-4 h-4 mr-2" />
-              Disponibilités
-            </TabsTrigger>
-            <TabsTrigger value="pricing" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <DollarSign className="w-4 h-4 mr-2" />
-              Tarification
-            </TabsTrigger>
-            <TabsTrigger value="staff" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <Users className="w-4 h-4 mr-2" />
-              Personnel
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <TrendingUp className="w-4 h-4 mr-2" />
-              Analytics
-            </TabsTrigger>
-            <TabsTrigger value="loyalty" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <Users className="w-4 h-4 mr-2" />
-              Fidélité
-            </TabsTrigger>
-            <TabsTrigger value="calendar" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <Calendar className="w-4 h-4 mr-2" />
-              Calendriers
-            </TabsTrigger>
-            <TabsTrigger value="reputation" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <MessageSquare className="w-4 h-4 mr-2" />
-              Réputation
-            </TabsTrigger>
-            <TabsTrigger value="notifications" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <MessageSquare className="w-4 h-4 mr-2" />
-              Notifications
-            </TabsTrigger>
-            <TabsTrigger value="settings" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <Settings className="w-4 h-4 mr-2" />
-              Paramètres
-            </TabsTrigger>
-          </TabsList>
+          <div className="mb-8 overflow-x-auto">
+            <TabsList className="w-full bg-gray-800 p-1 h-auto">
+              <div className="flex flex-wrap gap-1 w-full">
+                <TabsTrigger 
+                  value="overview" 
+                  className="flex-shrink-0 px-3 py-2 text-xs data-[state=active]:bg-[#F6B800] data-[state=active]:text-black whitespace-nowrap"
+                >
+                  <BarChart3 className="w-4 h-4 mr-1" />
+                  Vue d'ensemble
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="hotels" 
+                  className="flex-shrink-0 px-3 py-2 text-xs data-[state=active]:bg-[#F6B800] data-[state=active]:text-black whitespace-nowrap"
+                >
+                  <Building2 className="w-4 h-4 mr-1" />
+                  Établissements
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="availability" 
+                  className="flex-shrink-0 px-3 py-2 text-xs data-[state=active]:bg-[#F6B800] data-[state=active]:text-black whitespace-nowrap"
+                >
+                  <Calendar className="w-4 h-4 mr-1" />
+                  Disponibilités
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="pricing" 
+                  className="flex-shrink-0 px-3 py-2 text-xs data-[state=active]:bg-[#F6B800] data-[state=active]:text-black whitespace-nowrap"
+                >
+                  <DollarSign className="w-4 h-4 mr-1" />
+                  Tarification
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="staff" 
+                  className="flex-shrink-0 px-3 py-2 text-xs data-[state=active]:bg-[#F6B800] data-[state=active]:text-black whitespace-nowrap"
+                >
+                  <Users className="w-4 h-4 mr-1" />
+                  Personnel
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="analytics" 
+                  className="flex-shrink-0 px-3 py-2 text-xs data-[state=active]:bg-[#F6B800] data-[state=active]:text-black whitespace-nowrap"
+                >
+                  <TrendingUp className="w-4 h-4 mr-1" />
+                  Analytics
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="loyalty" 
+                  className="flex-shrink-0 px-3 py-2 text-xs data-[state=active]:bg-[#F6B800] data-[state=active]:text-black whitespace-nowrap"
+                >
+                  <Users className="w-4 h-4 mr-1" />
+                  Fidélité
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="calendar" 
+                  className="flex-shrink-0 px-3 py-2 text-xs data-[state=active]:bg-[#F6B800] data-[state=active]:text-black whitespace-nowrap"
+                >
+                  <Calendar className="w-4 h-4 mr-1" />
+                  Calendriers
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="reputation" 
+                  className="flex-shrink-0 px-3 py-2 text-xs data-[state=active]:bg-[#F6B800] data-[state=active]:text-black whitespace-nowrap"
+                >
+                  <MessageSquare className="w-4 h-4 mr-1" />
+                  Réputation
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="notifications" 
+                  className="flex-shrink-0 px-3 py-2 text-xs data-[state=active]:bg-[#F6B800] data-[state=active]:text-black whitespace-nowrap"
+                >
+                  <MessageSquare className="w-4 h-4 mr-1" />
+                  Notifications
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="settings" 
+                  className="flex-shrink-0 px-3 py-2 text-xs data-[state=active]:bg-[#F6B800] data-[state=active]:text-black whitespace-nowrap"
+                >
+                  <Settings className="w-4 h-4 mr-1" />
+                  Paramètres
+                </TabsTrigger>
+              </div>
+            </TabsList>
+          </div>
 
           <TabsContent value="overview" className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
