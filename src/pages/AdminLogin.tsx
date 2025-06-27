@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { useToast } from '@/hooks/use-toast';
 import { Shield, Lock } from 'lucide-react';
+import NumericKeyboard from '@/components/admin/NumericKeyboard';
 
 const AdminLogin = () => {
   const [code, setCode] = useState('');
@@ -75,21 +75,12 @@ const AdminLogin = () => {
             <div className="flex flex-col items-center space-y-4">
               <Lock className="w-8 h-8 text-[#F6B800]" />
               
-              <InputOTP
-                maxLength={6}
+              <NumericKeyboard
                 value={code}
                 onChange={setCode}
+                maxLength={6}
                 disabled={isLoading}
-              >
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} className="bg-gray-700 border-gray-600 text-white" />
-                  <InputOTPSlot index={1} className="bg-gray-700 border-gray-600 text-white" />
-                  <InputOTPSlot index={2} className="bg-gray-700 border-gray-600 text-white" />
-                  <InputOTPSlot index={3} className="bg-gray-700 border-gray-600 text-white" />
-                  <InputOTPSlot index={4} className="bg-gray-700 border-gray-600 text-white" />
-                  <InputOTPSlot index={5} className="bg-gray-700 border-gray-600 text-white" />
-                </InputOTPGroup>
-              </InputOTP>
+              />
               
               <p className="text-sm text-gray-400 text-center">
                 Code de démonstration : 123456
