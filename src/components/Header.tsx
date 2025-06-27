@@ -20,15 +20,15 @@ const Header = () => {
   return (
     <header className="bg-[#121212] border-b border-gray-800 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-12">
-          <Link to="/" className="flex items-center space-x-2">
+        <div className="flex justify-between items-center h-16">
+          <Link to="/" className="flex items-center space-x-3">
             <img 
               src="/lovable-uploads/1d659ec2-3886-4a98-8d99-983834bd7efd.png" 
               alt="Hotro de Babi" 
-              className="h-8 w-auto"
+              className="h-12 w-auto"
               loading="eager"
             />
-            <span className="text-lg font-bold text-[#F6B800]">Hotro de Babi</span>
+            <span className="text-2xl font-bold text-[#F6B800]">Hotro de Babi</span>
           </Link>
 
           {/* Desktop Navigation */}
