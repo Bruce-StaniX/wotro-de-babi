@@ -1,17 +1,16 @@
 
 import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
-import { AppRole } from '@/types/auth';
+import { useKeycloakAuth } from '@/hooks/useKeycloakAuth';
 import LoadingSpinner from '@/components/LoadingSpinner';
 
 interface RoleProtectedRouteProps {
   children: ReactNode;
-  allowedRoles: AppRole[];
+  allowedRoles: string[];
 }
 
 export const RoleProtectedRoute = ({ children, allowedRoles }: RoleProtectedRouteProps) => {
-  const { user, role, isLoading } = useAuth();
+  const { user, isLoading, hasRole } = useKeycloakAuth();
 
   if (isLoading) {
     return (
@@ -25,7 +24,10 @@ export const RoleProtectedRoute = ({ children, allowedRoles }: RoleProtectedRout
     return <Navigate to="/login" replace />;
   }
 
-  if (!role || !allowedRoles.includes(role)) {
+  // Vérifier si l'utilisateur a l'un des rôles autorisés
+  const hasRequiredRole = allowedRoles.some(role => hasRole(role));
+  
+  if (!hasRequiredRole) {
     return <Navigate to="/403" replace />;
   }
 
