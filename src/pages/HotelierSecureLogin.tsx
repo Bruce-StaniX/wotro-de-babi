@@ -105,7 +105,17 @@ const HotelierSecureLogin = () => {
             </Button>
           </form>
 
-          <div className="mt-6 text-center">
+          <div className="mt-4 text-center">
+            <Button
+              variant="link"
+              onClick={() => navigate('/hotelier-code-recovery')}
+              className="text-gray-400 hover:text-[#F6B800] text-sm"
+            >
+              Code oublié ?
+            </Button>
+          </div>
+
+          <div className="mt-2 text-center">
             <Button
               variant="link"
               onClick={() => navigate('/')}

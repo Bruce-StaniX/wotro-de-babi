@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -7,6 +6,7 @@ import Index from '@/pages/Index';
 import HotelDetails from '@/pages/HotelDetails';
 import KeycloakLogin from '@/pages/KeycloakLogin';
 import HotelierSecureLogin from '@/pages/HotelierSecureLogin';
+import HotelierCodeRecovery from '@/pages/HotelierCodeRecovery';
 import About from '@/pages/About';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import TermsOfService from '@/pages/TermsOfService';
@@ -37,6 +37,7 @@ function App() {
                   <Route path="/hotel/:hotelId" element={<HotelDetails />} />
                   <Route path="/login" element={<KeycloakLogin />} />
                   <Route path="/hotelier-login" element={<HotelierSecureLogin />} />
+                  <Route path="/hotelier-code-recovery" element={<HotelierCodeRecovery />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/privacy" element={<PrivacyPolicy />} />
                   <Route path="/terms" element={<TermsOfService />} />
