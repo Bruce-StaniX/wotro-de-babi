@@ -1,7 +1,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { Backspace } from 'lucide-react';
+import { Delete } from 'lucide-react';
 
 interface NumericKeyboardProps {
   value: string;
@@ -99,7 +99,7 @@ const NumericKeyboard = ({ value, onChange, maxLength, disabled }: NumericKeyboa
           disabled={disabled}
           className="w-16 h-16 bg-yellow-700 border-yellow-600 text-white hover:bg-yellow-600"
         >
-          <Backspace className="w-6 h-6" />
+          <Delete className="w-6 h-6" />
         </Button>
       </div>
 
