@@ -1,6 +1,6 @@
 
 import { useState, useMemo } from 'react';
-import { mockHotels } from '@/data/mockData';
+import { useHotelSearch } from '@/hooks/useHotelSearch';
 import { Hotel } from '@/types/hotel';
 import { FilterOptions } from '@/components/FilterPanel';
 
@@ -20,43 +20,42 @@ export const useHotelFiltering = () => {
     services: []
   });
 
-  const executeSearch = () => {
+  const { hotels, isLoading, searchHotels, getHotelsByCommune } = useHotelSearch();
+
+  const executeSearch = async () => {
     setActiveSearchTerm(searchTerm);
     setActiveCommune(selectedCommune);
+
+    // Construire les filtres pour l'API
+    const searchFilters = {
+      commune: selectedCommune || undefined,
+      priceRange: {
+        min: filters.priceRange[0],
+        max: filters.priceRange[1]
+      },
+      rating: filters.minRating > 0 ? filters.minRating : undefined,
+      discretion: filters.discretionLevel.length > 0 ? filters.discretionLevel[0] : undefined,
+      amenities: filters.amenities.length > 0 ? filters.amenities : undefined,
+    };
+
+    if (selectedCommune && !searchTerm) {
+      // Recherche par commune uniquement
+      await getHotelsByCommune(selectedCommune);
+    } else {
+      // Recherche générale avec filtres
+      await searchHotels(searchTerm, searchFilters, 1, true);
+    }
   };
 
+  // Filtrage local supplémentaire pour les critères non supportés par l'API
   const filteredHotels = useMemo(() => {
-    let filtered = mockHotels;
+    let filtered = hotels;
     
-    // Filtrage par terme de recherche actif
-    if (activeSearchTerm) {
-      filtered = filtered.filter(hotel => 
-        hotel.name.toLowerCase().includes(activeSearchTerm.toLowerCase()) ||
-        hotel.commune.toLowerCase().includes(activeSearchTerm.toLowerCase())
-      );
-    }
-    
-    // Filtrage par commune active
-    if (activeCommune) {
-      filtered = filtered.filter(hotel => hotel.commune === activeCommune);
-    }
-    
-    // Filtrage par quartiers sélectionnés
-    if (filters.quartiers.length > 0) {
+    // Filtrage par quartiers sélectionnés (si différent de la commune)
+    if (filters.quartiers.length > 0 && !activeCommune) {
       filtered = filtered.filter(hotel => 
         filters.quartiers.includes(hotel.commune)
       );
-    }
-    
-    // Filtrage par prix
-    filtered = filtered.filter(hotel => 
-      hotel.pricePerNight >= filters.priceRange[0] && 
-      hotel.pricePerNight <= filters.priceRange[1]
-    );
-    
-    // Filtrage par note
-    if (filters.minRating > 0) {
-      filtered = filtered.filter(hotel => hotel.rating >= filters.minRating);
     }
     
     // Filtrage par certification
@@ -64,21 +63,7 @@ export const useHotelFiltering = () => {
       filtered = filtered.filter(hotel => hotel.certified);
     }
     
-    // Filtrage par niveau de discrétion
-    if (filters.discretionLevel.length > 0) {
-      filtered = filtered.filter(hotel => 
-        filters.discretionLevel.includes(hotel.discretion)
-      );
-    }
-    
-    // Filtrage par équipements (améliorer la correspondance)
-    if (filters.amenities.length > 0) {
-      filtered = filtered.filter(hotel =>
-        filters.amenities.some(amenity => hotel.amenities.includes(amenity))
-      );
-    }
-    
-    // Filtrage par services
+    // Filtrage par services (améliorer la correspondance)
     if (filters.services.length > 0) {
       filtered = filtered.filter(hotel => {
         const hotelServices = hotel.amenities.map(a => a.toLowerCase().replace(' ', '_'));
@@ -92,7 +77,7 @@ export const useHotelFiltering = () => {
     }
     
     return filtered;
-  }, [activeSearchTerm, activeCommune, filters]);
+  }, [hotels, filters, activeCommune]);
 
   return {
     searchTerm,
@@ -102,6 +87,7 @@ export const useHotelFiltering = () => {
     filters,
     setFilters,
     filteredHotels,
+    isLoading,
     executeSearch
   };
 };

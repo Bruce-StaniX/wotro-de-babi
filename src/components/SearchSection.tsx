@@ -3,6 +3,8 @@ import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { communes } from '@/data/mockData';
+import { useState, useEffect } from 'react';
+import { useHotelSearch } from '@/hooks/useHotelSearch';
 
 interface SearchSectionProps {
   searchTerm: string;
@@ -10,6 +12,7 @@ interface SearchSectionProps {
   onSearchChange: (term: string) => void;
   onCommuneChange: (commune: string) => void;
   onSearch: () => void;
+  onResults?: (hotels: any[]) => void;
 }
 
 const SearchSection = ({ 
@@ -17,12 +20,46 @@ const SearchSection = ({
   selectedCommune, 
   onSearchChange, 
   onCommuneChange, 
-  onSearch 
+  onSearch,
+  onResults 
 }: SearchSectionProps) => {
+  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const { autocomplete } = useHotelSearch();
+
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       onSearch();
+      setShowSuggestions(false);
     }
+  };
+
+  // Autocomplétion avec Typesense
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (searchTerm.length > 2) {
+        try {
+          const results = await autocomplete(searchTerm);
+          setSuggestions(results);
+          setShowSuggestions(true);
+        } catch (error) {
+          console.error('Erreur autocomplétion:', error);
+          setSuggestions([]);
+        }
+      } else {
+        setSuggestions([]);
+        setShowSuggestions(false);
+      }
+    };
+
+    const timeoutId = setTimeout(fetchSuggestions, 300);
+    return () => clearTimeout(timeoutId);
+  }, [searchTerm, autocomplete]);
+
+  const handleSuggestionClick = (suggestion: any) => {
+    onSearchChange(suggestion.name);
+    setShowSuggestions(false);
+    onSearch();
   };
 
   return (
@@ -34,15 +71,35 @@ const SearchSection = ({
         </div>
         
         <div className="flex flex-col md:flex-row gap-4 max-w-4xl mx-auto">
-          <div className="flex-1">
+          <div className="flex-1 relative">
             <Input
               placeholder="Rechercher un établissement..."
               value={searchTerm}
               onChange={(e) => onSearchChange(e.target.value)}
               onKeyPress={handleKeyPress}
+              onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
               className="bg-gray-800 border-gray-700 text-[#FFF8F0] placeholder-gray-400"
             />
+            
+            {/* Suggestions d'autocomplétion */}
+            {showSuggestions && suggestions.length > 0 && (
+              <div className="absolute z-10 w-full mt-1 bg-gray-800 border border-gray-700 rounded-md shadow-lg">
+                {suggestions.slice(0, 5).map((suggestion, index) => (
+                  <div
+                    key={`${suggestion.id}-${index}`}
+                    className="px-4 py-2 hover:bg-gray-700 cursor-pointer text-[#FFF8F0]"
+                    onClick={() => handleSuggestionClick(suggestion)}
+                  >
+                    <div className="font-medium">{suggestion.name}</div>
+                    {suggestion.commune && (
+                      <div className="text-sm text-gray-400">{suggestion.commune}</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
+          
           <select
             value={selectedCommune}
             onChange={(e) => onCommuneChange(e.target.value)}
@@ -53,9 +110,13 @@ const SearchSection = ({
               <option key={commune} value={commune}>{commune}</option>
             ))}
           </select>
+          
           <Button 
             className="bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90"
-            onClick={onSearch}
+            onClick={() => {
+              onSearch();
+              setShowSuggestions(false);
+            }}
           >
             <Search className="w-4 h-4 mr-2" />
             Rechercher

@@ -7,7 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ScreenshotProtection from "@/components/ScreenshotProtection";
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import { PerformanceMonitor } from "@/components/analytics/PerformanceMonitor";
-import { SimpleAuthProvider } from "@/hooks/useSimpleAuth";
+import { KeycloakAuthProvider } from "@/hooks/useKeycloakAuth";
 import { ConsentProvider } from "@/hooks/useConsent";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { RoleProtectedRoute } from "@/components/auth/RoleProtectedRoute";
@@ -23,7 +23,7 @@ import Gamification from "./pages/Gamification";
 import HotelierDashboard from "./pages/HotelierDashboard";
 import AdvertiserDashboard from "./pages/AdvertiserDashboard";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
-import SimpleLogin from "./pages/SimpleLogin";
+import KeycloakLogin from "./pages/KeycloakLogin";
 import ResetPassword from "./pages/ResetPassword";
 import Forbidden from "./pages/Forbidden";
 import NotFound from "./pages/NotFound";
@@ -35,7 +35,7 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <SimpleAuthProvider>
+      <KeycloakAuthProvider>
         <ConsentProvider>
           <AnalyticsProvider>
             <TooltipProvider>
@@ -50,7 +50,7 @@ const App = () => (
                     <Route path="/booking-confirmation" element={<BookingConfirmation />} />
                     <Route path="/gamification" element={<Gamification />} />
                     <Route path="/messages" element={<ClientMessaging />} />
-                    <Route path="/login" element={<SimpleLogin />} />
+                    <Route path="/login" element={<KeycloakLogin />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/403" element={<Forbidden />} />
                     <Route path="/security" element={<SecurityDashboard />} />
@@ -89,7 +89,7 @@ const App = () => (
             </TooltipProvider>
           </AnalyticsProvider>
         </ConsentProvider>
-      </SimpleAuthProvider>
+      </KeycloakAuthProvider>
     </AuthProvider>
   </QueryClientProvider>
 );
