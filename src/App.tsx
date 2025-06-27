@@ -23,8 +23,8 @@ const queryClient = new QueryClient();
 
 function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
+    <AuthProvider>
+      <BrowserRouter>
         <QueryClientProvider client={queryClient}>
           <AnalyticsProvider>
             <ScreenshotProtection>
@@ -54,8 +54,8 @@ function App() {
             </ScreenshotProtection>
           </AnalyticsProvider>
         </QueryClientProvider>
-      </AuthProvider>
-    </BrowserRouter>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
