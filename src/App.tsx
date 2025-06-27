@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import Index from '@/pages/Index';
 import HotelDetails from '@/pages/HotelDetails';
-import Login from '@/pages/Login';
+import KeycloakLogin from '@/pages/KeycloakLogin';
 import About from '@/pages/About';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import TermsOfService from '@/pages/TermsOfService';
@@ -34,7 +34,7 @@ function App() {
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/hotel/:hotelId" element={<HotelDetails />} />
-                  <Route path="/login" element={<Login />} />
+                  <Route path="/login" element={<KeycloakLogin />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/privacy" element={<PrivacyPolicy />} />
                   <Route path="/terms" element={<TermsOfService />} />
