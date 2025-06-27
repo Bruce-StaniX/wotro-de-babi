@@ -1,6 +1,6 @@
+
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { KeycloakAuthButton } from '@/components/auth/KeycloakAuthButton';
 import { MessageSquare, Hotel, TrendingUp } from 'lucide-react';
 
 const Header = () => {
@@ -12,12 +12,6 @@ const Header = () => {
         </Link>
 
         <nav className="hidden md:flex items-center space-x-8">
-          <Link to="/about" className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors">
-            À propos
-          </Link>
-          <Link to="/terms" className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors">
-            Conditions
-          </Link>
           <Link to="/privacy" className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors">
             Confidentialité
           </Link>
@@ -48,8 +42,6 @@ const Header = () => {
               <span className="hidden sm:inline">Optimisation</span>
             </Link>
           )}
-          
-          <KeycloakAuthButton />
         </div>
       </div>
     </header>
