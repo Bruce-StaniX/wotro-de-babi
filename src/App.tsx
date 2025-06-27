@@ -11,9 +11,11 @@ import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import TermsOfService from '@/pages/TermsOfService';
 import ClientMessaging from '@/pages/ClientMessaging';
 import HotelierDashboard from '@/pages/HotelierDashboard';
+import Forbidden from '@/pages/Forbidden';
 import ScreenshotProtection from '@/components/ScreenshotProtection';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { KeycloakAuthProvider } from '@/hooks/useKeycloakAuth';
+import { RoleProtectedRoute } from '@/components/auth/RoleProtectedRoute';
 import OptimizationPage from './pages/OptimizationPage';
 import ConsentBanner from '@/components/ConsentBanner';
 
@@ -37,7 +39,15 @@ function App() {
                   <Route path="/privacy" element={<PrivacyPolicy />} />
                   <Route path="/terms" element={<TermsOfService />} />
                   <Route path="/messages" element={<ClientMessaging />} />
-                  <Route path="/hotelier" element={<HotelierDashboard />} />
+                  <Route 
+                    path="/hotelier" 
+                    element={
+                      <RoleProtectedRoute allowedRoles={['hotelier']}>
+                        <HotelierDashboard />
+                      </RoleProtectedRoute>
+                    } 
+                  />
+                  <Route path="/403" element={<Forbidden />} />
                   <Route path="/optimization" element={<OptimizationPage />} />
                 </Routes>
               </div>
