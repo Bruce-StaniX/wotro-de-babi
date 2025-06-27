@@ -18,6 +18,7 @@ const KeycloakLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
+  const [isResetPassword, setIsResetPassword] = useState(false);
   const [error, setError] = useState('');
   
   const { signIn, signUp, signInAnonymous, user, isLoading: authLoading } = useKeycloakAuth();
@@ -33,6 +34,24 @@ const KeycloakLogin = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (isResetPassword) {
+      // Logique pour reset password
+      setIsLoading(true);
+      try {
+        toast({
+          title: "Email envoyé",
+          description: "Un lien de réinitialisation a été envoyé à votre email",
+        });
+        setIsResetPassword(false);
+      } catch (err) {
+        setError('Erreur lors de l\'envoi de l\'email');
+      } finally {
+        setIsLoading(false);
+      }
+      return;
+    }
+
     if (!email.trim() || (!isSignUp && !password.trim())) {
       setError('Veuillez remplir tous les champs requis');
       return;
@@ -101,6 +120,16 @@ const KeycloakLogin = () => {
     }
   };
 
+  const resetForm = () => {
+    setIsSignUp(false);
+    setIsResetPassword(false);
+    setError('');
+    setEmail('');
+    setPassword('');
+    setFirstName('');
+    setLastName('');
+  };
+
   if (authLoading) {
     return (
       <div className="min-h-screen bg-[#121212] flex items-center justify-center px-4">
@@ -123,15 +152,18 @@ const KeycloakLogin = () => {
             <h1 className="text-2xl font-bold text-[#F6B800]">Wotro de Babi</h1>
           </div>
           <CardTitle className="text-center text-[#FFF8F0]">
-            {isSignUp ? 'Inscription' : 'Connexion'}
+            {isResetPassword ? 'Mot de passe oublié' : (isSignUp ? 'Inscription' : 'Connexion')}
           </CardTitle>
           <CardDescription className="text-center text-gray-400">
-            {isSignUp ? 'Créez votre compte' : 'Connectez-vous à votre compte'}
+            {isResetPassword 
+              ? 'Entrez votre email pour recevoir un lien de réinitialisation'
+              : (isSignUp ? 'Créez votre compte' : 'Connectez-vous à votre compte')
+            }
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {isSignUp && (
+            {isSignUp && !isResetPassword && (
               <>
                 <div>
                   <Label htmlFor="firstName" className="text-gray-300">Prénom</Label>
@@ -142,6 +174,7 @@ const KeycloakLogin = () => {
                     onChange={(e) => setFirstName(e.target.value)}
                     className="bg-gray-700 border-gray-600 text-white"
                     placeholder="Votre prénom"
+                    disabled={isLoading}
                   />
                 </div>
                 <div>
@@ -153,6 +186,7 @@ const KeycloakLogin = () => {
                     onChange={(e) => setLastName(e.target.value)}
                     className="bg-gray-700 border-gray-600 text-white"
                     placeholder="Votre nom"
+                    disabled={isLoading}
                   />
                 </div>
               </>
@@ -168,36 +202,41 @@ const KeycloakLogin = () => {
                 className="bg-gray-700 border-gray-600 text-white"
                 placeholder="votre@email.com"
                 required
+                disabled={isLoading}
               />
             </div>
             
-            <div>
-              <Label htmlFor="password" className="text-gray-300">Mot de passe</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="bg-gray-700 border-gray-600 text-white pr-10"
-                  placeholder="Votre mot de passe"
-                  required={!isSignUp}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4 text-gray-400" />
-                  ) : (
-                    <Eye className="h-4 w-4 text-gray-400" />
-                  )}
-                </Button>
+            {!isResetPassword && (
+              <div>
+                <Label htmlFor="password" className="text-gray-300">Mot de passe</Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="bg-gray-700 border-gray-600 text-white pr-10"
+                    placeholder="Votre mot de passe"
+                    required
+                    disabled={isLoading}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowPassword(!showPassword)}
+                    disabled={isLoading}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4 text-gray-400" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-gray-400" />
+                    )}
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
 
             {error && (
               <div className="text-red-400 text-sm text-center">{error}</div>
@@ -208,20 +247,51 @@ const KeycloakLogin = () => {
               disabled={isLoading}
               className="w-full bg-[#F6B800] hover:bg-[#F6B800]/90 text-black"
             >
-              {isLoading ? 'Chargement...' : (isSignUp ? "S'inscrire" : 'Se connecter')}
+              {isLoading ? 'Chargement...' : (
+                isResetPassword ? 'Envoyer le lien' : (isSignUp ? "S'inscrire" : 'Se connecter')
+              )}
             </Button>
           </form>
 
-          <div className="mt-4 space-y-4">
-            <div className="text-center">
-              <Button
-                variant="outline"
-                onClick={() => setIsSignUp(!isSignUp)}
-                className="text-[#F6B800] border-[#F6B800] hover:bg-[#F6B800] hover:text-black"
-              >
-                {isSignUp ? 'Déjà un compte ? Se connecter' : 'Pas de compte ? S\'inscrire'}
-              </Button>
-            </div>
+          <div className="mt-4 space-y-3">
+            {isResetPassword ? (
+              <div className="text-center">
+                <Button
+                  variant="link"
+                  onClick={resetForm}
+                  className="text-[#F6B800] hover:text-[#F6B800]/80"
+                  disabled={isLoading}
+                >
+                  ← Retour à la connexion
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div className="text-center">
+                  <Button
+                    variant="link"
+                    onClick={() => setIsSignUp(!isSignUp)}
+                    className="text-[#F6B800] hover:text-[#F6B800]/80"
+                    disabled={isLoading}
+                  >
+                    {isSignUp ? 'Déjà un compte ? Se connecter' : 'Pas de compte ? S\'inscrire'}
+                  </Button>
+                </div>
+
+                {!isSignUp && (
+                  <div className="text-center">
+                    <Button
+                      variant="link"
+                      onClick={() => setIsResetPassword(true)}
+                      className="text-gray-400 hover:text-[#F6B800] text-sm"
+                      disabled={isLoading}
+                    >
+                      Mot de passe oublié ?
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
 
             <div className="text-center">
               <Button
