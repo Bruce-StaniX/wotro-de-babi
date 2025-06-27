@@ -29,6 +29,11 @@ const HotelCard = ({ hotel, onViewDetails }: HotelCardProps) => {
     }
   };
 
+  const handleViewDetailsClick = () => {
+    console.log('Clic sur "Voir détails" pour l\'hôtel:', hotel.id, hotel.name);
+    onViewDetails(hotel.id);
+  };
+
   return (
     <Card className="bg-gray-800 border-gray-700 hover:border-[#F6B800] transition-all duration-300 overflow-hidden group">
       <CardHeader className="pb-3">
@@ -108,7 +113,7 @@ const HotelCard = ({ hotel, onViewDetails }: HotelCardProps) => {
           
           <Button 
             className="w-full bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90 transition-all duration-200"
-            onClick={() => onViewDetails(hotel.id)}
+            onClick={handleViewDetailsClick}
           >
             Voir détails et réserver
           </Button>

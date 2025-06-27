@@ -62,6 +62,8 @@ const Index = () => {
   };
 
   const handleViewDetails = (hotelId: string) => {
+    console.log('Navigation vers les détails de l\'hôtel:', hotelId);
+    
     // Gestion de l'historique selon le mode de confidentialité
     if (privacyMode === 'normal') {
       // Mode normal : sauvegarder dans localStorage
@@ -70,6 +72,7 @@ const Index = () => {
       if (hotel && !viewed.find((h: Hotel) => h.id === hotelId)) {
         viewed.unshift(hotel);
         localStorage.setItem('wotro_viewed_hotels', JSON.stringify(viewed.slice(0, 10)));
+        console.log('Hôtel ajouté à l\'historique (localStorage):', hotel.name);
       }
     } else if (privacyMode === 'discrete') {
       // Mode discret : sauvegarder dans sessionStorage
@@ -78,10 +81,12 @@ const Index = () => {
       if (hotel && !viewed.find((h: Hotel) => h.id === hotelId)) {
         viewed.unshift(hotel);
         sessionStorage.setItem('wotro_viewed_hotels', JSON.stringify(viewed.slice(0, 5)));
+        console.log('Hôtel ajouté à l\'historique (sessionStorage):', hotel.name);
       }
     }
     // Mode privé : pas de sauvegarde
     
+    console.log('Navigation en cours vers:', `/hotel/${hotelId}`);
     navigate(`/hotel/${hotelId}`);
   };
 
