@@ -2,7 +2,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SimpleAuthButton } from '@/components/auth/SimpleAuthButton';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, Hotel } from 'lucide-react';
 
 const Header = () => {
   return (
@@ -28,6 +28,13 @@ const Header = () => {
           >
             <MessageSquare className="w-4 h-4" />
             <span>Messages</span>
+          </Link>
+          <Link 
+            to="/hotelier" 
+            className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center space-x-1"
+          >
+            <Hotel className="w-4 h-4" />
+            <span>Espace Hôtelier</span>
           </Link>
         </nav>
 
