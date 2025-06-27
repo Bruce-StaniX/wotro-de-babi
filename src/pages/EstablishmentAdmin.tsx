@@ -1,14 +1,14 @@
-
 import React, { useState, useEffect } from 'react';
 import { Hotel } from '@/types/hotel';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import EstablishmentEditor from '@/components/admin/EstablishmentEditor';
 import AdTestPanel from '@/components/ads/AdTestPanel';
+import { AdminCodeSettings } from '@/components/admin/AdminCodeSettings';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { RefreshCw, Download, Upload, TestTube } from 'lucide-react';
+import { RefreshCw, Download, Upload, TestTube, Settings } from 'lucide-react';
 import { establishmentService } from '@/services/establishmentService';
 import { useToast } from '@/hooks/use-toast';
 
@@ -97,14 +97,18 @@ const EstablishmentAdmin = () => {
             Administration des Établissements
           </h1>
           <p className="text-gray-400">
-            Gérez les établissements et leurs images de manière dynamique
+            Gérez les établissements, leurs images et les paramètres de sécurité
           </p>
         </div>
 
         <Tabs defaultValue="establishments" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 bg-gray-800">
+          <TabsList className="grid w-full grid-cols-3 bg-gray-800">
             <TabsTrigger value="establishments" className="text-gray-300 data-[state=active]:text-[#F6B800]">
               Établissements
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="text-gray-300 data-[state=active]:text-[#F6B800]">
+              <Settings className="w-4 h-4 mr-2" />
+              Paramètres
             </TabsTrigger>
             <TabsTrigger value="admob" className="text-gray-300 data-[state=active]:text-[#F6B800]">
               <TestTube className="w-4 h-4 mr-2" />
@@ -160,6 +164,10 @@ const EstablishmentAdmin = () => {
               establishments={establishments}
               onEstablishmentsChange={setEstablishments}
             />
+          </TabsContent>
+
+          <TabsContent value="settings">
+            <AdminCodeSettings />
           </TabsContent>
 
           <TabsContent value="admob">

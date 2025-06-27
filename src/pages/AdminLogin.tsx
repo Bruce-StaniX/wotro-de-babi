@@ -6,15 +6,13 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Shield, Lock } from 'lucide-react';
 import NumericKeyboard from '@/components/admin/NumericKeyboard';
+import { adminCodeService } from '@/services/adminCodeService';
 
 const AdminLogin = () => {
   const [code, setCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
-
-  // Code d'accès administrateur (en production, ceci devrait être vérifié côté serveur)
-  const ADMIN_ACCESS_CODE = '123456';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +30,9 @@ const AdminLogin = () => {
 
     // Simulation d'une vérification
     setTimeout(() => {
-      if (code === ADMIN_ACCESS_CODE) {
+      const currentAdminCode = adminCodeService.getCurrentCode();
+      
+      if (code === currentAdminCode) {
         // Stocker l'autorisation d'accès admin
         sessionStorage.setItem('admin_access', 'granted');
         sessionStorage.setItem('admin_access_time', Date.now().toString());
@@ -54,6 +54,8 @@ const AdminLogin = () => {
       setIsLoading(false);
     }, 1000);
   };
+
+  const hasCustomCode = adminCodeService.hasCustomCode();
 
   return (
     <div className="min-h-screen bg-[#121212] flex items-center justify-center px-4">
@@ -82,9 +84,11 @@ const AdminLogin = () => {
                 disabled={isLoading}
               />
               
-              <p className="text-sm text-gray-400 text-center">
-                Code de démonstration : 123456
-              </p>
+              {!hasCustomCode && (
+                <p className="text-sm text-gray-400 text-center">
+                  Code de démonstration : 123456
+                </p>
+              )}
             </div>
 
             <Button
