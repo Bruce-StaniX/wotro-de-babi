@@ -14,11 +14,11 @@ const Header = () => {
           <Link to="/" className="flex items-center space-x-2">
             <img 
               src="/lovable-uploads/1d659ec2-3886-4a98-8d99-983834bd7efd.png" 
-              alt="Wotro de Babi" 
-              className="h-8 w-auto"
+              alt="Hotro de Babi" 
+              className="h-12 w-auto"
               loading="eager"
             />
-            <span className="text-xl font-bold text-[#F6B800]">Wotro de Babi</span>
+            <span className="text-xl font-bold text-[#F6B800]">Hotro de Babi</span>
           </Link>
 
           <nav className="hidden md:flex items-center space-x-6">
