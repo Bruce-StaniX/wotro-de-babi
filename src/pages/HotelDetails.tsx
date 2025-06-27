@@ -8,12 +8,15 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { HotelRepository } from '@/data/repositories/HotelRepository';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import ContactDialog from '@/components/ContactDialog';
 import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
 
 const HotelDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [showContactDialog, setShowContactDialog] = useState(false);
 
   const { data: hotel, isLoading, error } = useQuery({
     queryKey: ['hotel', id],
@@ -27,6 +30,10 @@ const HotelDetails = () => {
       description: "Vous allez être redirigé vers la page de réservation.",
     });
     navigate(`/booking/${id}`);
+  };
+
+  const handleContact = () => {
+    setShowContactDialog(true);
   };
 
   if (isLoading) {
@@ -193,10 +200,7 @@ const HotelDetails = () => {
                   <Button 
                     variant="outline" 
                     className="w-full border-gray-600 text-gray-300"
-                    onClick={() => toast({
-                      title: "Information",
-                      description: "Contactez-nous au +225 XX XX XX XX pour plus d'informations.",
-                    })}
+                    onClick={handleContact}
                   >
                     Contacter
                   </Button>
@@ -211,6 +215,13 @@ const HotelDetails = () => {
           </div>
         </div>
       </div>
+
+      <ContactDialog
+        isOpen={showContactDialog}
+        onClose={() => setShowContactDialog(false)}
+        hotelName={hotel.name}
+        hotelId={hotel.id}
+      />
     </div>
   );
 };
