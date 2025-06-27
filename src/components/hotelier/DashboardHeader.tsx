@@ -6,9 +6,13 @@ import { Settings } from 'lucide-react';
 
 interface DashboardHeaderProps {
   onNavigateToSettings: () => void;
+  onNavigateToSubscription: () => void;
 }
 
-const DashboardHeader: React.FC<DashboardHeaderProps> = ({ onNavigateToSettings }) => {
+const DashboardHeader: React.FC<DashboardHeaderProps> = ({ 
+  onNavigateToSettings, 
+  onNavigateToSubscription 
+}) => {
   return (
     <div className="border-b border-gray-800 bg-[#1A1A1A]">
       <div className="max-w-7xl mx-auto px-4 py-6">
@@ -18,7 +22,11 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({ onNavigateToSettings 
             <p className="text-gray-400 mt-1">Gérez vos établissements et maximisez vos revenus</p>
           </div>
           <div className="flex items-center gap-3">
-            <Badge variant="outline" className="border-green-500 text-green-400">
+            <Badge 
+              variant="outline" 
+              className="border-green-500 text-green-400 cursor-pointer hover:bg-green-500/10"
+              onClick={onNavigateToSubscription}
+            >
               Plan Premium
             </Badge>
             <Button 

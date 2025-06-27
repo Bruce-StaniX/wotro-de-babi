@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import Header from '@/components/Header';
@@ -41,10 +40,17 @@ const HotelierDashboard = () => {
     setActiveTab('settings');
   };
 
+  const handleNavigateToSubscription = () => {
+    setActiveTab('subscription');
+  };
+
   return (
     <div className="min-h-screen bg-[#121212] text-[#FFF8F0]">
       <Header />
-      <DashboardHeader onNavigateToSettings={handleNavigateToSettings} />
+      <DashboardHeader 
+        onNavigateToSettings={handleNavigateToSettings}
+        onNavigateToSubscription={handleNavigateToSubscription}
+      />
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
