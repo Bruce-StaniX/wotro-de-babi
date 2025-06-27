@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -58,23 +57,23 @@ const HotelierSecureLogin = () => {
 
   return (
     <div className="min-h-screen bg-[#121212] flex items-center justify-center px-4">
-      <Card className="w-full max-w-md bg-gray-800 border-gray-700">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4 w-16 h-16 bg-[#F6B800] rounded-full flex items-center justify-center">
-            <Building2 className="w-8 h-8 text-[#121212]" />
+      <Card className="w-full max-w-xs bg-gray-800 border-gray-700">
+        <CardHeader className="text-center pb-3">
+          <div className="mx-auto mb-2 w-12 h-12 bg-[#F6B800] rounded-full flex items-center justify-center">
+            <Building2 className="w-6 h-6 text-[#121212]" />
           </div>
-          <CardTitle className="text-[#F6B800] text-2xl">
+          <CardTitle className="text-[#F6B800] text-lg">
             Espace Hôtelier
           </CardTitle>
-          <CardDescription className="text-gray-400">
-            Saisissez votre code d'accès à 6 chiffres pour accéder à votre espace de gestion
+          <CardDescription className="text-gray-400 text-xs">
+            Code d'accès à 6 chiffres
           </CardDescription>
         </CardHeader>
         
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="flex flex-col items-center space-y-4">
-              <Lock className="w-8 h-8 text-[#F6B800]" />
+        <CardContent className="p-3">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="flex flex-col items-center space-y-3">
+              <Lock className="w-6 h-6 text-[#F6B800]" />
               
               <NumericKeyboard
                 value={code}
@@ -83,11 +82,11 @@ const HotelierSecureLogin = () => {
                 disabled={isLoading}
               />
               
-              <p className="text-sm text-gray-400 text-center">
+              <p className="text-xs text-gray-400 text-center">
                 {hasCustomCode ? (
-                  <>Code d'accès personnalisé requis</>
+                  <>Code personnalisé requis</>
                 ) : (
-                  <>Code de démonstration : {currentCode}</>
+                  <>Code démo : {currentCode}</>
                 )}
               </p>
             </div>
@@ -95,29 +94,29 @@ const HotelierSecureLogin = () => {
             <Button
               type="submit"
               disabled={isLoading || code.length !== 6}
-              className="w-full bg-[#F6B800] hover:bg-[#F6B800]/90 text-black"
+              className="w-full bg-[#F6B800] hover:bg-[#F6B800]/90 text-black text-sm h-8"
             >
-              {isLoading ? 'Vérification...' : 'Accéder à l\'espace hôtelier'}
+              {isLoading ? 'Vérification...' : 'Accéder'}
             </Button>
           </form>
 
-          <div className="mt-4 text-center">
+          <div className="mt-3 text-center">
             <Button
               variant="link"
               onClick={() => navigate('/hotelier-code-recovery')}
-              className="text-gray-400 hover:text-[#F6B800] text-sm"
+              className="text-gray-400 hover:text-[#F6B800] text-xs h-auto p-1"
             >
               Code oublié ?
             </Button>
           </div>
 
-          <div className="mt-2 text-center">
+          <div className="mt-1 text-center">
             <Button
               variant="link"
               onClick={() => navigate('/')}
-              className="text-gray-400 hover:text-[#F6B800]"
+              className="text-gray-400 hover:text-[#F6B800] text-xs h-auto p-1"
             >
-              ← Retour à l'accueil
+              ← Retour
             </Button>
           </div>
         </CardContent>
