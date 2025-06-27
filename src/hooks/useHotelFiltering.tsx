@@ -15,7 +15,6 @@ export const useHotelFiltering = () => {
     certifiedOnly: false,
     discretionLevel: [],
     amenities: [],
-    quartiers: [],
     ambiances: [],
     services: []
   });
@@ -50,13 +49,6 @@ export const useHotelFiltering = () => {
   // Filtrage local supplémentaire pour les critères non supportés par l'API
   const filteredHotels = useMemo(() => {
     let filtered = hotels;
-    
-    // Filtrage par quartiers sélectionnés (si différent de la commune)
-    if (filters.quartiers.length > 0 && !activeCommune) {
-      filtered = filtered.filter(hotel => 
-        filters.quartiers.includes(hotel.commune)
-      );
-    }
     
     // Filtrage par certification
     if (filters.certifiedOnly) {

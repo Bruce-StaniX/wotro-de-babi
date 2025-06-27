@@ -8,7 +8,6 @@ import RatingFilter from './filters/RatingFilter';
 import CertificationFilter from './filters/CertificationFilter';
 import DiscretionFilter from './filters/DiscretionFilter';
 import AmenitiesFilter from './filters/AmenitiesFilter';
-import QuartierFilter from './filters/QuartierFilter';
 import AmbianceFilter from './filters/AmbianceFilter';
 import ServicesFilter from './filters/ServicesFilter';
 import FilterHeader from './filters/FilterHeader';
@@ -26,7 +25,6 @@ export interface FilterOptions {
   certifiedOnly: boolean;
   discretionLevel: string[];
   amenities: string[];
-  quartiers: string[];
   ambiances: string[];
   services: string[];
 }
@@ -38,7 +36,6 @@ const FilterPanel = ({ onFiltersChange, isOpen, onToggle, isMobile = false }: Fi
     certifiedOnly: false,
     discretionLevel: [],
     amenities: [],
-    quartiers: [],
     ambiances: [],
     services: []
   });
@@ -56,7 +53,6 @@ const FilterPanel = ({ onFiltersChange, isOpen, onToggle, isMobile = false }: Fi
       certifiedOnly: false,
       discretionLevel: [],
       amenities: [],
-      quartiers: [],
       ambiances: [],
       services: []
     };
@@ -89,11 +85,6 @@ const FilterPanel = ({ onFiltersChange, isOpen, onToggle, isMobile = false }: Fi
           isMobile={isMobile}
         />
         <CardContent className="space-y-6 max-h-96 overflow-y-auto">
-          <QuartierFilter
-            selectedQuartiers={filters.quartiers}
-            onQuartierChange={(quartiers) => handleFilterChange('quartiers', quartiers)}
-          />
-
           <PriceRangeFilter
             priceRange={filters.priceRange}
             onPriceRangeChange={(value) => handleFilterChange('priceRange', value)}
