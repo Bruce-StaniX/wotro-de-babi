@@ -17,7 +17,7 @@ const Index = () => {
   const navigate = useNavigate();
   const { privacyMode, isPrivate, isDiscrete } = usePrivacyMode();
   const isMobile = useIsMobile();
-  const [showOnboarding, setShowOnboarding] = useState(true); // Force l'affichage de l'onboarding
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [userLanguage, setUserLanguage] = useState('fr');
@@ -33,15 +33,12 @@ const Index = () => {
     executeSearch
   } = useHotelFiltering();
 
-  // Commenté temporairement pour forcer l'affichage de l'onboarding
-  /*
   useEffect(() => {
     const hasCompletedOnboarding = localStorage.getItem('wotro_onboarding_completed');
     if (!hasCompletedOnboarding && !isPrivate) {
       setShowOnboarding(true);
     }
   }, [isPrivate]);
-  */
 
   const handleOnboardingComplete = (commune: string, isAnonymous: boolean, language: string) => {
     setSelectedCommune(commune);
