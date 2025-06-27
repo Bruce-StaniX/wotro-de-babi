@@ -12,6 +12,7 @@ import KeycloakLogin from '@/pages/KeycloakLogin';
 import ResetPassword from '@/pages/ResetPassword';
 import HotelierSecureLogin from '@/pages/HotelierSecureLogin';
 import HotelierDashboard from '@/pages/HotelierDashboard';
+import Hotelier from '@/pages/Hotelier';
 import SuperAdminDashboard from '@/pages/SuperAdminDashboard';
 import AdvertiserDashboard from '@/pages/AdvertiserDashboard';
 import ClientMessaging from '@/pages/ClientMessaging';
@@ -50,6 +51,14 @@ const App: React.FC = () => {
           <Route path="/hotelier-code-recovery" element={<HotelierCodeRecovery />} />
           <Route path="/admin-login" element={<AdminLogin />} />
           <Route path="/admin-code-recovery" element={<AdminCodeRecovery />} />
+          <Route 
+            path="/hotelier" 
+            element={
+              <HotelierProtection>
+                <Hotelier />
+              </HotelierProtection>
+            } 
+          />
           <Route 
             path="/hotelier-dashboard" 
             element={

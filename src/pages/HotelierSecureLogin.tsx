@@ -3,18 +3,15 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { useToast } from '@/hooks/use-toast';
-import { Shield, Lock } from 'lucide-react';
+import { Building2, Lock } from 'lucide-react';
+import NumericKeyboard from '@/components/admin/NumericKeyboard';
 
 const HotelierSecureLogin = () => {
   const [code, setCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
-
-  // Code d'accès sécurisé (en production, ceci devrait être vérifié côté serveur)
-  const SECURE_ACCESS_CODE = '123456';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,16 +27,16 @@ const HotelierSecureLogin = () => {
 
     setIsLoading(true);
 
-    // Simulation d'une vérification
+    // Simulation d'une vérification avec le code de démonstration
     setTimeout(() => {
-      if (code === SECURE_ACCESS_CODE) {
-        // Stocker l'autorisation d'accès
+      if (code === '123456') {
+        // Stocker l'autorisation d'accès hôtelier
         sessionStorage.setItem('hotelier_access', 'granted');
         sessionStorage.setItem('hotelier_access_time', Date.now().toString());
         
         toast({
           title: "Accès autorisé",
-          description: "Redirection vers l'espace hôtelier...",
+          description: "Redirection vers votre espace hôtelier...",
         });
         
         navigate('/hotelier', { replace: true });
@@ -60,13 +57,13 @@ const HotelierSecureLogin = () => {
       <Card className="w-full max-w-md bg-gray-800 border-gray-700">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 w-16 h-16 bg-[#F6B800] rounded-full flex items-center justify-center">
-            <Shield className="w-8 h-8 text-[#121212]" />
+            <Building2 className="w-8 h-8 text-[#121212]" />
           </div>
           <CardTitle className="text-[#F6B800] text-2xl">
-            Accès Sécurisé Hôtelier
+            Espace Hôtelier
           </CardTitle>
           <CardDescription className="text-gray-400">
-            Saisissez votre code d'accès à 6 chiffres
+            Saisissez votre code d'accès à 6 chiffres pour accéder à votre espace de gestion
           </CardDescription>
         </CardHeader>
         
@@ -75,21 +72,12 @@ const HotelierSecureLogin = () => {
             <div className="flex flex-col items-center space-y-4">
               <Lock className="w-8 h-8 text-[#F6B800]" />
               
-              <InputOTP
-                maxLength={6}
+              <NumericKeyboard
                 value={code}
                 onChange={setCode}
+                maxLength={6}
                 disabled={isLoading}
-              >
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} className="bg-gray-700 border-gray-600 text-white" />
-                  <InputOTPSlot index={1} className="bg-gray-700 border-gray-600 text-white" />
-                  <InputOTPSlot index={2} className="bg-gray-700 border-gray-600 text-white" />
-                  <InputOTPSlot index={3} className="bg-gray-700 border-gray-600 text-white" />
-                  <InputOTPSlot index={4} className="bg-gray-700 border-gray-600 text-white" />
-                  <InputOTPSlot index={5} className="bg-gray-700 border-gray-600 text-white" />
-                </InputOTPGroup>
-              </InputOTP>
+              />
               
               <p className="text-sm text-gray-400 text-center">
                 Code de démonstration : 123456
