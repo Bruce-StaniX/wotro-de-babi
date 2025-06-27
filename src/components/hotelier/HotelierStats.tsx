@@ -9,7 +9,8 @@ import {
   Users,
   Star,
   MapPin,
-  Clock
+  Clock,
+  MessageSquare
 } from 'lucide-react';
 
 interface HotelierStatsProps {

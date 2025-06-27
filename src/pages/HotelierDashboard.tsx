@@ -58,7 +58,7 @@ const HotelierDashboard = () => {
 
           <TabsContent value="overview" className="space-y-6">
             <DashboardStats stats={stats} />
-            <HotelierStats />
+            <HotelierStats stats={stats} />
           </TabsContent>
 
           <TabsContent value="hotels">
