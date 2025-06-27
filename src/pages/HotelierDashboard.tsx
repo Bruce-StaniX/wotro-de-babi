@@ -33,6 +33,7 @@ import StaffManagement from '@/components/hotelier/StaffManagement';
 import LoyaltyProgram from '@/components/hotelier/LoyaltyProgram';
 import CalendarIntegration from '@/components/hotelier/CalendarIntegration';
 import ReputationManager from '@/components/hotelier/ReputationManager';
+import HotelierSettings from '@/components/hotelier/HotelierSettings';
 
 const HotelierDashboard = () => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -50,6 +51,10 @@ const HotelierDashboard = () => {
     setActiveTab('billing');
   };
 
+  const handleNavigateToSettings = () => {
+    setActiveTab('settings');
+  };
+
   return (
     <div className="min-h-screen bg-[#121212] text-[#FFF8F0]">
       <Header />
@@ -65,7 +70,11 @@ const HotelierDashboard = () => {
               <Badge variant="outline" className="border-green-500 text-green-400">
                 Plan Premium
               </Badge>
-              <Button variant="outline" className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black">
+              <Button 
+                variant="outline" 
+                className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black"
+                onClick={handleNavigateToSettings}
+              >
                 <Settings className="w-4 h-4 mr-2" />
                 Paramètres
               </Button>
@@ -76,7 +85,7 @@ const HotelierDashboard = () => {
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-10 bg-gray-800 mb-8">
+          <TabsList className="grid w-full grid-cols-11 bg-gray-800 mb-8">
             <TabsTrigger value="overview" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
               <BarChart3 className="w-4 h-4 mr-2" />
               Vue d'ensemble
@@ -116,6 +125,10 @@ const HotelierDashboard = () => {
             <TabsTrigger value="notifications" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
               <MessageSquare className="w-4 h-4 mr-2" />
               Notifications
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <Settings className="w-4 h-4 mr-2" />
+              Paramètres
             </TabsTrigger>
           </TabsList>
 
@@ -235,6 +248,10 @@ const HotelierDashboard = () => {
 
           <TabsContent value="messages">
             <HotelierMessaging />
+          </TabsContent>
+
+          <TabsContent value="settings">
+            <HotelierSettings />
           </TabsContent>
         </Tabs>
       </div>
