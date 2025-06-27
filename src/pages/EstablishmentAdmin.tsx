@@ -4,9 +4,11 @@ import { Hotel } from '@/types/hotel';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import EstablishmentEditor from '@/components/admin/EstablishmentEditor';
+import AdTestPanel from '@/components/ads/AdTestPanel';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { RefreshCw, Download, Upload } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { RefreshCw, Download, Upload, TestTube } from 'lucide-react';
 import { establishmentService } from '@/services/establishmentService';
 import { useToast } from '@/hooks/use-toast';
 
@@ -99,53 +101,71 @@ const EstablishmentAdmin = () => {
           </p>
         </div>
 
-        <Card className="bg-gray-800 border-gray-700 mb-6">
-          <CardHeader>
-            <CardTitle className="text-[#F6B800]">Actions rapides</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-4">
-              <Button
-                onClick={handleReset}
-                variant="outline"
-                className="border-yellow-600 text-yellow-400 hover:bg-yellow-600 hover:text-black"
-              >
-                <RefreshCw className="w-4 h-4 mr-2" />
-                Réinitialiser aux données par défaut
-              </Button>
-              
-              <Button
-                onClick={handleExport}
-                variant="outline"
-                className="border-green-600 text-green-400 hover:bg-green-600 hover:text-black"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Exporter les données
-              </Button>
-              
-              <div className="relative">
-                <input
-                  type="file"
-                  accept=".json"
-                  onChange={handleImport}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                />
-                <Button
-                  variant="outline"
-                  className="border-blue-600 text-blue-400 hover:bg-blue-600 hover:text-black"
-                >
-                  <Upload className="w-4 h-4 mr-2" />
-                  Importer des données
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <Tabs defaultValue="establishments" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-2 bg-gray-800">
+            <TabsTrigger value="establishments" className="text-gray-300 data-[state=active]:text-[#F6B800]">
+              Établissements
+            </TabsTrigger>
+            <TabsTrigger value="admob" className="text-gray-300 data-[state=active]:text-[#F6B800]">
+              <TestTube className="w-4 h-4 mr-2" />
+              Test AdMob
+            </TabsTrigger>
+          </TabsList>
 
-        <EstablishmentEditor
-          establishments={establishments}
-          onEstablishmentsChange={setEstablishments}
-        />
+          <TabsContent value="establishments" className="space-y-6">
+            <Card className="bg-gray-800 border-gray-700">
+              <CardHeader>
+                <CardTitle className="text-[#F6B800]">Actions rapides</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap gap-4">
+                  <Button
+                    onClick={handleReset}
+                    variant="outline"
+                    className="border-yellow-600 text-yellow-400 hover:bg-yellow-600 hover:text-black"
+                  >
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Réinitialiser aux données par défaut
+                  </Button>
+                  
+                  <Button
+                    onClick={handleExport}
+                    variant="outline"
+                    className="border-green-600 text-green-400 hover:bg-green-600 hover:text-black"
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Exporter les données
+                  </Button>
+                  
+                  <div className="relative">
+                    <input
+                      type="file"
+                      accept=".json"
+                      onChange={handleImport}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                    <Button
+                      variant="outline"
+                      className="border-blue-600 text-blue-400 hover:bg-blue-600 hover:text-black"
+                    >
+                      <Upload className="w-4 h-4 mr-2" />
+                      Importer des données
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <EstablishmentEditor
+              establishments={establishments}
+              onEstablishmentsChange={setEstablishments}
+            />
+          </TabsContent>
+
+          <TabsContent value="admob">
+            <AdTestPanel />
+          </TabsContent>
+        </Tabs>
       </div>
 
       <Footer />
