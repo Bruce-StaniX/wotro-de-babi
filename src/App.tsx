@@ -15,7 +15,6 @@ import Forbidden from '@/pages/Forbidden';
 import ScreenshotProtection from '@/components/ScreenshotProtection';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { AuthProvider } from '@/components/auth/AuthProvider';
-import { RoleProtectedRoute } from '@/components/auth/RoleProtectedRoute';
 import OptimizationPage from './pages/OptimizationPage';
 import ConsentBanner from '@/components/ConsentBanner';
 
@@ -39,14 +38,7 @@ function App() {
                   <Route path="/privacy" element={<PrivacyPolicy />} />
                   <Route path="/terms" element={<TermsOfService />} />
                   <Route path="/messages" element={<ClientMessaging />} />
-                  <Route 
-                    path="/hotelier" 
-                    element={
-                      <RoleProtectedRoute allowedRoles={['hotelier', 'super-admin']}>
-                        <HotelierDashboard />
-                      </RoleProtectedRoute>
-                    } 
-                  />
+                  <Route path="/hotelier" element={<HotelierDashboard />} />
                   <Route path="/403" element={<Forbidden />} />
                   <Route path="/optimization" element={<OptimizationPage />} />
                 </Routes>
