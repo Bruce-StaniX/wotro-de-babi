@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mockHotels } from '@/data/mockData';
@@ -8,6 +9,7 @@ import HotelResultsSection from '@/components/HotelResultsSection';
 import Footer from '@/components/Footer';
 import OnboardingFlow from '@/components/OnboardingFlow';
 import AdTestPanel from '@/components/ads/AdTestPanel';
+import PrivacyModeSelector from '@/components/PrivacyModeSelector';
 import { useHotelFiltering } from '@/hooks/useHotelFiltering';
 import { usePrivacyMode } from '@/hooks/usePrivacyMode';
 
@@ -18,6 +20,7 @@ const Index = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showAdTest, setShowAdTest] = useState(false);
+  const [userLanguage, setUserLanguage] = useState('fr');
 
   const {
     searchTerm,
@@ -43,10 +46,13 @@ const Index = () => {
     }
   }, [isPrivate]);
 
-  const handleOnboardingComplete = (commune: string, isAnonymous: boolean) => {
+  const handleOnboardingComplete = (commune: string, isAnonymous: boolean, language: string) => {
     setSelectedCommune(commune);
+    setUserLanguage(language);
+    
     if (!isAnonymous && !isPrivate) {
       localStorage.setItem('wotro_onboarding_completed', 'true');
+      localStorage.setItem('wotro_user_language', language);
     }
     setShowOnboarding(false);
   };
@@ -90,6 +96,11 @@ const Index = () => {
       )}
 
       <Header />
+
+      {/* Privacy Mode Selector - Always visible */}
+      <div className="container mx-auto px-4 py-4">
+        <PrivacyModeSelector />
+      </div>
 
       <SearchSection
         searchTerm={searchTerm}

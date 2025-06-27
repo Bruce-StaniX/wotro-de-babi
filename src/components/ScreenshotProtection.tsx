@@ -1,9 +1,10 @@
 
 import { useEffect } from 'react';
 import { usePrivacyMode } from '@/hooks/usePrivacyMode';
+import { Shield, Eye } from 'lucide-react';
 
 const ScreenshotProtection = ({ children }: { children: React.ReactNode }) => {
-  const { isPrivate } = usePrivacyMode();
+  const { isPrivate, privacyMode } = usePrivacyMode();
 
   useEffect(() => {
     if (isPrivate) {
@@ -50,9 +51,19 @@ const ScreenshotProtection = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className={isPrivate ? 'select-none' : ''}>
       {children}
+      
+      {/* Material 3 Privacy Indicators */}
       {isPrivate && (
-        <div className="fixed top-4 right-4 z-50 bg-red-600 text-white px-3 py-1 rounded-full text-xs animate-pulse">
+        <div className="fixed top-4 right-4 z-50 bg-red-600 text-white px-4 py-2 rounded-full text-sm font-medium animate-pulse shadow-lg border border-red-500">
+          <Shield className="w-4 h-4 inline mr-2" />
           Mode Privé Actif
+        </div>
+      )}
+      
+      {privacyMode === 'discrete' && (
+        <div className="fixed bottom-4 right-4 z-50 bg-[#F6B800] text-[#121212] px-4 py-2 rounded-full text-sm font-medium shadow-lg">
+          <Eye className="w-4 h-4 inline mr-2" />
+          Mode Couple Discret
         </div>
       )}
     </div>
