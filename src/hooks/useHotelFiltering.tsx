@@ -14,7 +14,10 @@ export const useHotelFiltering = () => {
     minRating: 0,
     certifiedOnly: false,
     discretionLevel: [],
-    amenities: []
+    amenities: [],
+    quartiers: [],
+    ambiances: [],
+    services: []
   });
 
   const executeSearch = () => {
@@ -36,6 +39,13 @@ export const useHotelFiltering = () => {
     // Filtrage par commune active
     if (activeCommune) {
       filtered = filtered.filter(hotel => hotel.commune === activeCommune);
+    }
+    
+    // Filtrage par quartiers sélectionnés
+    if (filters.quartiers.length > 0) {
+      filtered = filtered.filter(hotel => 
+        filters.quartiers.includes(hotel.commune)
+      );
     }
     
     // Filtrage par prix
@@ -61,11 +71,24 @@ export const useHotelFiltering = () => {
       );
     }
     
-    // Filtrage par équipements
+    // Filtrage par équipements (améliorer la correspondance)
     if (filters.amenities.length > 0) {
       filtered = filtered.filter(hotel =>
-        filters.amenities.every(amenity => hotel.amenities.includes(amenity))
+        filters.amenities.some(amenity => hotel.amenities.includes(amenity))
       );
+    }
+    
+    // Filtrage par services
+    if (filters.services.length > 0) {
+      filtered = filtered.filter(hotel => {
+        const hotelServices = hotel.amenities.map(a => a.toLowerCase().replace(' ', '_'));
+        return filters.services.some(service => 
+          hotelServices.includes(service) || 
+          hotel.amenities.some(amenity => 
+            amenity.toLowerCase().includes(service.replace('_', ' '))
+          )
+        );
+      });
     }
     
     return filtered;
