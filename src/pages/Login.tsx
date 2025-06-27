@@ -1,19 +1,17 @@
 
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { LoginForm } from '@/components/auth/LoginForm';
-import { AuthToggle } from '@/components/auth/AuthToggle';
-import { useSimpleAuth } from '@/hooks/useSimpleAuth';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useNavigate } from 'react-router-dom';
+import { useKeycloakAuth } from '@/hooks/useKeycloakAuth';
 
 const Login = () => {
   const [email, setEmail] = useState('test@exemple.com');
   const [isLoading, setIsLoading] = useState(false);
-  const { signIn, user, isLoading: authLoading } = useSimpleAuth();
+  const { signIn, user, isLoading: authLoading } = useKeycloakAuth();
   const navigate = useNavigate();
 
   console.log('Login page render:', { 
@@ -47,7 +45,7 @@ const Login = () => {
     setIsLoading(true);
     
     try {
-      await signIn(email);
+      await signIn(email, 'password'); // Utilisation du hook Keycloak
       navigate('/', { replace: true });
     } catch (error) {
       console.error('Erreur lors de la connexion:', error);
