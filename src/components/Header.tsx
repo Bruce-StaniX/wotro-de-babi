@@ -1,4 +1,5 @@
 
+
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Home, Hotel, MessageCircle, Shield, Menu } from 'lucide-react';
@@ -11,6 +12,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-mobile';
+import PrivacyModeSelector from '@/components/PrivacyModeSelector';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -96,6 +98,11 @@ const Header = () => {
                       <Shield className="w-5 h-5 mr-3" />
                       Espace Hôtelier
                     </Button>
+                    
+                    {/* Privacy Mode Selector in Mobile Menu */}
+                    <div className="pt-4 border-t border-gray-700">
+                      <PrivacyModeSelector />
+                    </div>
                   </nav>
                 </SheetContent>
               </Sheet>
@@ -110,3 +117,4 @@ const Header = () => {
 };
 
 export default Header;
+
