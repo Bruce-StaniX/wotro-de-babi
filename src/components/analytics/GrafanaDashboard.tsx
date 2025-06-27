@@ -428,7 +428,6 @@ export const GrafanaDashboard: React.FC = () => {
                     <RadialBar
                       label={{ position: 'insideStart', fill: '#fff' }}
                       background
-                      clockWise
                       dataKey="value"
                     />
                     <Tooltip />
