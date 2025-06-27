@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -27,6 +26,13 @@ import SubscriptionManager from '@/components/hotelier/SubscriptionManager';
 import PromoManager from '@/components/hotelier/PromoManager';
 import HotelierMessaging from '@/components/hotelier/HotelierMessaging';
 import BillingManager from '@/components/hotelier/BillingManager';
+import AvailabilityCalendar from '@/components/hotelier/AvailabilityCalendar';
+import NotificationCenter from '@/components/hotelier/NotificationCenter';
+import AdvancedAnalytics from '@/components/hotelier/AdvancedAnalytics';
+import StaffManagement from '@/components/hotelier/StaffManagement';
+import LoyaltyProgram from '@/components/hotelier/LoyaltyProgram';
+import CalendarIntegration from '@/components/hotelier/CalendarIntegration';
+import ReputationManager from '@/components/hotelier/ReputationManager';
 
 const HotelierDashboard = () => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -70,7 +76,7 @@ const HotelierDashboard = () => {
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-7 bg-gray-800 mb-8">
+          <TabsList className="grid w-full grid-cols-10 bg-gray-800 mb-8">
             <TabsTrigger value="overview" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
               <BarChart3 className="w-4 h-4 mr-2" />
               Vue d'ensemble
@@ -79,25 +85,37 @@ const HotelierDashboard = () => {
               <Building2 className="w-4 h-4 mr-2" />
               Établissements
             </TabsTrigger>
-            <TabsTrigger value="pricing" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+            <TabsTrigger value="availability" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
               <Calendar className="w-4 h-4 mr-2" />
+              Disponibilités
+            </TabsTrigger>
+            <TabsTrigger value="pricing" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <DollarSign className="w-4 h-4 mr-2" />
               Tarification
             </TabsTrigger>
-            <TabsTrigger value="promos" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <Megaphone className="w-4 h-4 mr-2" />
-              Promotions
+            <TabsTrigger value="staff" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <Users className="w-4 h-4 mr-2" />
+              Personnel
             </TabsTrigger>
-            <TabsTrigger value="subscription" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <CreditCard className="w-4 h-4 mr-2" />
-              Abonnement
+            <TabsTrigger value="analytics" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <TrendingUp className="w-4 h-4 mr-2" />
+              Analytics
             </TabsTrigger>
-            <TabsTrigger value="billing" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
-              <CreditCard className="w-4 h-4 mr-2" />
-              Facturation
+            <TabsTrigger value="loyalty" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <Users className="w-4 h-4 mr-2" />
+              Fidélité
             </TabsTrigger>
-            <TabsTrigger value="messages" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+            <TabsTrigger value="calendar" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <Calendar className="w-4 h-4 mr-2" />
+              Calendriers
+            </TabsTrigger>
+            <TabsTrigger value="reputation" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
               <MessageSquare className="w-4 h-4 mr-2" />
-              Messages
+              Réputation
+            </TabsTrigger>
+            <TabsTrigger value="notifications" className="data-[state=active]:bg-[#F6B800] data-[state=active]:text-black">
+              <MessageSquare className="w-4 h-4 mr-2" />
+              Notifications
             </TabsTrigger>
           </TabsList>
 
@@ -171,8 +189,36 @@ const HotelierDashboard = () => {
             <HotelManagement />
           </TabsContent>
 
+          <TabsContent value="availability">
+            <AvailabilityCalendar />
+          </TabsContent>
+
           <TabsContent value="pricing">
             <DynamicPricing />
+          </TabsContent>
+
+          <TabsContent value="staff">
+            <StaffManagement />
+          </TabsContent>
+
+          <TabsContent value="analytics">
+            <AdvancedAnalytics />
+          </TabsContent>
+
+          <TabsContent value="loyalty">
+            <LoyaltyProgram />
+          </TabsContent>
+
+          <TabsContent value="calendar">
+            <CalendarIntegration />
+          </TabsContent>
+
+          <TabsContent value="reputation">
+            <ReputationManager />
+          </TabsContent>
+
+          <TabsContent value="notifications">
+            <NotificationCenter />
           </TabsContent>
 
           <TabsContent value="promos">
