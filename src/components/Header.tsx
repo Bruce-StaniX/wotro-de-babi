@@ -1,5 +1,3 @@
-
-
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Home, Hotel, MessageCircle, Shield, Menu } from 'lucide-react';
@@ -48,6 +46,13 @@ const Header = () => {
               <MessageCircle className="w-4 h-4 mr-1" />
               Messages
             </Link>
+            <Link 
+              to="/admin/establishments" 
+              className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center"
+            >
+              <Hotel className="w-4 h-4 mr-1" />
+              Admin Établissements
+            </Link>
             <Button
               variant="outline"
               onClick={() => navigate('/hotelier-login')}
@@ -90,6 +95,13 @@ const Header = () => {
                       <MessageCircle className="w-5 h-5 mr-3" />
                       Messages
                     </Link>
+                    <Link 
+                      to="/admin/establishments" 
+                      className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-lg"
+                    >
+                      <Hotel className="w-5 h-5 mr-3" />
+                      Admin Établissements
+                    </Link>
                     <Button
                       variant="outline"
                       onClick={() => navigate('/hotelier-login')}
@@ -117,4 +129,3 @@ const Header = () => {
 };
 
 export default Header;
-
