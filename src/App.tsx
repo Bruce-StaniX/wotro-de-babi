@@ -52,6 +52,7 @@ const App = () => (
                     <Route path="/login" element={<SimpleLogin />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/403" element={<Forbidden />} />
+                    <Route path="/security" element={<SecurityDashboard />} />
                     <Route 
                       path="/super-admin" 
                       element={
