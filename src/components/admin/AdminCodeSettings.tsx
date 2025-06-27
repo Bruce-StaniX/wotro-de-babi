@@ -4,26 +4,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Key, RefreshCw, Save, Eye, EyeOff } from 'lucide-react';
+import { Key, RefreshCw, Save } from 'lucide-react';
 import { adminCodeService } from '@/services/adminCodeService';
 import NumericKeyboard from './NumericKeyboard';
 
 export const AdminCodeSettings = () => {
-  const [currentCode, setCurrentCode] = useState('');
   const [newCode, setNewCode] = useState('');
   const [confirmCode, setConfirmCode] = useState('');
-  const [showCurrentCode, setShowCurrentCode] = useState(false);
   const [isChangingCode, setIsChangingCode] = useState(false);
   const { toast } = useToast();
 
   const hasCustomCode = adminCodeService.hasCustomCode();
-
-  const handleShowCurrentCode = () => {
-    if (!showCurrentCode) {
-      setCurrentCode(adminCodeService.getCurrentCode());
-    }
-    setShowCurrentCode(!showCurrentCode);
-  };
 
   const handleSaveNewCode = () => {
     if (newCode.length !== 6) {
@@ -52,7 +43,6 @@ export const AdminCodeSettings = () => {
       setNewCode('');
       setConfirmCode('');
       setIsChangingCode(false);
-      setShowCurrentCode(false);
     } else {
       toast({
         title: "Erreur",
@@ -68,8 +58,6 @@ export const AdminCodeSettings = () => {
         title: "Code réinitialisé",
         description: "Le code d'accès a été remis au code de démonstration (123456)",
       });
-      setCurrentCode('');
-      setShowCurrentCode(false);
       setIsChangingCode(false);
       setNewCode('');
       setConfirmCode('');
@@ -107,24 +95,7 @@ export const AdminCodeSettings = () => {
                 )}
               </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleShowCurrentCode}
-              className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black"
-            >
-              {showCurrentCode ? <EyeOff className="w-4 h-4 mr-2" /> : <Eye className="w-4 h-4 mr-2" />}
-              {showCurrentCode ? 'Masquer' : 'Voir le code'}
-            </Button>
           </div>
-
-          {showCurrentCode && (
-            <div className="p-4 bg-gray-700 rounded-lg">
-              <p className="text-center text-2xl font-mono text-[#F6B800] tracking-wider">
-                {currentCode}
-              </p>
-            </div>
-          )}
 
           {/* Actions */}
           <div className="flex flex-wrap gap-4">
