@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MessageSquare, Hotel, TrendingUp } from 'lucide-react';
@@ -7,8 +6,15 @@ const Header = () => {
   return (
     <header className="bg-[#2C1810] border-b border-[#8B4513] sticky top-0 z-50 backdrop-blur-sm">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link to="/" className="text-2xl font-bold text-[#F6B800]">
-          Hotro de Babi
+        <Link to="/" className="flex items-center space-x-3">
+          <img 
+            src="/lovable-uploads/9e69bb0d-5ed5-49e8-8a51-41e6108e8f9a.png" 
+            alt="Hotro de Babi Logo" 
+            className="h-10 w-10 object-contain"
+          />
+          <span className="text-2xl font-bold text-[#F6B800]">
+            Hotro de Babi
+          </span>
         </Link>
 
         <nav className="hidden md:flex items-center space-x-8">
