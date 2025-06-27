@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { googleMapsService, ABIDJAN_CENTER } from '@/services/googleMapsService';
 import { Hotel } from '@/types/hotel';
@@ -31,6 +30,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [markers, setMarkers] = useState<google.maps.Marker[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   const loadMap = async (key: string) => {
@@ -38,6 +38,9 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
 
     try {
       setError(null);
+      setIsLoading(true);
+      
+      console.log('Chargement de Google Maps avec la clé API...');
       googleMapsService.setApiKey(key);
       
       const mapInstance = await googleMapsService.createMap(mapRef.current, {
@@ -52,6 +55,8 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
         title: "Carte chargée",
         description: "Google Maps a été chargé avec succès.",
       });
+      
+      console.log('Google Maps chargé avec succès');
     } catch (err) {
       console.error('Erreur lors du chargement de la carte:', err);
       setError('Erreur lors du chargement de Google Maps. Vérifiez votre clé API.');
@@ -60,6 +65,8 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
         description: "Impossible de charger Google Maps. Vérifiez votre clé API.",
         variant: "destructive"
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -167,7 +174,20 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
 
   const handleApiKeySubmit = () => {
     if (apiKey.trim()) {
+      console.log('Tentative de chargement avec la clé API:', apiKey.substring(0, 10) + '...');
       loadMap(apiKey.trim());
+    } else {
+      toast({
+        title: "Clé API manquante",
+        description: "Veuillez saisir une clé API Google Maps.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleApiKeySubmit();
     }
   };
 
@@ -189,13 +209,16 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
                 placeholder="Clé API Google Maps"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
+                onKeyPress={handleKeyPress}
                 className="bg-gray-700 border-gray-600"
+                disabled={isLoading}
               />
               <Button 
                 onClick={handleApiKeySubmit}
                 className="bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90"
+                disabled={isLoading || !apiKey.trim()}
               >
-                Charger
+                {isLoading ? 'Chargement...' : 'Charger'}
               </Button>
             </div>
             <p className="text-xs text-gray-400">
@@ -209,6 +232,12 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
                 Google Cloud Console
               </a>
             </p>
+            {error && (
+              <div className="text-red-400 text-sm flex items-center gap-2">
+                <AlertCircle className="w-4 h-4" />
+                {error}
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -244,7 +273,10 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
               <p className="text-red-400 text-sm">{error}</p>
               {showApiKeyInput && (
                 <Button 
-                  onClick={() => setError(null)}
+                  onClick={() => {
+                    setError(null);
+                    setIsLoaded(false);
+                  }}
                   variant="outline"
                   className="mt-2 text-xs"
                 >
