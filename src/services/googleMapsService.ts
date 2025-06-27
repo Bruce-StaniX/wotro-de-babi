@@ -1,4 +1,3 @@
-
 import { Loader } from '@googlemaps/js-api-loader';
 
 interface MapConfig {
@@ -15,46 +14,61 @@ interface MarkerData {
 }
 
 class GoogleMapsService {
-  private loader: Loader;
+  private loader: Loader | null = null;
   private apiKey: string = '';
   private isLoaded: boolean = false;
 
   constructor() {
-    this.loader = new Loader({
-      apiKey: this.apiKey,
-      version: 'weekly',
-      libraries: ['places', 'geometry']
-    });
+    // Don't initialize loader in constructor
   }
 
   setApiKey(apiKey: string) {
+    console.log('Setting new API key...');
     this.apiKey = apiKey;
+    this.isLoaded = false; // Reset loaded state when API key changes
+    
+    // Create new loader instance with the new API key
     this.loader = new Loader({
       apiKey: this.apiKey,
       version: 'weekly',
       libraries: ['places', 'geometry']
     });
+    
+    console.log('New Google Maps Loader created');
   }
 
   async loadGoogleMaps(): Promise<typeof google> {
+    if (!this.apiKey) {
+      throw new Error('Clé API Google Maps non définie');
+    }
+
+    if (!this.loader) {
+      throw new Error('Loader Google Maps non initialisé');
+    }
+
     if (this.isLoaded && typeof google !== 'undefined') {
+      console.log('Google Maps déjà chargé, retour de l\'instance existante');
       return google;
     }
 
     try {
+      console.log('Chargement de Google Maps API...');
       const googleLib = await this.loader.load();
       this.isLoaded = true;
+      console.log('Google Maps API chargé avec succès');
       return googleLib;
     } catch (error) {
       console.error('Erreur lors du chargement de Google Maps:', error);
-      throw error;
+      this.isLoaded = false;
+      throw new Error(`Erreur de chargement Google Maps: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
     }
   }
 
   async createMap(container: HTMLElement, config: MapConfig): Promise<google.maps.Map> {
     const googleLib = await this.loadGoogleMaps();
     
-    return new googleLib.maps.Map(container, {
+    console.log('Création de la carte Google Maps...');
+    const map = new googleLib.maps.Map(container, {
       center: config.center,
       zoom: config.zoom,
       mapTypeId: config.mapTypeId || googleLib.maps.MapTypeId.ROADMAP,
@@ -66,6 +80,9 @@ class GoogleMapsService {
         }
       ]
     });
+
+    console.log('Carte Google Maps créée avec succès');
+    return map;
   }
 
   async addMarker(map: google.maps.Map, data: MarkerData): Promise<google.maps.Marker> {

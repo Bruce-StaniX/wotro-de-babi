@@ -34,15 +34,26 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
   const { toast } = useToast();
 
   const loadMap = async (key: string) => {
-    if (!mapRef.current) return;
+    if (!mapRef.current) {
+      setError('Conteneur de carte non disponible');
+      return;
+    }
+
+    if (!key || key.trim().length === 0) {
+      setError('Clé API Google Maps requise');
+      return;
+    }
 
     try {
       setError(null);
       setIsLoading(true);
       
-      console.log('Chargement de Google Maps avec la clé API...');
-      googleMapsService.setApiKey(key);
+      console.log('Début du chargement de Google Maps...');
       
+      // Set the API key first
+      googleMapsService.setApiKey(key.trim());
+      
+      // Then create the map
       const mapInstance = await googleMapsService.createMap(mapRef.current, {
         center,
         zoom
@@ -52,17 +63,21 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
       setIsLoaded(true);
       
       toast({
-        title: "Carte chargée",
+        title: "Succès",
         description: "Google Maps a été chargé avec succès.",
       });
       
-      console.log('Google Maps chargé avec succès');
+      console.log('Google Maps chargé et carte créée avec succès');
     } catch (err) {
-      console.error('Erreur lors du chargement de la carte:', err);
-      setError('Erreur lors du chargement de Google Maps. Vérifiez votre clé API.');
+      console.error('Erreur complète lors du chargement:', err);
+      const errorMessage = err instanceof Error ? err.message : 'Erreur inconnue';
+      setError(`Erreur de chargement: ${errorMessage}`);
+      setIsLoaded(false);
+      setMap(null);
+      
       toast({
         title: "Erreur de chargement",
-        description: "Impossible de charger Google Maps. Vérifiez votre clé API.",
+        description: `Impossible de charger Google Maps: ${errorMessage}`,
         variant: "destructive"
       });
     } finally {
@@ -174,12 +189,12 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
 
   const handleApiKeySubmit = () => {
     if (apiKey.trim()) {
-      console.log('Tentative de chargement avec la clé API:', apiKey.substring(0, 10) + '...');
+      console.log('Soumission de la clé API:', apiKey.substring(0, 10) + '...');
       loadMap(apiKey.trim());
     } else {
       toast({
         title: "Clé API manquante",
-        description: "Veuillez saisir une clé API Google Maps.",
+        description: "Veuillez saisir une clé API Google Maps valide.",
         variant: "destructive"
       });
     }
@@ -187,6 +202,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
+      e.preventDefault();
       handleApiKeySubmit();
     }
   };
@@ -210,7 +226,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 onKeyPress={handleKeyPress}
-                className="bg-gray-700 border-gray-600"
+                className="bg-gray-700 border-gray-600 text-white"
                 disabled={isLoading}
               />
               <Button 
@@ -233,9 +249,15 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
               </a>
             </p>
             {error && (
-              <div className="text-red-400 text-sm flex items-center gap-2">
-                <AlertCircle className="w-4 h-4" />
-                {error}
+              <div className="text-red-400 text-sm flex items-center gap-2 p-3 bg-red-900/20 rounded border border-red-800">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+            {isLoading && (
+              <div className="text-[#F6B800] text-sm flex items-center gap-2">
+                <div className="animate-spin w-4 h-4 border-2 border-[#F6B800] border-t-transparent rounded-full"></div>
+                <span>Chargement de Google Maps en cours...</span>
               </div>
             )}
           </div>
