@@ -9,6 +9,7 @@ import Login from '@/pages/Login';
 import About from '@/pages/About';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import TermsOfService from '@/pages/TermsOfService';
+import ClientMessaging from '@/pages/ClientMessaging';
 import ScreenshotProtection from '@/components/ScreenshotProtection';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { KeycloakAuthProvider } from '@/hooks/useKeycloakAuth';
@@ -34,6 +35,7 @@ function App() {
                   <Route path="/about" element={<About />} />
                   <Route path="/privacy" element={<PrivacyPolicy />} />
                   <Route path="/terms" element={<TermsOfService />} />
+                  <Route path="/messages" element={<ClientMessaging />} />
                   <Route path="/optimization" element={<OptimizationPage />} />
                 </Routes>
               </div>
