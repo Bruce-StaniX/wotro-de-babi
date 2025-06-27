@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mockHotels } from '@/data/mockData';
@@ -17,7 +18,7 @@ const Index = () => {
   const navigate = useNavigate();
   const { privacyMode, isPrivate, isDiscrete } = usePrivacyMode();
   const isMobile = useIsMobile();
-  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(true); // Force l'affichage pour test
   const [showFilters, setShowFilters] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [userLanguage, setUserLanguage] = useState('fr');
@@ -34,19 +35,20 @@ const Index = () => {
   } = useHotelFiltering();
 
   useEffect(() => {
+    // Temporairement désactivé pour permettre de tester l'onboarding
     // Check for saved language preference first
     const savedLanguage = localStorage.getItem('wotro_user_language') || 
                          sessionStorage.getItem('wotro_user_language') || 
                          'fr';
     setUserLanguage(savedLanguage);
 
-    // Check onboarding status
-    const hasCompletedOnboarding = localStorage.getItem('wotro_onboarding_completed') || 
-                                  sessionStorage.getItem('wotro_onboarding_completed');
+    // Force l'affichage de l'onboarding pour test
+    // const hasCompletedOnboarding = localStorage.getItem('wotro_onboarding_completed') || 
+    //                               sessionStorage.getItem('wotro_onboarding_completed');
     
-    if (!hasCompletedOnboarding && !isPrivate) {
-      setShowOnboarding(true);
-    }
+    // if (!hasCompletedOnboarding && !isPrivate) {
+    //   setShowOnboarding(true);
+    // }
   }, [isPrivate]);
 
   const handleOnboardingComplete = (commune: string, isAnonymous: boolean, language: string) => {
