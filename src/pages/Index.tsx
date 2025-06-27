@@ -13,10 +13,12 @@ import PrivacyModeSelector from '@/components/PrivacyModeSelector';
 import ConnectionStatus from '@/components/ConnectionStatus';
 import { useHotelFiltering } from '@/hooks/useHotelFiltering';
 import { usePrivacyMode } from '@/hooks/usePrivacyMode';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const Index = () => {
   const navigate = useNavigate();
   const { privacyMode, isPrivate, isDiscrete } = usePrivacyMode();
+  const isMobile = useIsMobile();
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -100,10 +102,12 @@ const Index = () => {
 
       <Header />
 
-      {/* Privacy Mode Selector - Always visible */}
-      <div className="container mx-auto px-4 py-4">
-        <PrivacyModeSelector />
-      </div>
+      {/* Privacy Mode Selector - Only visible on desktop */}
+      {!isMobile && (
+        <div className="container mx-auto px-4 py-4">
+          <PrivacyModeSelector />
+        </div>
+      )}
 
       <SearchSection
         searchTerm={searchTerm}
