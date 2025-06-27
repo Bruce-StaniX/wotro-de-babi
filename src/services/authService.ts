@@ -1,7 +1,7 @@
 
 import { supabase } from '@/integrations/supabase/client';
 import { User as SupabaseUser } from '@supabase/supabase-js';
-import { AppRole, AuthResult } from '@/types/auth';
+import { AppRole, AuthResult, UserProfile } from '@/types/auth';
 
 export const fetchUserRole = async (userId: string): Promise<AppRole | null> => {
   try {
@@ -91,7 +91,7 @@ export const resetPassword = async (email: string): Promise<AuthResult> => {
   }
 };
 
-export const updateProfile = async (profileData: Partial<any>) => {
+export const updateProfile = async (profileData: Partial<UserProfile>): Promise<void> => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     
@@ -107,10 +107,8 @@ export const updateProfile = async (profileData: Partial<any>) => {
     if (error) {
       throw error;
     }
-
-    return { success: true };
   } catch (error) {
     console.error('Error updating profile:', error);
-    return { error: 'Une erreur s\'est produite lors de la mise à jour du profil' };
+    throw new Error('Une erreur s\'est produite lors de la mise à jour du profil');
   }
 };
