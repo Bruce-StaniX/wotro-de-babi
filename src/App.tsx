@@ -24,8 +24,10 @@ import TermsOfService from '@/pages/TermsOfService';
 import NotFound from '@/pages/NotFound';
 import Forbidden from '@/pages/Forbidden';
 import HotelierCodeRecovery from '@/pages/HotelierCodeRecovery';
+import AdminLogin from '@/pages/AdminLogin';
 import { RoleProtectedRoute } from '@/components/auth/RoleProtectedRoute';
 import { HotelierProtection } from '@/components/auth/HotelierProtection';
+import { AdminProtection } from '@/components/auth/AdminProtection';
 import EstablishmentAdmin from '@/pages/EstablishmentAdmin';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 
@@ -45,6 +47,7 @@ const App: React.FC = () => {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/hotelier-login" element={<HotelierSecureLogin />} />
           <Route path="/hotelier-code-recovery" element={<HotelierCodeRecovery />} />
+          <Route path="/admin-login" element={<AdminLogin />} />
           <Route 
             path="/hotelier-dashboard" 
             element={
@@ -69,7 +72,14 @@ const App: React.FC = () => {
               </RoleProtectedRoute>
             } 
           />
-          <Route path="/admin/establishments" element={<EstablishmentAdmin />} />
+          <Route 
+            path="/admin/establishments" 
+            element={
+              <AdminProtection>
+                <EstablishmentAdmin />
+              </AdminProtection>
+            } 
+          />
           <Route path="/messages" element={<ClientMessaging />} />
           <Route path="/gamification" element={<Gamification />} />
           <Route path="/security" element={<SecurityDashboard />} />
