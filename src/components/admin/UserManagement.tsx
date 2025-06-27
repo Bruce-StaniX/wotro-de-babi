@@ -46,7 +46,7 @@ export const UserManagement = () => {
 
       return data?.map(user => ({
         ...user,
-        role: user.user_roles[0]?.role as AppRole
+        role: (user.user_roles as any[])[0]?.role as AppRole
       })) as UserWithRole[];
     },
   });

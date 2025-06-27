@@ -30,7 +30,7 @@ export const adminService = {
 
     return data?.map(user => ({
       ...user,
-      role: user.user_roles[0]?.role as AppRole
+      role: (user.user_roles as any[])[0]?.role as AppRole
     })) || [];
   },
 
