@@ -43,15 +43,8 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
     }, 500);
   };
 
-  useEffect(() => {
-    // Auto-démarrer la détection après sélection de langue
-    if (step === 1) {
-      const timer = setTimeout(() => {
-        detectLocation();
-      }, 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [step]);
+  // Retirer l'auto-démarrage de la détection
+  // L'utilisateur doit maintenant cliquer sur le bouton pour démarrer
 
   return (
     <div className="fixed inset-0 bg-[#121212] bg-opacity-98 flex items-center justify-center z-50 p-4">
