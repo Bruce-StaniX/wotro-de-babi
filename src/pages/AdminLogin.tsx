@@ -108,6 +108,16 @@ const AdminLogin = () => {
           <div className="mt-4 text-center">
             <Button
               variant="link"
+              onClick={() => navigate('/admin-code-recovery')}
+              className="text-gray-400 hover:text-[#F6B800] text-sm"
+            >
+              Code oublié ?
+            </Button>
+          </div>
+
+          <div className="mt-2 text-center">
+            <Button
+              variant="link"
               onClick={() => navigate('/')}
               className="text-gray-400 hover:text-[#F6B800]"
             >
