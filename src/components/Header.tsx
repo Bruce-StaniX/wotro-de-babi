@@ -20,100 +20,102 @@ const Header = () => {
   return (
     <header className="bg-[#121212] border-b border-gray-800 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+        <div className="flex justify-between items-center h-12">
           <Link to="/" className="flex items-center space-x-2">
             <img 
               src="/lovable-uploads/1d659ec2-3886-4a98-8d99-983834bd7efd.png" 
               alt="Hotro de Babi" 
-              className="h-12 w-auto"
+              className="h-8 w-auto"
               loading="eager"
             />
-            <span className="text-2xl font-bold text-[#F6B800]">Hotro de Babi</span>
+            <span className="text-lg font-bold text-[#F6B800]">Hotro de Babi</span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-6">
+          <nav className="hidden md:flex items-center space-x-4">
             <Link 
               to="/" 
-              className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center"
+              className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
             >
-              <Home className="w-4 h-4 mr-1" />
+              <Home className="w-3 h-3 mr-1" />
               Accueil
             </Link>
             <Link 
               to="/messages" 
-              className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center"
+              className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
             >
-              <MessageCircle className="w-4 h-4 mr-1" />
+              <MessageCircle className="w-3 h-3 mr-1" />
               Messages
             </Link>
             <Link 
               to="/admin-login" 
-              className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center"
+              className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
             >
-              <Hotel className="w-4 h-4 mr-1" />
-              Admin Établissements
+              <Hotel className="w-3 h-3 mr-1" />
+              Admin
             </Link>
             <Button
               variant="outline"
+              size="sm"
               onClick={() => navigate('/hotelier-login')}
-              className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black flex items-center"
+              className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black flex items-center text-xs"
             >
-              <Shield className="w-4 h-4 mr-2" />
-              Espace Hôtelier
+              <Shield className="w-3 h-3 mr-1" />
+              Hôtelier
             </Button>
           </nav>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
             {/* Mobile Menu */}
             {isMobile && (
               <Sheet>
                 <SheetTrigger asChild>
                   <Button
                     variant="ghost"
-                    size="icon"
+                    size="sm"
                     className="text-[#FFF8F0] hover:text-[#F6B800] md:hidden"
                   >
-                    <Menu className="h-6 w-6" />
+                    <Menu className="h-4 w-4" />
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="right" className="bg-[#121212] border-gray-800">
                   <SheetHeader>
-                    <SheetTitle className="text-[#F6B800]">Menu</SheetTitle>
+                    <SheetTitle className="text-[#F6B800] text-base">Menu</SheetTitle>
                   </SheetHeader>
-                  <nav className="flex flex-col space-y-6 mt-8">
+                  <nav className="flex flex-col space-y-4 mt-6">
                     <Link 
                       to="/" 
-                      className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-lg"
+                      className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
                     >
-                      <Home className="w-5 h-5 mr-3" />
+                      <Home className="w-4 h-4 mr-2" />
                       Accueil
                     </Link>
                     <Link 
                       to="/messages" 
-                      className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-lg"
+                      className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
                     >
-                      <MessageCircle className="w-5 h-5 mr-3" />
+                      <MessageCircle className="w-4 h-4 mr-2" />
                       Messages
                     </Link>
                     <Link 
                       to="/admin-login" 
-                      className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-lg"
+                      className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
                     >
-                      <Hotel className="w-5 h-5 mr-3" />
+                      <Hotel className="w-4 h-4 mr-2" />
                       Admin Établissements
                     </Link>
                     <Button
                       variant="outline"
+                      size="sm"
                       onClick={() => navigate('/hotelier-login')}
-                      className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black flex items-center justify-start text-lg"
+                      className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black flex items-center justify-start text-sm"
                     >
-                      <Shield className="w-5 h-5 mr-3" />
+                      <Shield className="w-4 h-4 mr-2" />
                       Espace Hôtelier
                     </Button>
                     
                     {/* Privacy Mode Selector - Only visible in mobile menu */}
-                    <div className="pt-4 border-t border-gray-700">
+                    <div className="pt-3 border-t border-gray-700">
                       <PrivacyModeSelector />
                     </div>
                   </nav>
