@@ -1,8 +1,9 @@
 
 import { useState } from 'react';
-import { Filter } from 'lucide-react';
+import { Filter, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import PriceRangeFilter from './filters/PriceRangeFilter';
 import RatingFilter from './filters/RatingFilter';
 import CertificationFilter from './filters/CertificationFilter';
@@ -40,6 +41,8 @@ const FilterPanel = ({ onFiltersChange, isOpen, onToggle, isMobile = false }: Fi
     services: []
   });
 
+  const [isDesktopOpen, setIsDesktopOpen] = useState(false);
+
   const handleFilterChange = (key: keyof FilterOptions, value: any) => {
     const newFilters = { ...filters, [key]: value };
     setFilters(newFilters);
@@ -74,14 +77,80 @@ const FilterPanel = ({ onFiltersChange, isOpen, onToggle, isMobile = false }: Fi
     );
   }
 
-  // Sur desktop, toujours afficher le panel
-  // Sur mobile, afficher le panel seulement quand ouvert
-  if (!isMobile || isOpen) {
+  // Sur desktop, afficher le panel collapsible
+  if (!isMobile) {
+    return (
+      <Collapsible open={isDesktopOpen} onOpenChange={setIsDesktopOpen}>
+        <CollapsibleTrigger asChild>
+          <Button
+            variant="outline"
+            className="w-full justify-between border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-[#121212] mb-4"
+          >
+            <div className="flex items-center">
+              <Filter className="w-4 h-4 mr-2" />
+              Filtres avancés
+            </div>
+            {isDesktopOpen ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <Card className="bg-gray-800 border-gray-700">
+            <FilterHeader
+              onClearFilters={clearFilters}
+            />
+            <CardContent className="space-y-6 max-h-96 overflow-y-auto">
+              <PriceRangeFilter
+                priceRange={filters.priceRange}
+                onPriceRangeChange={(value) => handleFilterChange('priceRange', value)}
+              />
+
+              <AmbianceFilter
+                selectedAmbiances={filters.ambiances}
+                onAmbianceChange={(ambiances) => handleFilterChange('ambiances', ambiances)}
+              />
+
+              <DiscretionFilter
+                discretionLevel={filters.discretionLevel}
+                onDiscretionChange={(levels) => handleFilterChange('discretionLevel', levels)}
+              />
+
+              <ServicesFilter
+                selectedServices={filters.services}
+                onServicesChange={(services) => handleFilterChange('services', services)}
+              />
+
+              <RatingFilter
+                minRating={filters.minRating}
+                onRatingChange={(rating) => handleFilterChange('minRating', rating)}
+              />
+
+              <CertificationFilter
+                certifiedOnly={filters.certifiedOnly}
+                onCertificationChange={(certified) => handleFilterChange('certifiedOnly', certified)}
+              />
+
+              <AmenitiesFilter
+                amenities={filters.amenities}
+                onAmenitiesChange={(amenities) => handleFilterChange('amenities', amenities)}
+              />
+            </CardContent>
+          </Card>
+        </CollapsibleContent>
+      </Collapsible>
+    );
+  }
+
+  // Sur mobile, afficher le panel quand ouvert
+  if (isMobile && isOpen) {
     return (
       <Card className="bg-gray-800 border-gray-700">
         <FilterHeader
           onClearFilters={clearFilters}
-          onToggle={isMobile ? onToggle : undefined}
+          onToggle={onToggle}
           isMobile={isMobile}
         />
         <CardContent className="space-y-6 max-h-96 overflow-y-auto">
