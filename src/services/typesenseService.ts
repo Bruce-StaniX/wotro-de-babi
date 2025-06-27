@@ -1,5 +1,5 @@
 
-// Service de recherche avec Typesense
+// Service de recherche avec Typesense optimisé
 interface TypesenseConfig {
   nodes: Array<{
     host: string;
@@ -37,6 +37,8 @@ interface SearchParams {
 
 class TypesenseService {
   private config: TypesenseConfig;
+  private currentNodeIndex: number = 0;
+  private failedNodes: Set<number> = new Set();
 
   constructor() {
     this.config = {
@@ -62,7 +64,7 @@ class TypesenseService {
     };
   }
 
-  // Recherche d'hôtels
+  // Recherche d'hôtels avec retry automatique
   async searchHotels(params: SearchParams) {
     const searchParams = {
       q: params.q || '*',
@@ -78,12 +80,8 @@ class TypesenseService {
       ...params,
     };
 
-    try {
-      // Utiliser le premier nœud disponible
-      const node = this.config.nodes[0];
-      const url = `${node.protocol}://${node.host}:${node.port}/multi_search`;
-      
-      const response = await fetch(url, {
+    return this.executeWithRetry(async (nodeUrl) => {
+      const response = await fetch(`${nodeUrl}/multi_search`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -97,6 +95,7 @@ class TypesenseService {
             },
           ],
         }),
+        signal: AbortSignal.timeout(this.config.connectionTimeoutSeconds * 1000),
       });
 
       if (!response.ok) {
@@ -105,14 +104,10 @@ class TypesenseService {
 
       const result = await response.json();
       return result.results[0];
-    } catch (error) {
-      console.error('Erreur Typesense:', error);
-      // Fallback vers l'API NestJS si Typesense est indisponible
-      return this.fallbackSearch(params);
-    }
+    });
   }
 
-  // Recherche géographique
+  // Recherche géographique avec retry
   async searchNearby(lat: number, lng: number, radius: number, query?: string) {
     const geoFilter = `location:(${lat}, ${lng}, ${radius} km)`;
     
@@ -124,22 +119,27 @@ class TypesenseService {
     });
   }
 
-  // Auto-complétion
+  // Auto-complétion optimisée
   async autocomplete(query: string, limit = 5) {
-    try {
-      const node = this.config.nodes[0];
-      const url = `${node.protocol}://${node.host}:${node.port}/collections/hotels/documents/search`;
-      
-      const response = await fetch(`${url}?${new URLSearchParams({
+    if (query.length < 2) return [];
+
+    return this.executeWithRetry(async (nodeUrl) => {
+      const response = await fetch(`${nodeUrl}/collections/hotels/documents/search?${new URLSearchParams({
         q: query,
         query_by: 'name,commune',
         limit: limit.toString(),
         num_typos: '1',
+        highlight_full_fields: 'name,commune',
       })}`, {
         headers: {
           'X-TYPESENSE-API-KEY': this.config.apiKey,
         },
+        signal: AbortSignal.timeout(this.config.connectionTimeoutSeconds * 1000),
       });
+
+      if (!response.ok) {
+        throw new Error(`Typesense autocomplete error: ${response.status}`);
+      }
 
       const result = await response.json();
       return result.hits?.map((hit: any) => ({
@@ -147,27 +147,143 @@ class TypesenseService {
         name: hit.document.name,
         commune: hit.document.commune,
         highlight: hit.highlights,
+        score: hit.text_match_info?.score || 0,
       })) || [];
+    });
+  }
+
+  // Exécution avec retry sur plusieurs nœuds
+  private async executeWithRetry<T>(operation: (nodeUrl: string) => Promise<T>): Promise<T> {
+    const maxRetries = this.config.nodes.length;
+    let lastError: Error | null = null;
+
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+      const nodeIndex = this.getNextAvailableNode();
+      if (nodeIndex === -1) {
+        // Tous les nœuds ont échoué, reset et essayer le fallback
+        this.resetFailedNodes();
+        break;
+      }
+
+      const node = this.config.nodes[nodeIndex];
+      const nodeUrl = `${node.protocol}://${node.host}:${node.port}`;
+
+      try {
+        const result = await operation(nodeUrl);
+        // Succès : réinitialiser le compteur de nœuds échoués pour ce nœud
+        this.failedNodes.delete(nodeIndex);
+        this.currentNodeIndex = nodeIndex;
+        return result;
+      } catch (error) {
+        console.warn(`Nœud Typesense ${nodeUrl} indisponible:`, error);
+        this.failedNodes.add(nodeIndex);
+        lastError = error as Error;
+      }
+    }
+
+    // Tous les nœuds ont échoué, utiliser le fallback
+    console.error('Tous les nœuds Typesense indisponibles, utilisation du fallback');
+    return this.fallbackSearch(lastError);
+  }
+
+  private getNextAvailableNode(): number {
+    for (let i = 0; i < this.config.nodes.length; i++) {
+      const nodeIndex = (this.currentNodeIndex + i) % this.config.nodes.length;
+      if (!this.failedNodes.has(nodeIndex)) {
+        return nodeIndex;
+      }
+    }
+    return -1;
+  }
+
+  private resetFailedNodes(): void {
+    this.failedNodes.clear();
+  }
+
+  // Fallback amélioré vers NestJS
+  private async fallbackSearch(originalError: Error | null): Promise<any> {
+    try {
+      const baseUrl = process.env.NODE_ENV === 'production' 
+        ? 'https://your-nestjs-api.com' 
+        : 'http://localhost:3000';
+      
+      const response = await fetch(`${baseUrl}/api/v1/hotels/search?q=*&page=1&limit=20`);
+      
+      if (!response.ok) {
+        throw new Error(`Fallback API error: ${response.status}`);
+      }
+
+      const result = await response.json();
+      
+      // Adapter le format de réponse pour correspondre à Typesense
+      return {
+        hits: result.hotels?.map((hotel: any) => ({
+          document: hotel,
+          highlights: [],
+          text_match_info: { score: 1 }
+        })) || [],
+        found: result.total || 0,
+        out_of: result.total || 0,
+        page: result.page || 1,
+        request_params: {},
+        search_time_ms: 0,
+        search_cutoff: false
+      };
     } catch (error) {
-      console.error('Erreur autocomplete:', error);
-      return [];
+      console.error('Erreur fallback search:', error);
+      
+      // Retourner un objet vide en cas d'échec complet
+      return {
+        hits: [],
+        found: 0,
+        out_of: 0,
+        page: 1,
+        request_params: {},
+        search_time_ms: 0,
+        search_cutoff: false,
+        error: originalError?.message || 'Service de recherche temporairement indisponible'
+      };
     }
   }
 
-  // Fallback vers NestJS si Typesense indisponible
-  private async fallbackSearch(params: SearchParams) {
-    try {
-      const response = await fetch(`${process.env.NODE_ENV === 'production' ? 'https://your-nestjs-api.com' : 'http://localhost:3000'}/api/v1/hotels/search?${new URLSearchParams({
-        q: params.q || '',
-        page: (params.page || 1).toString(),
-        limit: (params.per_page || 20).toString(),
-      })}`);
+  // Diagnostic des nœuds
+  async checkNodeHealth(): Promise<Array<{ node: string; healthy: boolean; responseTime?: number }>> {
+    const healthChecks = await Promise.allSettled(
+      this.config.nodes.map(async (node, index) => {
+        const nodeUrl = `${node.protocol}://${node.host}:${node.port}`;
+        const startTime = Date.now();
+        
+        try {
+          const response = await fetch(`${nodeUrl}/health`, {
+            headers: {
+              'X-TYPESENSE-API-KEY': this.config.apiKey,
+            },
+            signal: AbortSignal.timeout(5000),
+          });
+          
+          const responseTime = Date.now() - startTime;
+          
+          return {
+            node: nodeUrl,
+            healthy: response.ok,
+            responseTime,
+          };
+        } catch (error) {
+          return {
+            node: nodeUrl,
+            healthy: false,
+            responseTime: Date.now() - startTime,
+          };
+        }
+      })
+    );
 
-      return await response.json();
-    } catch (error) {
-      console.error('Erreur fallback search:', error);
-      return { hits: [], found: 0 };
-    }
+    return healthChecks.map((result, index) => 
+      result.status === 'fulfilled' ? result.value : {
+        node: `${this.config.nodes[index].protocol}://${this.config.nodes[index].host}:${this.config.nodes[index].port}`,
+        healthy: false,
+      }
+    );
   }
 }
 

@@ -10,6 +10,7 @@ import Footer from '@/components/Footer';
 import OnboardingFlow from '@/components/OnboardingFlow';
 import AdTestPanel from '@/components/ads/AdTestPanel';
 import PrivacyModeSelector from '@/components/PrivacyModeSelector';
+import ConnectionStatus from '@/components/ConnectionStatus';
 import { useHotelFiltering } from '@/hooks/useHotelFiltering';
 import { usePrivacyMode } from '@/hooks/usePrivacyMode';
 
@@ -91,6 +92,8 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-[#121212] text-[#FFF8F0]">
+      <ConnectionStatus />
+      
       {showOnboarding && (
         <OnboardingFlow onComplete={handleOnboardingComplete} />
       )}

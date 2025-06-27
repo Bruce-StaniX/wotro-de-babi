@@ -1,5 +1,5 @@
 
-// Service d'authentification Keycloak
+// Service d'authentification Keycloak optimisé
 interface KeycloakConfig {
   url: string;
   realm: string;
@@ -18,13 +18,18 @@ interface KeycloakUser {
 interface AuthResult {
   user?: KeycloakUser;
   token?: string;
+  refreshToken?: string;
+  expiresIn?: number;
   error?: string;
 }
 
 class KeycloakAuthService {
   private config: KeycloakConfig;
   private token: string | null = null;
+  private refreshToken: string | null = null;
   private user: KeycloakUser | null = null;
+  private tokenExpirationTime: number | null = null;
+  private refreshPromise: Promise<AuthResult> | null = null;
 
   constructor() {
     this.config = {
@@ -34,6 +39,9 @@ class KeycloakAuthService {
       realm: 'wotro-realm',
       clientId: 'wotro-client',
     };
+
+    // Vérifier l'expiration du token au démarrage
+    this.checkTokenExpiration();
   }
 
   // Authentification avec email/mot de passe
@@ -54,24 +62,14 @@ class KeycloakAuthService {
 
       if (!response.ok) {
         const error = await response.json();
-        return { error: error.error_description || 'Erreur de connexion' };
+        return { error: this.getErrorMessage(error) };
       }
 
       const tokenData = await response.json();
-      this.token = tokenData.access_token;
-      
-      // Récupérer les infos utilisateur
-      const userInfo = await this.getUserInfo(tokenData.access_token);
-      if (userInfo) {
-        this.user = userInfo;
-        localStorage.setItem('keycloak_token', tokenData.access_token);
-        localStorage.setItem('keycloak_refresh_token', tokenData.refresh_token);
-      }
-
-      return { user: userInfo, token: tokenData.access_token };
+      return await this.handleTokenResponse(tokenData);
     } catch (error) {
       console.error('Erreur lors de la connexion:', error);
-      return { error: 'Une erreur inattendue s\'est produite' };
+      return { error: 'Erreur de connexion. Vérifiez votre connexion internet.' };
     }
   }
 
@@ -95,7 +93,6 @@ class KeycloakAuthService {
       }
 
       const tokenData = await response.json();
-      this.token = tokenData.access_token;
       
       const anonymousUser: KeycloakUser = {
         id: 'anonymous',
@@ -105,9 +102,18 @@ class KeycloakAuthService {
       };
 
       this.user = anonymousUser;
-      localStorage.setItem('keycloak_token', tokenData.access_token);
+      this.token = tokenData.access_token;
+      this.refreshToken = tokenData.refresh_token;
+      this.setTokenExpiration(tokenData.expires_in);
+      
+      this.saveTokens(tokenData);
 
-      return { user: anonymousUser, token: tokenData.access_token };
+      return { 
+        user: anonymousUser, 
+        token: tokenData.access_token,
+        refreshToken: tokenData.refresh_token,
+        expiresIn: tokenData.expires_in 
+      };
     } catch (error) {
       return { error: 'Erreur lors de la connexion anonyme' };
     }
@@ -116,7 +122,6 @@ class KeycloakAuthService {
   // Inscription
   async signUp(email: string, password: string, firstName?: string, lastName?: string): Promise<AuthResult> {
     try {
-      // Utiliser l'API d'administration Keycloak via votre backend NestJS
       const response = await fetch(`${this.config.url.replace(':8080', ':3000')}/auth/register`, {
         method: 'POST',
         headers: {
@@ -138,15 +143,58 @@ class KeycloakAuthService {
       // Après inscription réussie, connecter automatiquement
       return await this.signIn(email, password);
     } catch (error) {
-      return { error: 'Une erreur inattendue s\'est produite' };
+      return { error: 'Erreur lors de l\'inscription. Vérifiez votre connexion.' };
+    }
+  }
+
+  // Actualiser le token
+  async refreshTokens(): Promise<AuthResult> {
+    if (this.refreshPromise) {
+      return this.refreshPromise;
+    }
+
+    if (!this.refreshToken) {
+      return { error: 'Aucun token de rafraîchissement disponible' };
+    }
+
+    this.refreshPromise = this.performTokenRefresh();
+    const result = await this.refreshPromise;
+    this.refreshPromise = null;
+    
+    return result;
+  }
+
+  private async performTokenRefresh(): Promise<AuthResult> {
+    try {
+      const response = await fetch(`${this.config.url}/realms/${this.config.realm}/protocol/openid-connect/token`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          grant_type: 'refresh_token',
+          client_id: this.config.clientId,
+          refresh_token: this.refreshToken!,
+        }),
+      });
+
+      if (!response.ok) {
+        await this.signOut();
+        return { error: 'Session expirée, veuillez vous reconnecter' };
+      }
+
+      const tokenData = await response.json();
+      return await this.handleTokenResponse(tokenData);
+    } catch (error) {
+      await this.signOut();
+      return { error: 'Erreur lors du rafraîchissement de la session' };
     }
   }
 
   // Déconnexion
   async signOut(): Promise<void> {
     try {
-      const refreshToken = localStorage.getItem('keycloak_refresh_token');
-      if (refreshToken) {
+      if (this.refreshToken) {
         await fetch(`${this.config.url}/realms/${this.config.realm}/protocol/openid-connect/logout`, {
           method: 'POST',
           headers: {
@@ -154,21 +202,37 @@ class KeycloakAuthService {
           },
           body: new URLSearchParams({
             client_id: this.config.clientId,
-            refresh_token: refreshToken,
+            refresh_token: this.refreshToken,
           }),
         });
       }
     } catch (error) {
       console.error('Erreur lors de la déconnexion:', error);
     } finally {
-      this.token = null;
-      this.user = null;
-      localStorage.removeItem('keycloak_token');
-      localStorage.removeItem('keycloak_refresh_token');
+      this.clearSession();
     }
   }
 
-  // Récupérer les informations utilisateur
+  // Utilitaires privés
+  private async handleTokenResponse(tokenData: any): Promise<AuthResult> {
+    this.token = tokenData.access_token;
+    this.refreshToken = tokenData.refresh_token;
+    this.setTokenExpiration(tokenData.expires_in);
+    
+    const userInfo = await this.getUserInfo(tokenData.access_token);
+    if (userInfo) {
+      this.user = userInfo;
+      this.saveTokens(tokenData);
+    }
+
+    return { 
+      user: userInfo, 
+      token: tokenData.access_token,
+      refreshToken: tokenData.refresh_token,
+      expiresIn: tokenData.expires_in 
+    };
+  }
+
   private async getUserInfo(token: string): Promise<KeycloakUser | null> {
     try {
       const response = await fetch(`${this.config.url}/realms/${this.config.realm}/protocol/openid-connect/userinfo`, {
@@ -194,27 +258,81 @@ class KeycloakAuthService {
     }
   }
 
+  private saveTokens(tokenData: any): void {
+    localStorage.setItem('keycloak_token', tokenData.access_token);
+    if (tokenData.refresh_token) {
+      localStorage.setItem('keycloak_refresh_token', tokenData.refresh_token);
+    }
+    if (tokenData.expires_in) {
+      const expirationTime = Date.now() + (tokenData.expires_in * 1000);
+      localStorage.setItem('keycloak_token_expiration', expirationTime.toString());
+    }
+  }
+
+  private setTokenExpiration(expiresIn: number): void {
+    this.tokenExpirationTime = Date.now() + (expiresIn * 1000);
+  }
+
+  private checkTokenExpiration(): void {
+    const expirationTime = localStorage.getItem('keycloak_token_expiration');
+    if (expirationTime && Date.now() > parseInt(expirationTime)) {
+      this.clearSession();
+    }
+  }
+
+  private clearSession(): void {
+    this.token = null;
+    this.refreshToken = null;
+    this.user = null;
+    this.tokenExpirationTime = null;
+    localStorage.removeItem('keycloak_token');
+    localStorage.removeItem('keycloak_refresh_token');
+    localStorage.removeItem('keycloak_token_expiration');
+  }
+
+  private getErrorMessage(error: any): string {
+    if (error.error === 'invalid_grant') {
+      return 'Email ou mot de passe incorrect';
+    }
+    if (error.error === 'user_not_found') {
+      return 'Utilisateur non trouvé';
+    }
+    return error.error_description || 'Erreur de connexion';
+  }
+
   // Vérifier et restaurer la session
   async restoreSession(): Promise<KeycloakUser | null> {
     const token = localStorage.getItem('keycloak_token');
+    const expirationTime = localStorage.getItem('keycloak_token_expiration');
+    
     if (!token) return null;
+
+    // Vérifier si le token a expiré
+    if (expirationTime && Date.now() > parseInt(expirationTime)) {
+      const refreshResult = await this.refreshTokens();
+      if (refreshResult.error) {
+        this.clearSession();
+        return null;
+      }
+      return refreshResult.user || null;
+    }
 
     try {
       const userInfo = await this.getUserInfo(token);
       if (userInfo) {
         this.token = token;
+        this.refreshToken = localStorage.getItem('keycloak_refresh_token');
         this.user = userInfo;
         return userInfo;
       }
     } catch (error) {
-      // Token invalide, nettoyer
-      localStorage.removeItem('keycloak_token');
-      localStorage.removeItem('keycloak_refresh_token');
+      this.clearSession();
     }
 
     return null;
   }
 
+  // Méthodes publiques
   getCurrentUser(): KeycloakUser | null {
     return this.user;
   }
@@ -229,6 +347,11 @@ class KeycloakAuthService {
 
   hasRole(role: string): boolean {
     return this.user?.roles.includes(role) || false;
+  }
+
+  isTokenExpired(): boolean {
+    if (!this.tokenExpirationTime) return false;
+    return Date.now() > this.tokenExpirationTime;
   }
 }
 
