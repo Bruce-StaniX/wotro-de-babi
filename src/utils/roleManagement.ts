@@ -32,7 +32,7 @@ export const getUserRole = async (userId: string): Promise<AppRole | null> => {
       .from('user_roles')
       .select('role')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
 
     if (error) {
       console.error('Error fetching user role:', error);

@@ -9,7 +9,7 @@ export const fetchUserRole = async (userId: string): Promise<AppRole | null> => 
       .from('user_roles')
       .select('role')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
 
     if (error) {
       console.error('Error fetching user role:', error);
@@ -67,7 +67,10 @@ export const signUp = async (email: string, password: string): Promise<AuthResul
 };
 
 export const signOut = async (): Promise<void> => {
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    console.error('SignOut error:', error);
+  }
 };
 
 export const resetPassword = async (email: string): Promise<AuthResult> => {
@@ -89,5 +92,25 @@ export const resetPassword = async (email: string): Promise<AuthResult> => {
 };
 
 export const updateProfile = async (profileData: Partial<any>) => {
-  // Implementation for profile update
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (!user) {
+      throw new Error('User not authenticated');
+    }
+
+    const { error } = await supabase
+      .from('profiles')
+      .update(profileData)
+      .eq('user_id', user.id);
+
+    if (error) {
+      throw error;
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error('Error updating profile:', error);
+    return { error: 'Une erreur s\'est produite lors de la mise à jour du profil' };
+  }
 };
