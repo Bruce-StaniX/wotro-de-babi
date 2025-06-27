@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Building2, Lock } from 'lucide-react';
 import NumericKeyboard from '@/components/admin/NumericKeyboard';
+import { hotelierCodeService } from '@/services/hotelierCodeService';
 
 const HotelierSecureLogin = () => {
   const [code, setCode] = useState('');
@@ -27,9 +28,9 @@ const HotelierSecureLogin = () => {
 
     setIsLoading(true);
 
-    // Simulation d'une vérification avec le code de démonstration
+    // Simulation d'une vérification avec le service de code
     setTimeout(() => {
-      if (code === '123456') {
+      if (hotelierCodeService.isValidCode(code)) {
         // Stocker l'autorisation d'accès hôtelier
         sessionStorage.setItem('hotelier_access', 'granted');
         sessionStorage.setItem('hotelier_access_time', Date.now().toString());
@@ -51,6 +52,9 @@ const HotelierSecureLogin = () => {
       setIsLoading(false);
     }, 1000);
   };
+
+  const currentCode = hotelierCodeService.getCurrentCode();
+  const hasCustomCode = hotelierCodeService.hasCustomCode();
 
   return (
     <div className="min-h-screen bg-[#121212] flex items-center justify-center px-4">
@@ -80,7 +84,11 @@ const HotelierSecureLogin = () => {
               />
               
               <p className="text-sm text-gray-400 text-center">
-                Code de démonstration : 123456
+                {hasCustomCode ? (
+                  <>Code d'accès personnalisé requis</>
+                ) : (
+                  <>Code de démonstration : {currentCode}</>
+                )}
               </p>
             </div>
 

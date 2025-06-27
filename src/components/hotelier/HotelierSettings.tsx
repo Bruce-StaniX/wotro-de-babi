@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,6 +22,7 @@ import {
   Save
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import HotelierCodeSettings from './HotelierCodeSettings';
 
 const HotelierSettings = () => {
   const { toast } = useToast();
@@ -87,6 +87,11 @@ const HotelierSettings = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Code d'accès sécurisé */}
+        <div className="lg:col-span-2">
+          <HotelierCodeSettings />
+        </div>
+
         {/* Profil utilisateur */}
         <Card className="bg-gray-800 border-gray-700">
           <CardHeader>
