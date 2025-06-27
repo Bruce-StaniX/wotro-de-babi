@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Hotel } from '@/types/hotel';
 import HotelCard from './HotelCard';
@@ -45,6 +44,26 @@ const HotelGrid = ({ hotels, onViewDetails }: HotelGridProps) => {
                   className="my-6"
                   onAdFailed={(error) => console.log('Inline banner ad failed:', error)}
                 />
+              </div>
+            )}
+            {/* Publicité récompensée tous les 8 hôtels */}
+            {(index + 1) % 8 === 0 && (
+              <div className="col-span-full">
+                <div className="bg-gradient-to-r from-[#F6B800] to-orange-500 rounded-lg p-4 my-6 text-center">
+                  <h3 className="text-black font-bold mb-2">🎁 Gagnez des points bonus !</h3>
+                  <p className="text-black/80 text-sm mb-3">
+                    Regardez cette courte publicité pour débloquer des réductions exclusives
+                  </p>
+                  <AdSlot 
+                    slot="rewarded"
+                    autoShow={false}
+                    onRewardEarned={(reward) => {
+                      console.log('Récompense gagnée:', reward);
+                      // Ici vous pouvez ajouter la logique pour donner la récompense à l'utilisateur
+                      alert(`🎉 Félicitations ! Vous avez gagné ${reward.amount} ${reward.type}`);
+                    }}
+                  />
+                </div>
               </div>
             )}
             {/* Publicité native tous les 6 hôtels avec image */}

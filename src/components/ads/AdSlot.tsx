@@ -1,16 +1,18 @@
+
 import React, { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { AdMob, BannerAdOptions, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
-import { getAdUnitId } from '@/services/adConfig';
+import { AdMobService } from '@/services/admobService';
 import { ConsentManager } from '@/services/consentManager';
 
 interface AdSlotProps {
-  slot: 'banner' | 'interstitial' | 'native';
+  slot: 'banner' | 'interstitial' | 'native' | 'rewarded';
   adUnitId?: string;
   onAdLoaded?: () => void;
   onAdFailed?: (error: any) => void;
   onAdClicked?: () => void;
+  onRewardEarned?: (reward: any) => void;
   className?: string;
+  autoShow?: boolean;
 }
 
 const AdSlot: React.FC<AdSlotProps> = ({
@@ -19,14 +21,17 @@ const AdSlot: React.FC<AdSlotProps> = ({
   onAdLoaded,
   onAdFailed,
   onAdClicked,
-  className = ''
+  onRewardEarned,
+  className = '',
+  autoShow = true
 }) => {
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
-      return; // Ignore sur iOS et web
+    if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() === 'ios') {
+      return; // Ignore sur iOS et web pour l'instant
     }
 
     initializeAd();
@@ -34,56 +39,78 @@ const AdSlot: React.FC<AdSlotProps> = ({
 
   const initializeAd = async () => {
     try {
+      setIsLoading(true);
+      setError(null);
+
+      // S'assurer qu'AdMob est initialisé
+      await AdMobService.initialize();
+
       const consent = await ConsentManager.getConsentStatus();
-      const finalAdUnitId = adUnitId || getAdUnitId(slot);
+      console.log('Consentement utilisateur:', consent);
 
-      if (slot === 'banner') {
-        await showBannerAd(finalAdUnitId, consent?.personalizedAds || false);
+      if (slot === 'banner' && autoShow) {
+        await AdMobService.showBanner();
+        setIsLoaded(true);
+        onAdLoaded?.();
       } else if (slot === 'interstitial') {
-        await loadInterstitialAd(finalAdUnitId, consent?.personalizedAds || false);
+        await AdMobService.prepareInterstitial();
+        setIsLoaded(true);
+        onAdLoaded?.();
+      } else if (slot === 'rewarded') {
+        await AdMobService.prepareRewardedAd();
+        setIsLoaded(true);
+        onAdLoaded?.();
       }
+
     } catch (err) {
-      console.error('Erreur initialisation pub:', err);
-      setError(err instanceof Error ? err.message : 'Erreur inconnue');
+      console.error('Erreur initialisation AdMob:', err);
+      const errorMessage = err instanceof Error ? err.message : 'Erreur inconnue';
+      setError(errorMessage);
       onAdFailed?.(err);
+    } finally {
+      setIsLoading(false);
     }
-  };
-
-  const showBannerAd = async (unitId: string, personalized: boolean) => {
-    const options: BannerAdOptions = {
-      adId: unitId,
-      adSize: BannerAdSize.BANNER, // 320x50
-      position: BannerAdPosition.BOTTOM_CENTER,
-      npa: !personalized, // Non-personalized ads if consent not given
-    };
-
-    await AdMob.showBanner(options);
-    setIsLoaded(true);
-    onAdLoaded?.();
-  };
-
-  const loadInterstitialAd = async (unitId: string, personalized: boolean) => {
-    const options = {
-      adId: unitId,
-      npa: !personalized,
-    };
-
-    await AdMob.prepareInterstitial(options);
-    setIsLoaded(true);
-    onAdLoaded?.();
   };
 
   const showInterstitial = async () => {
     if (slot === 'interstitial' && isLoaded) {
       try {
-        await AdMob.showInterstitial();
+        await AdMobService.showInterstitial();
         onAdClicked?.();
+        // Préparer le prochain interstitiel
+        setTimeout(() => AdMobService.prepareInterstitial(), 1000);
       } catch (err) {
         console.error('Erreur affichage interstitiel:', err);
         onAdFailed?.(err);
       }
     }
   };
+
+  const showRewardedAd = async () => {
+    if (slot === 'rewarded' && isLoaded) {
+      try {
+        const reward = await AdMobService.showRewardedAd();
+        if (reward) {
+          onRewardEarned?.(reward);
+        }
+        onAdClicked?.();
+        // Préparer la prochaine publicité récompensée
+        setTimeout(() => AdMobService.prepareRewardedAd(), 1000);
+      } catch (err) {
+        console.error('Erreur affichage publicité récompensée:', err);
+        onAdFailed?.(err);
+      }
+    }
+  };
+
+  // Exposer les fonctions globalement pour l'interstitiel et les récompenses
+  useEffect(() => {
+    if (slot === 'interstitial') {
+      (window as any).showInterstitialAd = showInterstitial;
+    } else if (slot === 'rewarded') {
+      (window as any).showRewardedAd = showRewardedAd;
+    }
+  }, [slot, isLoaded]);
 
   // Pour les bannières, on retourne un espace réservé avec image
   if (slot === 'banner') {
@@ -98,14 +125,16 @@ const AdSlot: React.FC<AdSlotProps> = ({
           <div className="text-center text-white">
             <div className="text-xs opacity-75 mb-1">Publicité</div>
             {error ? (
-              <span className="text-xs text-red-300">Erreur pub</span>
+              <span className="text-xs text-red-300">Erreur: {error}</span>
+            ) : isLoading ? (
+              <span className="text-xs">Chargement...</span>
             ) : isLoaded ? (
               <div>
                 <div className="font-semibold text-sm">Découvrez nos partenaires</div>
                 <div className="text-xs">Offres exclusives disponibles</div>
               </div>
             ) : (
-              <span className="text-xs">Chargement...</span>
+              <span className="text-xs">Initialisation...</span>
             )}
           </div>
         </div>
@@ -113,10 +142,17 @@ const AdSlot: React.FC<AdSlotProps> = ({
     );
   }
 
-  // Pour les interstitiels, on expose la fonction via un ref
-  if (slot === 'interstitial') {
-    // Stocker la fonction dans une propriété globale pour y accéder depuis l'extérieur
-    (window as any).showInterstitialAd = showInterstitial;
+  // Pour les publicités récompensées
+  if (slot === 'rewarded') {
+    return (
+      <button
+        onClick={showRewardedAd}
+        disabled={!isLoaded || isLoading}
+        className={`bg-[#F6B800] text-black px-4 py-2 rounded-lg font-medium hover:bg-[#F6B800]/90 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      >
+        {isLoading ? 'Chargement...' : isLoaded ? '🎁 Regarder pour récompense' : 'Indisponible'}
+      </button>
+    );
   }
 
   return null;
