@@ -2,11 +2,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { googleMapsService, ABIDJAN_CENTER } from '@/services/googleMapsService';
 import { Hotel } from '@/types/hotel';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { MapPin, Navigation, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import ApiKeyInput from './ApiKeyInput';
+import MapContainer from './MapContainer';
+import MapControls from './MapControls';
 
 interface GoogleMapProps {
   hotels?: Hotel[];
@@ -55,10 +54,8 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
       console.log('Début du chargement de Google Maps...');
       console.log('Conteneur disponible:', mapRef.current);
       
-      // Set the API key first
       googleMapsService.setApiKey(key.trim());
       
-      // Then create the map
       const mapInstance = await googleMapsService.createMap(mapRef.current, {
         center,
         zoom
@@ -93,7 +90,6 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
   const addHotelMarkers = async () => {
     if (!map || hotels.length === 0) return;
 
-    // Supprimer les anciens marqueurs
     markers.forEach(marker => marker.setMap(null));
 
     const newMarkers: google.maps.Marker[] = [];
@@ -117,7 +113,6 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
           } as google.maps.Icon
         });
 
-        // Ajouter un événement de clic
         marker.addListener('click', () => {
           if (onHotelClick) {
             onHotelClick(hotel);
@@ -132,15 +127,12 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
   };
 
   const getHotelCoordinates = async (hotel: Hotel): Promise<{ lat: number; lng: number } | null> => {
-    // Si l'hôtel a déjà des coordonnées, les utiliser
     if (hotel.coordinates) {
       return hotel.coordinates;
     }
 
-    // Sinon, utiliser les coordonnées de la commune
     const communeCoords = await googleMapsService.geocodeAddress(`${hotel.commune}, Abidjan, Côte d'Ivoire`);
     if (communeCoords) {
-      // Ajouter un petit décalage aléatoire pour éviter que tous les hôtels soient au même endroit
       return {
         lat: communeCoords.lat + (Math.random() - 0.5) * 0.01,
         lng: communeCoords.lng + (Math.random() - 0.5) * 0.01
@@ -157,7 +149,6 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
         map.setCenter(position);
         map.setZoom(15);
         
-        // Ajouter un marqueur pour la position actuelle
         await googleMapsService.addMarker(map, {
           position,
           title: 'Votre position',
@@ -208,117 +199,34 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleApiKeySubmit();
-    }
+  const handleRetry = () => {
+    setError(null);
+    setIsLoaded(false);
   };
 
   return (
     <div className="space-y-4">
-      {/* Configuration API Key - Toujours visible si showApiKeyInput est true */}
       {showApiKeyInput && !isLoaded && (
-        <Card className="bg-gray-800 border-gray-700">
-          <CardContent className="p-6">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-[#F6B800]">
-                <MapPin className="w-5 h-5" />
-                <h3 className="text-lg font-semibold">Configuration Google Maps</h3>
-              </div>
-              <p className="text-gray-300 text-sm">
-                Pour afficher la carte, veuillez entrer votre clé API Google Maps.
-              </p>
-              <div className="flex gap-2">
-                <Input
-                  type="text"
-                  placeholder="Clé API Google Maps"
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                  onKeyPress={handleKeyPress}
-                  className="bg-gray-700 border-gray-600 text-white"
-                  disabled={isLoading}
-                />
-                <Button 
-                  onClick={handleApiKeySubmit}
-                  className="bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90"
-                  disabled={isLoading || !apiKey.trim()}
-                >
-                  {isLoading ? 'Chargement...' : 'Charger'}
-                </Button>
-              </div>
-              <p className="text-xs text-gray-400">
-                Obtenez votre clé API sur{' '}
-                <a 
-                  href="https://console.cloud.google.com/apis/credentials" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-[#F6B800] hover:underline"
-                >
-                  Google Cloud Console
-                </a>
-              </p>
-              {error && (
-                <div className="text-red-400 text-sm flex items-center gap-2 p-3 bg-red-900/20 rounded border border-red-800">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                  <span>{error}</span>
-                </div>
-              )}
-              {isLoading && (
-                <div className="text-[#F6B800] text-sm flex items-center gap-2">
-                  <div className="animate-spin w-4 h-4 border-2 border-[#F6B800] border-t-transparent rounded-full"></div>
-                  <span>Chargement de Google Maps en cours...</span>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        <ApiKeyInput
+          apiKey={apiKey}
+          setApiKey={setApiKey}
+          onSubmit={handleApiKeySubmit}
+          isLoading={isLoading}
+          error={error}
+        />
       )}
 
-      {/* Boutons de contrôle - Seulement quand la carte est chargée */}
       {isLoaded && (
-        <div className="flex gap-2">
-          <Button
-            onClick={getCurrentLocation}
-            variant="outline"
-            className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-[#121212]"
-          >
-            <Navigation className="w-4 h-4 mr-2" />
-            Ma position
-          </Button>
-        </div>
+        <MapControls onGetCurrentLocation={getCurrentLocation} />
       )}
       
-      {/* Conteneur de carte - Toujours présent dans le DOM */}
-      <div className="relative">
-        <div 
-          ref={mapRef} 
-          style={{ height }} 
-          className="w-full rounded-lg border border-gray-700"
-        />
-        
-        {/* Overlay d'erreur */}
-        {error && (
-          <div className="absolute inset-0 flex items-center justify-center bg-gray-800/90 rounded-lg">
-            <div className="text-center p-4">
-              <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-              <p className="text-red-400 text-sm">{error}</p>
-              {showApiKeyInput && (
-                <Button 
-                  onClick={() => {
-                    setError(null);
-                    setIsLoaded(false);
-                  }}
-                  variant="outline"
-                  className="mt-2 text-xs"
-                >
-                  Réessayer
-                </Button>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+      <MapContainer
+        ref={mapRef}
+        height={height}
+        error={error}
+        showApiKeyInput={showApiKeyInput}
+        onRetry={handleRetry}
+      />
     </div>
   );
 };
