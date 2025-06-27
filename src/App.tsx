@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import Index from '@/pages/Index';
 import HotelDetails from '@/pages/HotelDetails';
 import KeycloakLogin from '@/pages/KeycloakLogin';
+import HotelierSecureLogin from '@/pages/HotelierSecureLogin';
 import About from '@/pages/About';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import TermsOfService from '@/pages/TermsOfService';
@@ -15,6 +16,7 @@ import Forbidden from '@/pages/Forbidden';
 import ScreenshotProtection from '@/components/ScreenshotProtection';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { AuthProvider } from '@/components/auth/AuthProvider';
+import { HotelierProtection } from '@/components/auth/HotelierProtection';
 import OptimizationPage from './pages/OptimizationPage';
 import ConsentBanner from '@/components/ConsentBanner';
 
@@ -34,11 +36,19 @@ function App() {
                   <Route path="/" element={<Index />} />
                   <Route path="/hotel/:hotelId" element={<HotelDetails />} />
                   <Route path="/login" element={<KeycloakLogin />} />
+                  <Route path="/hotelier-login" element={<HotelierSecureLogin />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/privacy" element={<PrivacyPolicy />} />
                   <Route path="/terms" element={<TermsOfService />} />
                   <Route path="/messages" element={<ClientMessaging />} />
-                  <Route path="/hotelier" element={<HotelierDashboard />} />
+                  <Route 
+                    path="/hotelier" 
+                    element={
+                      <HotelierProtection>
+                        <HotelierDashboard />
+                      </HotelierProtection>
+                    } 
+                  />
                   <Route path="/403" element={<Forbidden />} />
                   <Route path="/optimization" element={<OptimizationPage />} />
                 </Routes>

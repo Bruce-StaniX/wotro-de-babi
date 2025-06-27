@@ -1,55 +1,54 @@
 
-
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { MessageSquare, Hotel, TrendingUp } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Home, Hotel, MessageCircle, Shield } from 'lucide-react';
+import { AuthButton } from '@/components/auth/AuthButton';
 
 const Header = () => {
+  const navigate = useNavigate();
+
   return (
-    <header className="bg-[#2C1810] border-b border-[#8B4513] sticky top-0 z-50 backdrop-blur-sm">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center space-x-3">
-          <img 
-            src="/lovable-uploads/9e69bb0d-5ed5-49e8-8a51-41e6108e8f9a.png" 
-            alt="Hotro de Babi Logo" 
-            className="h-12 w-12 object-contain"
-          />
-          <span className="text-3xl font-bold text-[#F6B800]">
-            Hotro de Babi
-          </span>
-        </Link>
+    <header className="bg-[#121212] border-b border-gray-800 sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          <Link to="/" className="flex items-center space-x-2">
+            <img 
+              src="/lovable-uploads/f7451733-011d-49ee-9e16-6f2290900ae1.png" 
+              alt="Wotro de Babi" 
+              className="h-8 w-auto"
+              loading="eager"
+            />
+            <span className="text-xl font-bold text-[#F6B800]">Wotro de Babi</span>
+          </Link>
 
-        <nav className="hidden md:flex items-center space-x-8">
-          <Link to="/privacy" className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors">
-            Confidentialité
-          </Link>
-          <Link 
-            to="/messages" 
-            className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center space-x-1"
-          >
-            <MessageSquare className="w-4 h-4" />
-            <span>Messages</span>
-          </Link>
-          <Link 
-            to="/hotelier" 
-            className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center space-x-1"
-          >
-            <Hotel className="w-4 h-4" />
-            <span>Espace Hôtelier</span>
-          </Link>
-        </nav>
-
-        <div className="flex items-center space-x-4">
-          {/* Lien d'optimisation en développement */}
-          {process.env.NODE_ENV === 'development' && (
-            <Link
-              to="/optimization"
-              className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors duration-200 flex items-center gap-1"
+          <nav className="hidden md:flex items-center space-x-6">
+            <Link 
+              to="/" 
+              className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center"
             >
-              <TrendingUp className="w-4 h-4" />
-              <span className="hidden sm:inline">Optimisation</span>
+              <Home className="w-4 h-4 mr-1" />
+              Accueil
             </Link>
-          )}
+            <Link 
+              to="/messages" 
+              className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center"
+            >
+              <MessageCircle className="w-4 h-4 mr-1" />
+              Messages
+            </Link>
+            <Button
+              variant="outline"
+              onClick={() => navigate('/hotelier-login')}
+              className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black flex items-center"
+            >
+              <Shield className="w-4 h-4 mr-2" />
+              Espace Hôtelier
+            </Button>
+          </nav>
+
+          <div className="flex items-center space-x-4">
+            <AuthButton />
+          </div>
         </div>
       </div>
     </header>
@@ -57,4 +56,3 @@ const Header = () => {
 };
 
 export default Header;
-
