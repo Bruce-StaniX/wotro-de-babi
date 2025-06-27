@@ -20,7 +20,7 @@ function App() {
       <KeycloakAuthProvider>
         <QueryClientProvider client={queryClient}>
           <AnalyticsProvider>
-            <div>
+            <>
               <Toaster />
               <ConsentBanner />
               <ScreenshotProtection />
@@ -30,7 +30,7 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/optimization" element={<OptimizationPage />} />
               </Routes>
-            </div>
+            </>
           </AnalyticsProvider>
         </QueryClientProvider>
       </KeycloakAuthProvider>
