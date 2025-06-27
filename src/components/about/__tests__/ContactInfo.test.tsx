@@ -1,5 +1,7 @@
 
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render } from '@testing-library/react';
+import { screen } from '@testing-library/dom';
+import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { BrowserRouter } from 'react-router-dom';
 import ContactInfo from '../ContactInfo';
@@ -28,11 +30,12 @@ describe('ContactInfo', () => {
     expect(screen.getByText('Disponible 24h/24, 7j/7')).toBeInTheDocument();
   });
 
-  it('navigates to home when CTA button is clicked', () => {
+  it('navigates to home when CTA button is clicked', async () => {
+    const user = userEvent.setup();
     renderWithRouter(<ContactInfo />);
     
     const ctaButton = screen.getByText('Commencer à réserver');
-    fireEvent.click(ctaButton);
+    await user.click(ctaButton);
     
     expect(mockNavigate).toHaveBeenCalledWith('/');
   });
