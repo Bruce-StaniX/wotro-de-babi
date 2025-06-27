@@ -1,10 +1,9 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Calendar, Download, Upload, Sync, ExternalLink, CheckCircle, AlertCircle } from 'lucide-react';
+import { Calendar, Download, Upload, RefreshCw, ExternalLink, CheckCircle, AlertCircle } from 'lucide-react';
 
 interface CalendarConnection {
   id: string;
@@ -130,7 +129,7 @@ const CalendarIntegration = () => {
     switch (status) {
       case 'connected': return <CheckCircle className="w-4 h-4" />;
       case 'disconnected': return <AlertCircle className="w-4 h-4" />;
-      case 'syncing': return <Sync className="w-4 h-4 animate-spin" />;
+      case 'syncing': return <RefreshCw className="w-4 h-4 animate-spin" />;
       case 'error': return <AlertCircle className="w-4 h-4" />;
       default: return <AlertCircle className="w-4 h-4" />;
     }
@@ -267,7 +266,7 @@ const CalendarIntegration = () => {
                       disabled={connection.status === 'syncing'}
                       className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black"
                     >
-                      <Sync className={`w-4 h-4 mr-1 ${connection.status === 'syncing' ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-4 h-4 mr-1 ${connection.status === 'syncing' ? 'animate-spin' : ''}`} />
                       Sync
                     </Button>
                     <Button
