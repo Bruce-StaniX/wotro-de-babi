@@ -8,6 +8,7 @@ import HotelDetails from '@/pages/HotelDetails';
 import Login from '@/pages/Login';
 import About from '@/pages/About';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
+import TermsOfService from '@/pages/TermsOfService';
 import ScreenshotProtection from '@/components/ScreenshotProtection';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { KeycloakAuthProvider } from '@/hooks/useKeycloakAuth';
@@ -32,6 +33,7 @@ function App() {
                   <Route path="/login" element={<Login />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/privacy" element={<PrivacyPolicy />} />
+                  <Route path="/terms" element={<TermsOfService />} />
                   <Route path="/optimization" element={<OptimizationPage />} />
                 </Routes>
               </div>
