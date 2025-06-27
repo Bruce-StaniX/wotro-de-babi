@@ -23,6 +23,7 @@ const ContactDialog = ({ isOpen, onClose, hotelName, hotelId }: ContactDialogPro
     phone: '',
     message: ''
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -41,6 +42,8 @@ const ContactDialog = ({ isOpen, onClose, hotelName, hotelId }: ContactDialogPro
       return;
     }
 
+    setIsSubmitting(true);
+
     try {
       // Simuler l'envoi du message
       console.log('Envoi du message de contact:', {
@@ -49,6 +52,9 @@ const ContactDialog = ({ isOpen, onClose, hotelName, hotelId }: ContactDialogPro
         hotelName,
         timestamp: new Date().toISOString()
       });
+
+      // Simuler un délai d'envoi
+      await new Promise(resolve => setTimeout(resolve, 1500));
 
       toast({
         title: "Message envoyé !",
@@ -70,14 +76,49 @@ const ContactDialog = ({ isOpen, onClose, hotelName, hotelId }: ContactDialogPro
         description: "Une erreur s'est produite lors de l'envoi du message. Veuillez réessayer.",
         variant: "destructive"
       });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleDirectCall = () => {
-    toast({
-      title: "Appel direct",
-      description: "Contactez-nous au +225 XX XX XX XX pour parler directement avec l'établissement.",
-    });
+    // Générer un numéro de téléphone simulé pour l'établissement
+    const phoneNumber = "+22505123456";
+    
+    try {
+      // Essayer d'initier un appel sur mobile
+      window.location.href = `tel:${phoneNumber}`;
+      
+      toast({
+        title: "Appel en cours...",
+        description: `Tentative d'appel vers ${hotelName} au ${phoneNumber}`,
+      });
+    } catch (error) {
+      // Fallback pour les navigateurs desktop
+      toast({
+        title: "Numéro de téléphone",
+        description: `Contactez ${hotelName} au ${phoneNumber}`,
+      });
+    }
+  };
+
+  const handleEmailContact = () => {
+    const emailAddress = `contact@${hotelName.toLowerCase().replace(/\s+/g, '').replace(/[^a-z0-9]/g, '')}.com`;
+    
+    try {
+      // Ouvrir le client email par défaut
+      window.location.href = `mailto:${emailAddress}?subject=Demande d'information - ${hotelName}&body=Bonjour,%0D%0A%0D%0AJe souhaiterais obtenir des informations concernant votre établissement.%0D%0A%0D%0ACordialement`;
+      
+      toast({
+        title: "Client email ouvert",
+        description: `Email préparé pour ${emailAddress}`,
+      });
+    } catch (error) {
+      toast({
+        title: "Adresse email",
+        description: `Contactez ${hotelName} à ${emailAddress}`,
+      });
+    }
   };
 
   return (
@@ -96,15 +137,15 @@ const ContactDialog = ({ isOpen, onClose, hotelName, hotelId }: ContactDialogPro
             <Button
               onClick={handleDirectCall}
               variant="outline"
-              className="border-gray-600 text-gray-300 hover:bg-gray-700"
+              className="border-gray-600 text-gray-300 hover:bg-gray-700 hover:text-white"
             >
               <Phone className="w-4 h-4 mr-2" />
               Appeler
             </Button>
             <Button
-              onClick={() => window.location.href = `mailto:contact@${hotelName.toLowerCase().replace(/\s+/g, '')}.com`}
+              onClick={handleEmailContact}
               variant="outline"
-              className="border-gray-600 text-gray-300 hover:bg-gray-700"
+              className="border-gray-600 text-gray-300 hover:bg-gray-700 hover:text-white"
             >
               <Mail className="w-4 h-4 mr-2" />
               Email
@@ -122,8 +163,9 @@ const ContactDialog = ({ isOpen, onClose, hotelName, hotelId }: ContactDialogPro
                 name="name"
                 value={formData.name}
                 onChange={handleInputChange}
-                className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
+                className="bg-gray-700 border-gray-600 text-[#FFF8F0] focus:border-[#F6B800]"
                 placeholder="Votre nom"
+                disabled={isSubmitting}
               />
             </div>
 
@@ -137,8 +179,9 @@ const ContactDialog = ({ isOpen, onClose, hotelName, hotelId }: ContactDialogPro
                 type="email"
                 value={formData.email}
                 onChange={handleInputChange}
-                className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
+                className="bg-gray-700 border-gray-600 text-[#FFF8F0] focus:border-[#F6B800]"
                 placeholder="votre@email.com"
+                disabled={isSubmitting}
               />
             </div>
 
@@ -152,8 +195,9 @@ const ContactDialog = ({ isOpen, onClose, hotelName, hotelId }: ContactDialogPro
                 type="tel"
                 value={formData.phone}
                 onChange={handleInputChange}
-                className="bg-gray-700 border-gray-600 text-[#FFF8F0]"
+                className="bg-gray-700 border-gray-600 text-[#FFF8F0] focus:border-[#F6B800]"
                 placeholder="+225 XX XX XX XX"
+                disabled={isSubmitting}
               />
             </div>
 
@@ -166,8 +210,9 @@ const ContactDialog = ({ isOpen, onClose, hotelName, hotelId }: ContactDialogPro
                 name="message"
                 value={formData.message}
                 onChange={handleInputChange}
-                className="bg-gray-700 border-gray-600 text-[#FFF8F0] min-h-[100px]"
+                className="bg-gray-700 border-gray-600 text-[#FFF8F0] min-h-[100px] focus:border-[#F6B800]"
                 placeholder="Votre message à l'établissement..."
+                disabled={isSubmitting}
               />
             </div>
 
@@ -180,16 +225,27 @@ const ContactDialog = ({ isOpen, onClose, hotelName, hotelId }: ContactDialogPro
                 type="button"
                 variant="outline"
                 onClick={onClose}
-                className="flex-1 border-gray-600 text-gray-300"
+                className="flex-1 border-gray-600 text-gray-300 hover:bg-gray-700"
+                disabled={isSubmitting}
               >
                 Annuler
               </Button>
               <Button
                 type="submit"
-                className="flex-1 bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90"
+                className="flex-1 bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90 disabled:opacity-50"
+                disabled={isSubmitting}
               >
-                <Send className="w-4 h-4 mr-2" />
-                Envoyer
+                {isSubmitting ? (
+                  <>
+                    <div className="w-4 h-4 mr-2 border-2 border-[#121212] border-t-transparent rounded-full animate-spin" />
+                    Envoi...
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4 mr-2" />
+                    Envoyer
+                  </>
+                )}
               </Button>
             </div>
           </form>
