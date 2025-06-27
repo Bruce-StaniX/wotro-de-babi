@@ -1,6 +1,6 @@
 
 import { Button } from '@/components/ui/button';
-import { LogOut, User } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 
@@ -17,17 +17,9 @@ export const AuthButton = () => {
     }
   };
 
+  // Don't render anything if user is not authenticated
   if (!user) {
-    return (
-      <Button
-        variant="outline"
-        onClick={() => navigate('/login')}
-        className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black"
-      >
-        <User className="w-4 h-4 mr-2" />
-        Connexion
-      </Button>
-    );
+    return null;
   }
 
   return (
