@@ -24,33 +24,34 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
     { code: 'en', label: 'English (bientôt)', flag: '🇬🇧', disabled: true }
   ];
 
+  // Liste des villes triée par ordre alphabétique, sans Anyama
   const communes = [
-    'Abidjan', 'Bouaké', 'Daloa', 'Yamoussoukro', 'San-Pédro',
-    'Korhogo', 'Man', 'Divo', 'Gagnoa', 'Anyama'
+    'Abidjan', 'Bouaké', 'Daloa', 'Divo', 'Gagnoa', 
+    'Korhogo', 'Man', 'San-Pédro', 'Yamoussoukro'
   ];
 
   const texts = {
     fr: {
-      welcome: 'Bienvenue sur Wotro de Babi',
+      welcome: 'Bienvenue sur Hotro de Babi',
       detecting: 'Détection de votre position',
       inProgress: 'Localisation en cours...',
-      description: 'Nous détectons votre commune pour de meilleures recommandations.',
+      description: 'Nous détectons votre ville pour de meilleures recommandations.',
       activate: 'Activer la géolocalisation',
-      yourCommune: 'Votre commune',
-      selectCommune: 'Sélectionner une commune',
+      yourCommune: 'Votre ville',
+      selectCommune: 'Sélectionner une ville',
       anonymousConnection: 'Connexion anonyme',
       anonymousDesc: 'Navigation discrète sans compte requis',
       language: 'Langue',
       start: 'Commencer'
     },
     nouchi: {
-      welcome: 'Bienvenu sur Wotro de Babi',
+      welcome: 'Bienvenu sur Hotro de Babi',
       detecting: 'On ka chercher où tu es',
       inProgress: 'On ka chercher...',
-      description: 'On ka chercher ta commune pour te montrer les bons trucs.',
+      description: 'On ka chercher ta ville pour te montrer les bons trucs.',
       activate: 'Allumer géolocalisation',
-      yourCommune: 'Ta commune',
-      selectCommune: 'Choisis ta commune',
+      yourCommune: 'Ta ville',
+      selectCommune: 'Choisis ta ville',
       anonymousConnection: 'Connexion cachée',
       anonymousDesc: 'Tu peux rester caché sans compte',
       language: 'Langue',
@@ -103,8 +104,8 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         <CardHeader className="text-center pb-4">
           <div className="mb-4">
             <img 
-              src="/lovable-uploads/f7451733-011d-49ee-9e16-6f2290900ae1.png" 
-              alt="Wotro de Babi" 
+              src="/lovable-uploads/1d659ec2-3886-4a98-8d99-983834bd7efd.png" 
+              alt="Hotro de Babi" 
               className="h-12 w-auto mx-auto mb-3"
               loading="eager"
             />
