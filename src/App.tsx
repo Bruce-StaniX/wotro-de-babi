@@ -14,7 +14,7 @@ import HotelierDashboard from '@/pages/HotelierDashboard';
 import Forbidden from '@/pages/Forbidden';
 import ScreenshotProtection from '@/components/ScreenshotProtection';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
-import { KeycloakAuthProvider } from '@/hooks/useKeycloakAuth';
+import { AuthProvider } from '@/components/auth/AuthProvider';
 import { RoleProtectedRoute } from '@/components/auth/RoleProtectedRoute';
 import OptimizationPage from './pages/OptimizationPage';
 import ConsentBanner from '@/components/ConsentBanner';
@@ -24,7 +24,7 @@ const queryClient = new QueryClient();
 function App() {
   return (
     <BrowserRouter>
-      <KeycloakAuthProvider>
+      <AuthProvider>
         <QueryClientProvider client={queryClient}>
           <AnalyticsProvider>
             <ScreenshotProtection>
@@ -54,7 +54,7 @@ function App() {
             </ScreenshotProtection>
           </AnalyticsProvider>
         </QueryClientProvider>
-      </KeycloakAuthProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

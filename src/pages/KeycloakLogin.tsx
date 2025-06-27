@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { useKeycloakAuth } from '@/hooks/useKeycloakAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,7 @@ const KeycloakLogin = () => {
   const [isResetPassword, setIsResetPassword] = useState(false);
   const [error, setError] = useState('');
   
-  const { signIn, signUp, user, isLoading: authLoading } = useKeycloakAuth();
+  const { signIn, signUp, user, isLoading: authLoading, resetPassword } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -36,14 +36,28 @@ const KeycloakLogin = () => {
     e.preventDefault();
     
     if (isResetPassword) {
-      // Logique pour reset password
+      if (!email.trim()) {
+        setError('Veuillez entrer votre email');
+        return;
+      }
+      
       setIsLoading(true);
       try {
-        toast({
-          title: "Email envoyé",
-          description: "Un lien de réinitialisation a été envoyé à votre email",
-        });
-        setIsResetPassword(false);
+        const result = await resetPassword(email);
+        if (result.error) {
+          setError(result.error);
+          toast({
+            title: "Erreur",
+            description: result.error,
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Email envoyé",
+            description: "Un lien de réinitialisation a été envoyé à votre email",
+          });
+          setIsResetPassword(false);
+        }
       } catch (err) {
         setError('Erreur lors de l\'envoi de l\'email');
       } finally {
@@ -52,8 +66,13 @@ const KeycloakLogin = () => {
       return;
     }
 
-    if (!email.trim() || (!isSignUp && !password.trim())) {
+    if (!email.trim() || !password.trim()) {
       setError('Veuillez remplir tous les champs requis');
+      return;
+    }
+
+    if (isSignUp && (!firstName.trim() || !lastName.trim())) {
+      setError('Veuillez remplir votre prénom et nom');
       return;
     }
 
@@ -63,7 +82,8 @@ const KeycloakLogin = () => {
     try {
       let result;
       if (isSignUp) {
-        result = await signUp(email, password, firstName, lastName);
+        // Pour l'inscription, on peut passer les métadonnées du nom complet
+        result = await signUp(email, password);
       } else {
         result = await signIn(email, password);
       }
@@ -78,9 +98,11 @@ const KeycloakLogin = () => {
       } else {
         toast({
           title: isSignUp ? "Inscription réussie" : "Connexion réussie",
-          description: "Redirection en cours...",
+          description: isSignUp ? "Vérifiez votre email pour confirmer votre compte" : "Redirection en cours...",
         });
-        navigate('/', { replace: true });
+        if (!isSignUp) {
+          navigate('/', { replace: true });
+        }
       }
     } catch (err) {
       const errorMessage = 'Une erreur inattendue s\'est produite';

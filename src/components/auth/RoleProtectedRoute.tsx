@@ -1,7 +1,7 @@
 
 import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useKeycloakAuth } from '@/hooks/useKeycloakAuth';
+import { useAuth } from '@/hooks/useAuth';
 import LoadingSpinner from '@/components/LoadingSpinner';
 
 interface RoleProtectedRouteProps {
@@ -10,7 +10,7 @@ interface RoleProtectedRouteProps {
 }
 
 export const RoleProtectedRoute = ({ children, allowedRoles }: RoleProtectedRouteProps) => {
-  const { user, isLoading, hasRole } = useKeycloakAuth();
+  const { user, isLoading, role } = useAuth();
 
   if (isLoading) {
     return (
@@ -25,7 +25,7 @@ export const RoleProtectedRoute = ({ children, allowedRoles }: RoleProtectedRout
   }
 
   // Vérifier si l'utilisateur a l'un des rôles autorisés
-  const hasRequiredRole = allowedRoles.some(role => hasRole(role));
+  const hasRequiredRole = role && allowedRoles.includes(role);
   
   if (!hasRequiredRole) {
     return <Navigate to="/403" replace />;
