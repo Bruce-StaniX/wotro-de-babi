@@ -39,13 +39,13 @@ const NumericKeyboard = ({ value, onChange, maxLength, disabled }: NumericKeyboa
   };
 
   return (
-    <div className="flex flex-col items-center space-y-4">
+    <div className="flex flex-col items-center space-y-3">
       {/* Affichage du code saisi */}
-      <div className="flex space-x-2 mb-4">
+      <div className="flex space-x-1 mb-2">
         {Array.from({ length: maxLength }).map((_, index) => (
           <div
             key={index}
-            className="w-12 h-12 border-2 border-gray-600 bg-gray-700 rounded-md flex items-center justify-center text-white text-xl font-bold"
+            className="w-8 h-8 border-2 border-gray-600 bg-gray-700 rounded-md flex items-center justify-center text-white text-lg font-bold"
           >
             {value[index] ? '●' : ''}
           </div>
@@ -53,15 +53,15 @@ const NumericKeyboard = ({ value, onChange, maxLength, disabled }: NumericKeyboa
       </div>
 
       {/* Clavier numérique */}
-      <div className="grid grid-cols-3 gap-3 max-w-xs">
+      <div className="grid grid-cols-3 gap-2 max-w-xs">
         {shuffledNumbers.slice(1).map((number) => (
           <Button
             key={number}
             variant="outline"
-            size="lg"
+            size="sm"
             onClick={() => handleNumberClick(number)}
             disabled={disabled}
-            className="w-16 h-16 text-xl font-bold bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
+            className="w-12 h-12 text-lg font-bold bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
           >
             {number}
           </Button>
@@ -72,22 +72,22 @@ const NumericKeyboard = ({ value, onChange, maxLength, disabled }: NumericKeyboa
         
         <Button
           variant="outline"
-          size="lg"
+          size="sm"
           onClick={() => handleNumberClick(shuffledNumbers[0])}
           disabled={disabled}
-          className="w-16 h-16 text-xl font-bold bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
+          className="w-12 h-12 text-lg font-bold bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
         >
           {shuffledNumbers[0]}
         </Button>
         
         <Button
           variant="outline"
-          size="lg"
+          size="sm"
           onClick={handleBackspace}
           disabled={disabled}
-          className="w-16 h-16 bg-yellow-700 border-yellow-600 text-white hover:bg-yellow-600"
+          className="w-12 h-12 bg-yellow-700 border-yellow-600 text-white hover:bg-yellow-600"
         >
-          <Delete className="w-6 h-6" />
+          <Delete className="w-4 h-4" />
         </Button>
       </div>
     </div>
