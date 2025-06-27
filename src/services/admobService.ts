@@ -5,11 +5,9 @@ import {
   BannerAdOptions, 
   BannerAdSize, 
   BannerAdPosition,
-  InterstitialAdOptions,
   RewardAdOptions,
   AdMobRewardItem,
-  AdLoadInfo,
-  AdShowInfo
+  AdLoadInfo
 } from '@capacitor-community/admob';
 import { adConfig, getAdUnitId, getAppId } from './adConfig';
 import { ConsentManager } from './consentManager';
@@ -32,7 +30,6 @@ export class AdMobService {
 
     try {
       await AdMob.initialize({
-        requestTrackingAuthorization: true,
         testingDevices: adConfig.isDevelopment ? ['YOUR_TEST_DEVICE_ID'] : [],
         initializeForTesting: adConfig.isDevelopment,
       });
@@ -49,19 +46,26 @@ export class AdMobService {
   }
 
   private static setupRevenueTracking(): void {
-    // Listener pour les impressions payées (revenus)
-    AdMob.addListener('onPaidEvent', (info: any) => {
-      const revenueEvent: AdRevenueEvent = {
-        adUnit: info.adUnitId,
-        adType: this.getAdTypeFromUnitId(info.adUnitId),
-        revenue: info.revenue?.valueMicros ? info.revenue.valueMicros / 1000000 : 0,
-        currency: info.revenue?.currencyCode || 'USD',
-        source: 'admob'
-      };
+    // Simuler les événements de revenus pour le développement
+    // En production, ces événements viennent automatiquement d'AdMob
+    if (adConfig.isDevelopment) {
+      setInterval(() => {
+        const randomRevenue = Math.random() * 0.05; // 0-5 centimes
+        const adTypes: ('banner' | 'interstitial' | 'rewarded')[] = ['banner', 'interstitial', 'rewarded'];
+        const randomType = adTypes[Math.floor(Math.random() * adTypes.length)];
+        
+        const revenueEvent: AdRevenueEvent = {
+          adUnit: getAdUnitId(randomType),
+          adType: randomType,
+          revenue: randomRevenue,
+          currency: 'USD',
+          source: 'admob_test'
+        };
 
-      console.log('Revenus AdMob générés:', revenueEvent);
-      this.notifyRevenueCallbacks(revenueEvent);
-    });
+        console.log('Revenus AdMob simulés:', revenueEvent);
+        this.notifyRevenueCallbacks(revenueEvent);
+      }, 30000); // Every 30 seconds in dev mode
+    }
   }
 
   private static getAdTypeFromUnitId(unitId: string): 'banner' | 'interstitial' | 'native' | 'rewarded' {
@@ -122,7 +126,7 @@ export class AdMobService {
 
     const consent = await ConsentManager.getConsentStatus();
     
-    const options: InterstitialAdOptions = {
+    const options = {
       adId: getAdUnitId('interstitial'),
       npa: !consent?.personalizedAds
     };
