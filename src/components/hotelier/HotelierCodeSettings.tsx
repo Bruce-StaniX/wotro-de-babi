@@ -11,7 +11,6 @@ import {
   Lock,
   Key,
   Shield,
-  RotateCcw,
   Eye,
   EyeOff,
   AlertTriangle,
@@ -30,7 +29,6 @@ const HotelierCodeSettings = () => {
   const [isChanging, setIsChanging] = useState(false);
 
   const hasCustomCode = hotelierCodeService.hasCustomCode();
-  const actualCurrentCode = hotelierCodeService.getCurrentCode();
 
   const handleChangeCode = () => {
     // Vérifier le code actuel
@@ -94,25 +92,6 @@ const HotelierCodeSettings = () => {
     }
   };
 
-  const handleResetToDefault = () => {
-    if (hotelierCodeService.resetToDefault()) {
-      toast({
-        title: "Code réinitialisé",
-        description: "Le code d'accès a été réinitialisé au code par défaut (123456)",
-      });
-      setCurrentCode('');
-      setNewCode('');
-      setConfirmCode('');
-      setIsChanging(false);
-    } else {
-      toast({
-        title: "Erreur",
-        description: "Impossible de réinitialiser le code d'accès",
-        variant: "destructive",
-      });
-    }
-  };
-
   return (
     <Card className="bg-gray-800 border-gray-700">
       <CardHeader>
@@ -159,16 +138,14 @@ const HotelierCodeSettings = () => {
               <Lock className="w-4 h-4 mr-2" />
               Modifier le code d'accès
             </Button>
-
+            
             {hasCustomCode && (
-              <Button
-                onClick={handleResetToDefault}
-                variant="outline"
-                className="w-full border-gray-600 text-gray-300 hover:bg-gray-700"
-              >
-                <RotateCcw className="w-4 h-4 mr-2" />
-                Réinitialiser au code par défaut
-              </Button>
+              <Alert>
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription>
+                  Pour réinitialiser au code par défaut, contactez l'administration.
+                </AlertDescription>
+              </Alert>
             )}
           </div>
         ) : (
