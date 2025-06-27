@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from 'react';
 import { googleMapsService, ABIDJAN_CENTER } from '@/services/googleMapsService';
 import { Hotel } from '@/types/hotel';
@@ -34,8 +35,11 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
   const { toast } = useToast();
 
   const loadMap = async (key: string) => {
+    console.log('loadMap appelé, vérification du conteneur...');
+    
     if (!mapRef.current) {
-      setError('Conteneur de carte non disponible');
+      console.error('Conteneur de carte non disponible - mapRef.current est null');
+      setError('Conteneur de carte non disponible. Veuillez actualiser la page.');
       return;
     }
 
@@ -49,6 +53,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
       setIsLoading(true);
       
       console.log('Début du chargement de Google Maps...');
+      console.log('Conteneur disponible:', mapRef.current);
       
       // Set the API key first
       googleMapsService.setApiKey(key.trim());
@@ -188,8 +193,11 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
   }, [map, hotels]);
 
   const handleApiKeySubmit = () => {
+    console.log('handleApiKeySubmit appelé');
+    console.log('Clé API:', apiKey.substring(0, 10) + '...');
+    console.log('mapRef.current:', mapRef.current);
+    
     if (apiKey.trim()) {
-      console.log('Soumission de la clé API:', apiKey.substring(0, 10) + '...');
       loadMap(apiKey.trim());
     } else {
       toast({
@@ -207,67 +215,67 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
     }
   };
 
-  if (!isLoaded && showApiKeyInput) {
-    return (
-      <Card className="bg-gray-800 border-gray-700">
-        <CardContent className="p-6">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 text-[#F6B800]">
-              <MapPin className="w-5 h-5" />
-              <h3 className="text-lg font-semibold">Configuration Google Maps</h3>
-            </div>
-            <p className="text-gray-300 text-sm">
-              Pour afficher la carte, veuillez entrer votre clé API Google Maps.
-            </p>
-            <div className="flex gap-2">
-              <Input
-                type="text"
-                placeholder="Clé API Google Maps"
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                onKeyPress={handleKeyPress}
-                className="bg-gray-700 border-gray-600 text-white"
-                disabled={isLoading}
-              />
-              <Button 
-                onClick={handleApiKeySubmit}
-                className="bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90"
-                disabled={isLoading || !apiKey.trim()}
-              >
-                {isLoading ? 'Chargement...' : 'Charger'}
-              </Button>
-            </div>
-            <p className="text-xs text-gray-400">
-              Obtenez votre clé API sur{' '}
-              <a 
-                href="https://console.cloud.google.com/apis/credentials" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="text-[#F6B800] hover:underline"
-              >
-                Google Cloud Console
-              </a>
-            </p>
-            {error && (
-              <div className="text-red-400 text-sm flex items-center gap-2 p-3 bg-red-900/20 rounded border border-red-800">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-            {isLoading && (
-              <div className="text-[#F6B800] text-sm flex items-center gap-2">
-                <div className="animate-spin w-4 h-4 border-2 border-[#F6B800] border-t-transparent rounded-full"></div>
-                <span>Chargement de Google Maps en cours...</span>
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
   return (
     <div className="space-y-4">
+      {/* Configuration API Key - Toujours visible si showApiKeyInput est true */}
+      {showApiKeyInput && !isLoaded && (
+        <Card className="bg-gray-800 border-gray-700">
+          <CardContent className="p-6">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 text-[#F6B800]">
+                <MapPin className="w-5 h-5" />
+                <h3 className="text-lg font-semibold">Configuration Google Maps</h3>
+              </div>
+              <p className="text-gray-300 text-sm">
+                Pour afficher la carte, veuillez entrer votre clé API Google Maps.
+              </p>
+              <div className="flex gap-2">
+                <Input
+                  type="text"
+                  placeholder="Clé API Google Maps"
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  className="bg-gray-700 border-gray-600 text-white"
+                  disabled={isLoading}
+                />
+                <Button 
+                  onClick={handleApiKeySubmit}
+                  className="bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90"
+                  disabled={isLoading || !apiKey.trim()}
+                >
+                  {isLoading ? 'Chargement...' : 'Charger'}
+                </Button>
+              </div>
+              <p className="text-xs text-gray-400">
+                Obtenez votre clé API sur{' '}
+                <a 
+                  href="https://console.cloud.google.com/apis/credentials" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-[#F6B800] hover:underline"
+                >
+                  Google Cloud Console
+                </a>
+              </p>
+              {error && (
+                <div className="text-red-400 text-sm flex items-center gap-2 p-3 bg-red-900/20 rounded border border-red-800">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
+              {isLoading && (
+                <div className="text-[#F6B800] text-sm flex items-center gap-2">
+                  <div className="animate-spin w-4 h-4 border-2 border-[#F6B800] border-t-transparent rounded-full"></div>
+                  <span>Chargement de Google Maps en cours...</span>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Boutons de contrôle - Seulement quand la carte est chargée */}
       {isLoaded && (
         <div className="flex gap-2">
           <Button
@@ -281,6 +289,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
         </div>
       )}
       
+      {/* Conteneur de carte - Toujours présent dans le DOM */}
       <div className="relative">
         <div 
           ref={mapRef} 
@@ -288,6 +297,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
           className="w-full rounded-lg border border-gray-700"
         />
         
+        {/* Overlay d'erreur */}
         {error && (
           <div className="absolute inset-0 flex items-center justify-center bg-gray-800/90 rounded-lg">
             <div className="text-center p-4">
