@@ -71,7 +71,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           await updateUserState(null);
         }
         
-        // Toujours définir loading à false après le changement d'état d'authentification
         if (mounted) {
           console.log('Auth state change processed, setting isLoading to false');
           setIsLoading(false);
