@@ -38,11 +38,6 @@ const NumericKeyboard = ({ value, onChange, maxLength, disabled }: NumericKeyboa
     onChange(value.slice(0, -1));
   };
 
-  const handleClear = () => {
-    if (disabled) return;
-    onChange('');
-  };
-
   return (
     <div className="flex flex-col items-center space-y-4">
       {/* Affichage du code saisi */}
@@ -72,16 +67,8 @@ const NumericKeyboard = ({ value, onChange, maxLength, disabled }: NumericKeyboa
           </Button>
         ))}
         
-        {/* Ligne du bas avec 0 au milieu */}
-        <Button
-          variant="outline"
-          size="lg"
-          onClick={handleClear}
-          disabled={disabled}
-          className="w-16 h-16 text-sm font-bold bg-red-700 border-red-600 text-white hover:bg-red-600"
-        >
-          C
-        </Button>
+        {/* Ligne du bas avec 0 et bouton de suppression */}
+        <div className="col-span-1"></div>
         
         <Button
           variant="outline"
