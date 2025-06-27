@@ -18,7 +18,7 @@ const Header = () => {
               className="h-12 w-auto"
               loading="eager"
             />
-            <span className="text-xl font-bold text-[#F6B800]">Hotro de Babi</span>
+            <span className="text-2xl font-bold text-[#F6B800]">Hotro de Babi</span>
           </Link>
 
           <nav className="hidden md:flex items-center space-x-6">
