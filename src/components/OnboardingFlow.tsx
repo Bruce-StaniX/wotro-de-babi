@@ -15,16 +15,32 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
 
   const currentTexts = texts[selectedLanguage as keyof typeof texts] || texts.fr;
 
+  const handleLanguageChange = (language: string) => {
+    setSelectedLanguage(language);
+    // Persist language selection immediately
+    if (!isAnonymous) {
+      localStorage.setItem('wotro_user_language', language);
+    } else {
+      sessionStorage.setItem('wotro_user_language', language);
+    }
+  };
+
   const handleLanguageNext = () => {
-    setProgress(75);
+    setProgress(100);
     setStep(2);
   };
 
   const handleComplete = () => {
-    setProgress(100);
-    setTimeout(() => {
-      onComplete(location || 'Abidjan', isAnonymous, selectedLanguage);
-    }, 500);
+    // Ensure language is persisted based on anonymous mode
+    if (!isAnonymous) {
+      localStorage.setItem('wotro_user_language', selectedLanguage);
+      localStorage.setItem('wotro_onboarding_completed', 'true');
+    } else {
+      sessionStorage.setItem('wotro_user_language', selectedLanguage);
+      sessionStorage.setItem('wotro_onboarding_completed', 'true');
+    }
+    
+    onComplete(location || 'Abidjan', isAnonymous, selectedLanguage);
   };
 
   return (
@@ -49,7 +65,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           {step === 1 && (
             <LanguageStep
               selectedLanguage={selectedLanguage}
-              onLanguageChange={setSelectedLanguage}
+              onLanguageChange={handleLanguageChange}
               onNext={handleLanguageNext}
               currentTexts={currentTexts}
             />

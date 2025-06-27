@@ -34,7 +34,16 @@ const Index = () => {
   } = useHotelFiltering();
 
   useEffect(() => {
-    const hasCompletedOnboarding = localStorage.getItem('wotro_onboarding_completed');
+    // Check for saved language preference first
+    const savedLanguage = localStorage.getItem('wotro_user_language') || 
+                         sessionStorage.getItem('wotro_user_language') || 
+                         'fr';
+    setUserLanguage(savedLanguage);
+
+    // Check onboarding status
+    const hasCompletedOnboarding = localStorage.getItem('wotro_onboarding_completed') || 
+                                  sessionStorage.getItem('wotro_onboarding_completed');
+    
     if (!hasCompletedOnboarding && !isPrivate) {
       setShowOnboarding(true);
     }
@@ -44,10 +53,17 @@ const Index = () => {
     setSelectedCommune(commune);
     setUserLanguage(language);
     
+    // Save preferences based on anonymous mode
     if (!isAnonymous && !isPrivate) {
       localStorage.setItem('wotro_onboarding_completed', 'true');
       localStorage.setItem('wotro_user_language', language);
+      localStorage.setItem('wotro_user_commune', commune);
+    } else {
+      sessionStorage.setItem('wotro_onboarding_completed', 'true');
+      sessionStorage.setItem('wotro_user_language', language);
+      sessionStorage.setItem('wotro_user_commune', commune);
     }
+    
     setShowOnboarding(false);
   };
 
