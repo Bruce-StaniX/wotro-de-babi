@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mockHotels } from '@/data/mockData';
@@ -18,7 +17,7 @@ const Index = () => {
   const navigate = useNavigate();
   const { privacyMode, isPrivate, isDiscrete } = usePrivacyMode();
   const isMobile = useIsMobile();
-  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(true); // Force l'affichage de l'onboarding
   const [showFilters, setShowFilters] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [userLanguage, setUserLanguage] = useState('fr');
@@ -34,13 +33,15 @@ const Index = () => {
     executeSearch
   } = useHotelFiltering();
 
-  // Vérifier si l'onboarding a été complété
+  // Commenté temporairement pour forcer l'affichage de l'onboarding
+  /*
   useEffect(() => {
     const hasCompletedOnboarding = localStorage.getItem('wotro_onboarding_completed');
     if (!hasCompletedOnboarding && !isPrivate) {
       setShowOnboarding(true);
     }
   }, [isPrivate]);
+  */
 
   const handleOnboardingComplete = (commune: string, isAnonymous: boolean, language: string) => {
     setSelectedCommune(commune);
