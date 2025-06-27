@@ -1,4 +1,5 @@
 
+
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MessageSquare, Hotel, TrendingUp } from 'lucide-react';
@@ -13,7 +14,7 @@ const Header = () => {
             alt="Hotro de Babi Logo" 
             className="h-12 w-12 object-contain"
           />
-          <span className="text-2xl font-bold text-[#F6B800]">
+          <span className="text-3xl font-bold text-[#F6B800]">
             Hotro de Babi
           </span>
         </Link>
@@ -56,3 +57,4 @@ const Header = () => {
 };
 
 export default Header;
+
