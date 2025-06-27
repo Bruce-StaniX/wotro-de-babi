@@ -21,7 +21,7 @@ const KeycloakLogin = () => {
   const [isResetPassword, setIsResetPassword] = useState(false);
   const [error, setError] = useState('');
   
-  const { signIn, signUp, signInAnonymous, user, isLoading: authLoading } = useKeycloakAuth();
+  const { signIn, signUp, user, isLoading: authLoading } = useKeycloakAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -90,31 +90,6 @@ const KeycloakLogin = () => {
         description: errorMessage,
         variant: "destructive",
       });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleAnonymousLogin = async () => {
-    setIsLoading(true);
-    try {
-      const result = await signInAnonymous();
-      if (result.error) {
-        setError(result.error);
-        toast({
-          title: "Erreur",
-          description: result.error,
-          variant: "destructive",
-        });
-      } else {
-        toast({
-          title: "Connexion anonyme réussie",
-          description: "Redirection en cours...",
-        });
-        navigate('/', { replace: true });
-      }
-    } catch (err) {
-      setError('Erreur lors de la connexion anonyme');
     } finally {
       setIsLoading(false);
     }
@@ -292,17 +267,6 @@ const KeycloakLogin = () => {
                 )}
               </>
             )}
-
-            <div className="text-center">
-              <Button
-                variant="outline"
-                onClick={handleAnonymousLogin}
-                disabled={isLoading}
-                className="text-gray-400 border-gray-600 hover:bg-gray-700"
-              >
-                Continuer en mode anonyme
-              </Button>
-            </div>
 
             <div className="text-center">
               <Link to="/" className="text-gray-400 hover:text-[#F6B800] text-sm">
