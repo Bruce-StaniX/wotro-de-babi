@@ -1,165 +1,165 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Button } from '@/components/ui/button';
+import { Activity, Package, Clock, Memory } from 'lucide-react';
 import BundleAnalyzer from './BundleAnalyzer';
 import PerformanceBudget from './PerformanceBudget';
-import { Settings, Download, RefreshCw } from 'lucide-react';
+import { usePerformanceOptimization } from '@/hooks/usePerformanceOptimization';
 
 const OptimizationDashboard = () => {
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [metrics, setMetrics] = useState({
+    recompositionTime: 0,
+    bundleSize: 0,
+    coldStart: 0,
+    memoryUsage: 0,
+  });
+  
+  const { measureColdStart, measureMemoryUsage } = usePerformanceOptimization();
 
-  const handleRunAnalysis = async () => {
-    setIsAnalyzing(true);
-    // Simulation de l'analyse
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    setIsAnalyzing(false);
-  };
-
-  const handleExportReport = () => {
-    // Simulation de l'export
-    const report = {
-      timestamp: new Date().toISOString(),
-      bundleSize: '350KB',
-      performanceScore: 85,
-      recommendations: [
-        'Implement lazy loading for hotel images',
-        'Split large components into smaller chunks',
-        'Enable gzip compression on server'
-      ]
+  useEffect(() => {
+    const updateMetrics = async () => {
+      const coldStart = measureColdStart();
+      const memory = measureMemoryUsage();
+      
+      setMetrics({
+        recompositionTime: 2.1, // Simulation
+        bundleSize: 12.8, // MB
+        coldStart,
+        memoryUsage: memory?.used || 0,
+      });
     };
-    
-    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `optimization-report-${Date.now()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+
+    updateMetrics();
+    const interval = setInterval(updateMetrics, 5000);
+    return () => clearInterval(interval);
+  }, [measureColdStart, measureMemoryUsage]);
+
+  const getOptimizationStatus = (value: number, threshold: number, unit: string) => {
+    const isOptimal = value < threshold;
+    return {
+      status: isOptimal ? 'optimal' : 'needs-optimization',
+      color: isOptimal ? 'bg-green-500' : 'bg-red-500',
+      text: isOptimal ? 'Optimal' : 'Needs Optimization',
+      value: `${value.toFixed(1)}${unit}`,
+      threshold: `${threshold}${unit}`,
+    };
   };
+
+  const recompositionStatus = getOptimizationStatus(metrics.recompositionTime, 3, 'ms');
+  const bundleStatus = getOptimizationStatus(metrics.bundleSize, 14, 'MB');
+  const coldStartStatus = getOptimizationStatus(metrics.coldStart, 1000, 'ms');
 
   return (
     <div className="min-h-screen bg-[#121212] text-[#FFF8F0] p-6">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Header */}
+      <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">Optimization Dashboard</h1>
-            <p className="text-gray-400 mt-1">
-              Monitor and optimize application performance
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              onClick={handleRunAnalysis}
-              disabled={isAnalyzing}
-              className="bg-[#F6B800] text-[#121212] hover:bg-[#F6B800]/90"
-            >
-              {isAnalyzing ? (
-                <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-              ) : (
-                <Settings className="w-4 h-4 mr-2" />
-              )}
-              {isAnalyzing ? 'Analyzing...' : 'Run Analysis'}
-            </Button>
-            <Button
-              onClick={handleExportReport}
-              variant="outline"
-              className="border-gray-600 text-gray-300 hover:bg-gray-700"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              Export Report
-            </Button>
-          </div>
+          <h1 className="text-3xl font-bold">Performance Optimization</h1>
+          <Badge className="bg-[#F6B800] text-black">
+            Real-time Monitoring
+          </Badge>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        {/* Métriques clés */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="bg-gray-800 border-gray-700">
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold text-[#F6B800]">350KB</div>
-              <div className="text-sm text-gray-400">Bundle Size (Gzipped)</div>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-gray-300">
+                Recomposition Time
+              </CardTitle>
+              <Activity className="h-4 w-4 text-[#F6B800]" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-[#FFF8F0]">
+                {recompositionStatus.value}
+              </div>
+              <div className="flex items-center justify-between mt-2">
+                <Badge className={`${recompositionStatus.color} text-white text-xs`}>
+                  {recompositionStatus.text}
+                </Badge>
+                <span className="text-xs text-gray-400">
+                  Target: &lt; {recompositionStatus.threshold}
+                </span>
+              </div>
+              <Progress 
+                value={(metrics.recompositionTime / 3) * 100} 
+                className="mt-2" 
+              />
             </CardContent>
           </Card>
+
           <Card className="bg-gray-800 border-gray-700">
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold text-green-400">1.2s</div>
-              <div className="text-sm text-gray-400">First Contentful Paint</div>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-gray-300">
+                Bundle Size
+              </CardTitle>
+              <Package className="h-4 w-4 text-[#F6B800]" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-[#FFF8F0]">
+                {bundleStatus.value}
+              </div>
+              <div className="flex items-center justify-between mt-2">
+                <Badge className={`${bundleStatus.color} text-white text-xs`}>
+                  {bundleStatus.text}
+                </Badge>
+                <span className="text-xs text-gray-400">
+                  Target: &lt; {bundleStatus.threshold}
+                </span>
+              </div>
+              <Progress 
+                value={(metrics.bundleSize / 14) * 100} 
+                className="mt-2" 
+              />
             </CardContent>
           </Card>
+
           <Card className="bg-gray-800 border-gray-700">
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold text-yellow-400">2.8s</div>
-              <div className="text-sm text-gray-400">Largest Contentful Paint</div>
-            </CardContent>
-          </Card>
-          <Card className="bg-gray-800 border-gray-700">
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold text-green-400">85%</div>
-              <div className="text-sm text-gray-400">Performance Score</div>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-gray-300">
+                Cold Start
+              </CardTitle>
+              <Clock className="h-4 w-4 text-[#F6B800]" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-[#FFF8F0]">
+                {coldStartStatus.value}
+              </div>
+              <div className="flex items-center justify-between mt-2">
+                <Badge className={`${coldStartStatus.color} text-white text-xs`}>
+                  {coldStartStatus.text}
+                </Badge>
+                <span className="text-xs text-gray-400">
+                  Target: &lt; {coldStartStatus.threshold}
+                </span>
+              </div>
+              <Progress 
+                value={(metrics.coldStart / 1000) * 100} 
+                className="mt-2" 
+              />
             </CardContent>
           </Card>
         </div>
 
-        {/* Main Content */}
-        <Tabs defaultValue="bundle" className="space-y-6">
-          <TabsList className="bg-gray-800 border-gray-700">
-            <TabsTrigger value="bundle" className="text-gray-300 data-[state=active]:text-[#FFF8F0]">
+        {/* Analyse détaillée */}
+        <Tabs defaultValue="bundle" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-2 bg-gray-800">
+            <TabsTrigger value="bundle" className="text-[#FFF8F0]">
               Bundle Analysis
             </TabsTrigger>
-            <TabsTrigger value="performance" className="text-gray-300 data-[state=active]:text-[#FFF8F0]">
+            <TabsTrigger value="performance" className="text-[#FFF8F0]">
               Performance Budget
             </TabsTrigger>
-            <TabsTrigger value="recommendations" className="text-gray-300 data-[state=active]:text-[#FFF8F0]">
-              Recommendations
-            </TabsTrigger>
           </TabsList>
-
-          <TabsContent value="bundle" className="space-y-6">
+          
+          <TabsContent value="bundle" className="space-y-4">
             <BundleAnalyzer />
           </TabsContent>
-
-          <TabsContent value="performance" className="space-y-6">
+          
+          <TabsContent value="performance" className="space-y-4">
             <PerformanceBudget />
-          </TabsContent>
-
-          <TabsContent value="recommendations" className="space-y-6">
-            <Card className="bg-gray-800 border-gray-700">
-              <CardHeader>
-                <CardTitle className="text-[#FFF8F0]">Optimization Recommendations</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-3">
-                  <div className="p-4 bg-gray-700 rounded-lg">
-                    <h4 className="font-medium text-[#F6B800] mb-2">High Priority</h4>
-                    <ul className="text-sm text-gray-300 space-y-1">
-                      <li>• Implement lazy loading for hotel images</li>
-                      <li>• Split HotelCard component for better code splitting</li>
-                      <li>• Enable React.memo for expensive components</li>
-                    </ul>
-                  </div>
-                  
-                  <div className="p-4 bg-gray-700 rounded-lg">
-                    <h4 className="font-medium text-yellow-400 mb-2">Medium Priority</h4>
-                    <ul className="text-sm text-gray-300 space-y-1">
-                      <li>• Implement virtual scrolling for hotel lists</li>
-                      <li>• Optimize image formats (WebP/AVIF)</li>
-                      <li>• Add service worker for caching</li>
-                    </ul>
-                  </div>
-                  
-                  <div className="p-4 bg-gray-700 rounded-lg">
-                    <h4 className="font-medium text-green-400 mb-2">Low Priority</h4>
-                    <ul className="text-sm text-gray-300 space-y-1">
-                      <li>• Implement preloading for critical routes</li>
-                      <li>• Add resource hints (prefetch, preconnect)</li>
-                      <li>• Optimize font loading strategy</li>
-                    </ul>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
           </TabsContent>
         </Tabs>
       </div>
