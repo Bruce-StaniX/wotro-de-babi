@@ -34,6 +34,15 @@ const SearchSection = ({
     }
   };
 
+  const handleCommuneSelect = (commune: string) => {
+    console.log('Commune sélectionnée:', commune);
+    onCommuneChange(commune);
+    // Déclencher automatiquement la recherche après sélection
+    setTimeout(() => {
+      onSearch();
+    }, 100);
+  };
+
   // Autocomplétion avec Typesense
   useEffect(() => {
     const fetchSuggestions = async () => {
@@ -102,8 +111,8 @@ const SearchSection = ({
           
           <select
             value={selectedCommune}
-            onChange={(e) => onCommuneChange(e.target.value)}
-            className="px-4 py-2 bg-gray-800 border border-gray-700 rounded-md text-[#FFF8F0]"
+            onChange={(e) => handleCommuneSelect(e.target.value)}
+            className="px-4 py-2 bg-gray-800 border border-gray-700 rounded-md text-[#FFF8F0] focus:ring-2 focus:ring-[#F6B800] focus:border-[#F6B800] transition-colors"
           >
             <option value="">Toutes les communes</option>
             {communes.map(commune => (

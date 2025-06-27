@@ -5,14 +5,27 @@ import { communes } from '@/data/mockData';
 interface QuartierFilterProps {
   selectedQuartiers: string[];
   onQuartierChange: (quartiers: string[]) => void;
+  onQuartierSelect?: (quartier: string) => void;
 }
 
-const QuartierFilter = ({ selectedQuartiers, onQuartierChange }: QuartierFilterProps) => {
+const QuartierFilter = ({ 
+  selectedQuartiers, 
+  onQuartierChange,
+  onQuartierSelect 
+}: QuartierFilterProps) => {
   const toggleQuartier = (quartier: string) => {
     const newQuartiers = selectedQuartiers.includes(quartier)
       ? selectedQuartiers.filter(q => q !== quartier)
       : [...selectedQuartiers, quartier];
+    
     onQuartierChange(newQuartiers);
+    
+    // Si une fonction de sélection est fournie, l'appeler
+    if (onQuartierSelect) {
+      onQuartierSelect(quartier);
+    }
+    
+    console.log('Quartier sélectionné/désélectionné:', quartier);
   };
 
   return (

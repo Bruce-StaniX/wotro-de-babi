@@ -61,6 +61,7 @@ export const useHotelFiltering = () => {
     // Filtrer par commune
     if (selectedCommune) {
       filtered = filtered.filter(hotel => hotel.commune === selectedCommune);
+      console.log(`Filtrage par commune "${selectedCommune}":`, filtered.length, 'résultats');
     }
 
     // Filtrer par gamme de prix
@@ -97,15 +98,22 @@ export const useHotelFiltering = () => {
   }, [hotels, searchTerm, selectedCommune, filters]);
 
   const executeSearch = () => {
-    // Cette fonction peut être utilisée pour déclencher une recherche manuelle
-    // ou pour des actions supplémentaires lors de la recherche
+    console.log('Exécution de la recherche avec:', {
+      searchTerm,
+      selectedCommune,
+      totalHotels: hotels.length,
+      filteredResults: filteredHotels.length
+    });
   };
 
   return {
     searchTerm,
     setSearchTerm,
     selectedCommune,
-    setSelectedCommune,
+    setSelectedCommune: (commune: string) => {
+      console.log('Sélection de commune:', commune);
+      setSelectedCommune(commune);
+    },
     filters,
     setFilters,
     filteredHotels,
