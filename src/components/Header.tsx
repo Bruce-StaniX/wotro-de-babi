@@ -99,7 +99,7 @@ const Header = () => {
                       Espace Hôtelier
                     </Button>
                     
-                    {/* Privacy Mode Selector in Mobile Menu */}
+                    {/* Privacy Mode Selector - Only visible in mobile menu */}
                     <div className="pt-4 border-t border-gray-700">
                       <PrivacyModeSelector />
                     </div>
