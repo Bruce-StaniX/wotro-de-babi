@@ -20,17 +20,18 @@ function App() {
       <KeycloakAuthProvider>
         <QueryClientProvider client={queryClient}>
           <AnalyticsProvider>
-            <div>
-              <Toaster />
-              <ConsentBanner />
-              <ScreenshotProtection />
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/hotel/:hotelId" element={<HotelDetails />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/optimization" element={<OptimizationPage />} />
-              </Routes>
-            </div>
+            <ScreenshotProtection>
+              <div>
+                <Toaster />
+                <ConsentBanner />
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/hotel/:hotelId" element={<HotelDetails />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/optimization" element={<OptimizationPage />} />
+                </Routes>
+              </div>
+            </ScreenshotProtection>
           </AnalyticsProvider>
         </QueryClientProvider>
       </KeycloakAuthProvider>
