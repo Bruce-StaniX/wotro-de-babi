@@ -1,8 +1,12 @@
 
 import { Hotel } from '@/types/hotel';
 import HotelGrid from './HotelGrid';
+import HotelMapView from './maps/HotelMapView';
 import FilterPanel, { FilterOptions } from './FilterPanel';
 import LoadingSpinner from './LoadingSpinner';
+import { Button } from './ui/button';
+import { Map, Grid } from 'lucide-react';
+import { useState } from 'react';
 
 interface HotelResultsSectionProps {
   filteredHotels: Hotel[];
@@ -25,6 +29,8 @@ const HotelResultsSection = ({
   onFiltersChange,
   onViewDetails
 }: HotelResultsSectionProps) => {
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+
   return (
     <section className="px-4 py-8">
       <div className="max-w-6xl mx-auto">
@@ -55,14 +61,36 @@ const HotelResultsSection = ({
                 )}
               </div>
               
-              {/* Bouton de filtres mobile */}
-              <div className="lg:hidden">
-                <FilterPanel
-                  onFiltersChange={onFiltersChange}
-                  isOpen={showFilters}
-                  onToggle={onToggleFilters}
-                  isMobile={true}
-                />
+              <div className="flex items-center gap-2">
+                {/* Boutons de vue */}
+                <div className="hidden md:flex border border-gray-600 rounded-lg p-1">
+                  <Button
+                    variant={viewMode === 'grid' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => setViewMode('grid')}
+                    className={viewMode === 'grid' ? 'bg-[#F6B800] text-[#121212]' : 'text-gray-400 hover:text-[#F6B800]'}
+                  >
+                    <Grid className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant={viewMode === 'map' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => setViewMode('map')}
+                    className={viewMode === 'map' ? 'bg-[#F6B800] text-[#121212]' : 'text-gray-400 hover:text-[#F6B800]'}
+                  >
+                    <Map className="w-4 h-4" />
+                  </Button>
+                </div>
+
+                {/* Bouton de filtres mobile */}
+                <div className="lg:hidden">
+                  <FilterPanel
+                    onFiltersChange={onFiltersChange}
+                    isOpen={showFilters}
+                    onToggle={onToggleFilters}
+                    isMobile={true}
+                  />
+                </div>
               </div>
             </div>
 
@@ -71,10 +99,15 @@ const HotelResultsSection = ({
                 <LoadingSpinner size="lg" />
                 <p className="text-center text-gray-400 mt-4">Recherche en cours...</p>
               </div>
-            ) : (
+            ) : viewMode === 'grid' ? (
               <HotelGrid 
                 hotels={filteredHotels} 
                 onViewDetails={onViewDetails} 
+              />
+            ) : (
+              <HotelMapView
+                hotels={filteredHotels}
+                onViewDetails={onViewDetails}
               />
             )}
           </div>
