@@ -39,7 +39,7 @@ export const UserManagement = () => {
           email,
           full_name,
           created_at,
-          user_roles!inner(role)
+          user_roles!user_roles_user_id_fkey(role)
         `);
 
       if (error) throw error;
