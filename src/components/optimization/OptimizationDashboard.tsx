@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Activity, Package, Clock, Memory } from 'lucide-react';
+import { Activity, Package, Clock, HardDrive } from 'lucide-react';
 import BundleAnalyzer from './BundleAnalyzer';
 import PerformanceBudget from './PerformanceBudget';
 import { usePerformanceOptimization } from '@/hooks/usePerformanceOptimization';
