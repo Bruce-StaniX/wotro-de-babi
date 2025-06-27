@@ -8,7 +8,7 @@ const Header = () => {
     <header className="bg-[#2C1810] border-b border-[#8B4513] sticky top-0 z-50 backdrop-blur-sm">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <Link to="/" className="text-2xl font-bold text-[#F6B800]">
-          Wakanda Booking
+          Hotro de Babi
         </Link>
 
         <nav className="hidden md:flex items-center space-x-8">
