@@ -89,13 +89,19 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const value: AuthContextType = {
     user,
-    profile: null,
+    profile: null, // Add the missing profile property
     role,
     isLoading,
-    signIn: useCallback(authService.signIn, []),
-    signUp: useCallback(authService.signUp, []),
+    signIn: useCallback(async (email: string, password: string) => {
+      return await authService.signIn(email, password);
+    }, []),
+    signUp: useCallback(async (email: string, password: string) => {
+      return await authService.signUp(email, password);
+    }, []),
     signOut: useCallback(authService.signOut, []),
-    resetPassword: useCallback(authService.resetPassword, []),
+    resetPassword: useCallback(async (email: string) => {
+      return await authService.resetPassword(email);
+    }, []),
     updateProfile: useCallback(authService.updateProfile, []),
   };
 
