@@ -11,10 +11,10 @@ export interface Hotel {
   image: string;
   amenities: string[];
   discretion: 'high' | 'medium' | 'low';
-  // Nouvelles propriétés pour l'évolution
+  // Updated to match Google Maps coordinate structure
   coordinates?: {
-    latitude: number;
-    longitude: number;
+    lat: number;
+    lng: number;
   };
   availability?: {
     available: boolean;
