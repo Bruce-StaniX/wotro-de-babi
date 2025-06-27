@@ -72,7 +72,6 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
     const newMarkers: google.maps.Marker[] = [];
 
     for (const hotel of hotels) {
-      // Simuler des coordonnées pour les démos (en production, elles viendraient de la base de données)
       const coordinates = await getHotelCoordinates(hotel);
       
       if (coordinates) {
@@ -88,7 +87,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
               </svg>
             `),
             scaledSize: new google.maps.Size(40, 40)
-          }
+          } as google.maps.Icon
         });
 
         // Ajouter un événement de clic
@@ -143,7 +142,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
               </svg>
             `),
             scaledSize: new google.maps.Size(20, 20)
-          }
+          } as google.maps.Icon
         });
       }
       

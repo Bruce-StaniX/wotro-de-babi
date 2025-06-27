@@ -11,7 +11,7 @@ interface MarkerData {
   position: { lat: number; lng: number };
   title: string;
   id: string;
-  icon?: string;
+  icon?: google.maps.Icon | google.maps.Symbol | string;
 }
 
 class GoogleMapsService {
@@ -21,7 +21,7 @@ class GoogleMapsService {
 
   constructor() {
     this.loader = new Loader({
-      apiKey: this.apiKey, // Sera défini dynamiquement
+      apiKey: this.apiKey,
       version: 'weekly',
       libraries: ['places', 'geometry']
     });
@@ -37,14 +37,14 @@ class GoogleMapsService {
   }
 
   async loadGoogleMaps(): Promise<typeof google> {
-    if (this.isLoaded) {
+    if (this.isLoaded && typeof google !== 'undefined') {
       return google;
     }
 
     try {
-      const google = await this.loader.load();
+      const googleLib = await this.loader.load();
       this.isLoaded = true;
-      return google;
+      return googleLib;
     } catch (error) {
       console.error('Erreur lors du chargement de Google Maps:', error);
       throw error;
@@ -52,12 +52,12 @@ class GoogleMapsService {
   }
 
   async createMap(container: HTMLElement, config: MapConfig): Promise<google.maps.Map> {
-    const google = await this.loadGoogleMaps();
+    const googleLib = await this.loadGoogleMaps();
     
-    return new google.maps.Map(container, {
+    return new googleLib.maps.Map(container, {
       center: config.center,
       zoom: config.zoom,
-      mapTypeId: config.mapTypeId || google.maps.MapTypeId.ROADMAP,
+      mapTypeId: config.mapTypeId || googleLib.maps.MapTypeId.ROADMAP,
       styles: [
         {
           featureType: 'poi',
@@ -69,9 +69,9 @@ class GoogleMapsService {
   }
 
   async addMarker(map: google.maps.Map, data: MarkerData): Promise<google.maps.Marker> {
-    const google = await this.loadGoogleMaps();
+    const googleLib = await this.loadGoogleMaps();
     
-    const marker = new google.maps.Marker({
+    const marker = new googleLib.maps.Marker({
       position: data.position,
       map: map,
       title: data.title,
@@ -119,8 +119,8 @@ class GoogleMapsService {
   }
 
   async geocodeAddress(address: string): Promise<{ lat: number; lng: number } | null> {
-    const google = await this.loadGoogleMaps();
-    const geocoder = new google.maps.Geocoder();
+    const googleLib = await this.loadGoogleMaps();
+    const geocoder = new googleLib.maps.Geocoder();
 
     return new Promise((resolve) => {
       geocoder.geocode({ address }, (results, status) => {

@@ -10,4 +10,8 @@ export interface Hotel {
   image: string;
   amenities: string[];
   discretion: 'high' | 'medium' | 'low';
+  coordinates?: {
+    lat: number;
+    lng: number;
+  };
 }
