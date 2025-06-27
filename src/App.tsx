@@ -28,6 +28,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Forbidden from "./pages/Forbidden";
 import NotFound from "./pages/NotFound";
 import ClientMessaging from "./pages/ClientMessaging";
+import SecurityDashboard from "./pages/SecurityDashboard";
 
 const queryClient = new QueryClient();
 

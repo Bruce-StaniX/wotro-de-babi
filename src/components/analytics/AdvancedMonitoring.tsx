@@ -174,7 +174,7 @@ export const AdvancedMonitoring: React.FC = () => {
           memory: Math.max(20, Math.min(85, prev.memory + (Math.random() - 0.5) * 8)),
           disk: Math.max(15, Math.min(95, prev.disk + (Math.random() - 0.5) * 5)),
           network: Math.max(5, Math.min(50, prev.network + (Math.random() - 0.5) * 15)),
-          status: 'healthy' as const
+          status: 'healthy' as 'healthy' | 'warning' | 'critical'
         };
 
         // Déterminer le statut global
