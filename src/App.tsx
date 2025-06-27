@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+
+import React from 'react';
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import Index from '@/pages/Index';
 import HotelDetails from '@/pages/HotelDetails';
@@ -23,68 +24,64 @@ import TermsOfService from '@/pages/TermsOfService';
 import NotFound from '@/pages/NotFound';
 import Forbidden from '@/pages/Forbidden';
 import HotelierCodeRecovery from '@/pages/HotelierCodeRecovery';
-import { useAuth } from '@/hooks/useAuth';
 import { RoleProtectedRoute } from '@/components/auth/RoleProtectedRoute';
 import { HotelierProtection } from '@/components/auth/HotelierProtection';
 import EstablishmentAdmin from '@/pages/EstablishmentAdmin';
+import { AuthProvider } from '@/components/auth/AuthProvider';
 
 const App: React.FC = () => {
-  const { initializeAuth } = useAuth();
-
-  useEffect(() => {
-    initializeAuth();
-  }, [initializeAuth]);
-
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Index />} />
-        <Route path="/hotel/:id" element={<HotelDetails />} />
-        <Route path="/booking/:id" element={<Booking />} />
-        <Route path="/booking-confirmation" element={<BookingConfirmation />} />
-        <Route path="/booking-enhanced/:id" element={<BookingEnhanced />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/simple-login" element={<SimpleLogin />} />
-        <Route path="/keycloak-login" element={<KeycloakLogin />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/hotelier-login" element={<HotelierSecureLogin />} />
-        <Route path="/hotelier-code-recovery" element={<HotelierCodeRecovery />} />
-        <Route 
-          path="/hotelier-dashboard" 
-          element={
-            <HotelierProtection>
-              <HotelierDashboard />
-            </HotelierProtection>
-          } 
-        />
-        <Route 
-          path="/super-admin" 
-          element={
-            <RoleProtectedRoute requiredRole="super-admin">
-              <SuperAdminDashboard />
-            </RoleProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/advertiser-dashboard" 
-          element={
-            <RoleProtectedRoute requiredRole="advertiser">
-              <AdvertiserDashboard />
-            </RoleProtectedRoute>
-          } 
-        />
-        <Route path="/admin/establishments" element={<EstablishmentAdmin />} />
-        <Route path="/messages" element={<ClientMessaging />} />
-        <Route path="/gamification" element={<Gamification />} />
-        <Route path="/security" element={<SecurityDashboard />} />
-        <Route path="/optimization" element={<OptimizationPage />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/privacy" element={<PrivacyPolicy />} />
-        <Route path="/terms" element={<TermsOfService />} />
-        <Route path="/403" element={<Forbidden />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Router>
+    <AuthProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/hotel/:id" element={<HotelDetails />} />
+          <Route path="/booking/:id" element={<Booking />} />
+          <Route path="/booking-confirmation" element={<BookingConfirmation />} />
+          <Route path="/booking-enhanced/:id" element={<BookingEnhanced />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/simple-login" element={<SimpleLogin />} />
+          <Route path="/keycloak-login" element={<KeycloakLogin />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/hotelier-login" element={<HotelierSecureLogin />} />
+          <Route path="/hotelier-code-recovery" element={<HotelierCodeRecovery />} />
+          <Route 
+            path="/hotelier-dashboard" 
+            element={
+              <HotelierProtection>
+                <HotelierDashboard />
+              </HotelierProtection>
+            } 
+          />
+          <Route 
+            path="/super-admin" 
+            element={
+              <RoleProtectedRoute allowedRoles={["super-admin"]}>
+                <SuperAdminDashboard />
+              </RoleProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/advertiser-dashboard" 
+            element={
+              <RoleProtectedRoute allowedRoles={["advertiser"]}>
+                <AdvertiserDashboard />
+              </RoleProtectedRoute>
+            } 
+          />
+          <Route path="/admin/establishments" element={<EstablishmentAdmin />} />
+          <Route path="/messages" element={<ClientMessaging />} />
+          <Route path="/gamification" element={<Gamification />} />
+          <Route path="/security" element={<SecurityDashboard />} />
+          <Route path="/optimization" element={<OptimizationPage />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/403" element={<Forbidden />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
   );
 };
 
