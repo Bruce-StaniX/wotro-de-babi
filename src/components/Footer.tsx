@@ -1,3 +1,4 @@
+
 import { Heart, Shield, Phone, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -11,10 +12,10 @@ const Footer = () => {
             <div className="flex items-center gap-3 mb-4">
               <img 
                 src="/lovable-uploads/1d659ec2-3886-4a98-8d99-983834bd7efd.png" 
-                alt="Wotro de Babi" 
+                alt="Hotro de Babi" 
                 className="h-10 w-auto object-contain"
               />
-              <h3 className="text-2xl font-bold text-[#F6B800]">Wotro de Babi</h3>
+              <h3 className="text-2xl font-bold text-[#F6B800]">Hotro de Babi</h3>
             </div>
             <p className="text-gray-300 mb-4 max-w-md">
               La première plateforme de réservation discrète en Côte d'Ivoire. 
@@ -57,11 +58,11 @@ const Footer = () => {
                 <span>+225 0709156825</span>
               </a>
               <a 
-                href="mailto:wotrodebabi@gmail.com" 
+                href="mailto:hotrodebabi@gmail.com" 
                 className="flex items-center gap-2 text-gray-300 hover:text-[#F6B800] transition-colors cursor-pointer"
               >
                 <Mail className="w-4 h-4" />
-                <span>wotrodebabi@gmail.com</span>
+                <span>hotrodebabi@gmail.com</span>
               </a>
               <div className="text-sm text-gray-400">
                 <p>Assistance 24h/24</p>
@@ -77,7 +78,7 @@ const Footer = () => {
             <div className="flex items-center gap-2 text-gray-400">
               <Heart className="w-4 h-4 text-red-500" />
               <span className="text-sm">
-                © 2024 Wotro de Babi. Tous droits réservés.
+                © 2024 Hotro de Babi. Tous droits réservés.
               </span>
             </div>
             <div className="text-sm text-gray-400">
