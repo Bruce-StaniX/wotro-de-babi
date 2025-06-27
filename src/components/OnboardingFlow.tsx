@@ -1,39 +1,23 @@
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import LanguageStep from './onboarding/LanguageStep';
 import LocationStep from './onboarding/LocationStep';
-import { texts, communes, type OnboardingFlowProps } from './onboarding/onboardingTypes';
+import { texts, type OnboardingFlowProps } from './onboarding/onboardingTypes';
 
 const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
   const [step, setStep] = useState(1);
-  const [progress, setProgress] = useState(20);
+  const [progress, setProgress] = useState(50);
   const [location, setLocation] = useState<string>('');
-  const [isDetectingLocation, setIsDetectingLocation] = useState(false);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('fr');
 
   const currentTexts = texts[selectedLanguage as keyof typeof texts] || texts.fr;
 
-  // Simulation de la détection GPS
-  const detectLocation = async () => {
-    setIsDetectingLocation(true);
-    setProgress(40);
-    
-    try {
-      // Simuler une détection GPS avec animation
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      const randomCommune = communes[Math.floor(Math.random() * communes.length)];
-      setLocation(randomCommune);
-      setProgress(60);
-      setStep(2);
-    } catch (error) {
-      console.error('Erreur de géolocalisation:', error);
-      setStep(2);
-    } finally {
-      setIsDetectingLocation(false);
-    }
+  const handleLanguageNext = () => {
+    setProgress(75);
+    setStep(2);
   };
 
   const handleComplete = () => {
@@ -42,9 +26,6 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
       onComplete(location || 'Abidjan', isAnonymous, selectedLanguage);
     }, 500);
   };
-
-  // Retirer l'auto-démarrage de la détection
-  // L'utilisateur doit maintenant cliquer sur le bouton pour démarrer
 
   return (
     <div className="fixed inset-0 bg-[#121212] bg-opacity-98 flex items-center justify-center z-50 p-4">
@@ -69,9 +50,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
             <LanguageStep
               selectedLanguage={selectedLanguage}
               onLanguageChange={setSelectedLanguage}
-              isDetectingLocation={isDetectingLocation}
-              location={location}
-              onDetectLocation={detectLocation}
+              onNext={handleLanguageNext}
               currentTexts={currentTexts}
             />
           )}
