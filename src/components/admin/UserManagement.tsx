@@ -11,6 +11,7 @@ import { Edit, Trash2, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { RoleEditDialog } from './RoleEditDialog';
 import { AppRole } from '@/types/auth';
+import { adminService } from '@/services/adminService';
 
 interface UserWithRole {
   id: string;
@@ -31,23 +32,7 @@ export const UserManagement = () => {
   const { data: users, isLoading } = useQuery({
     queryKey: ['admin-users'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select(`
-          id,
-          user_id,
-          email,
-          full_name,
-          created_at,
-          user_roles!user_roles_user_id_fkey(role)
-        `);
-
-      if (error) throw error;
-
-      return data?.map(user => ({
-        ...user,
-        role: (user.user_roles as any[])[0]?.role as AppRole
-      })) as UserWithRole[];
+      return await adminService.getAllUsers();
     },
   });
 

@@ -14,24 +14,29 @@ export interface AdminUser {
 export const adminService = {
   // Récupérer tous les utilisateurs avec leurs rôles
   async getAllUsers(): Promise<AdminUser[]> {
-    const { data, error } = await supabase
+    // First get all profiles
+    const { data: profiles, error: profilesError } = await supabase
       .from('profiles')
-      .select(`
-        id,
-        user_id,
-        email,
-        full_name,
-        created_at,
-        user_roles!user_roles_user_id_fkey(role)
-      `)
+      .select('*')
       .order('created_at', { ascending: false });
 
-    if (error) throw error;
+    if (profilesError) throw profilesError;
 
-    return data?.map(user => ({
-      ...user,
-      role: (user.user_roles as any[])[0]?.role as AppRole
-    })) || [];
+    // Then get all user roles
+    const { data: userRoles, error: rolesError } = await supabase
+      .from('user_roles')
+      .select('user_id, role');
+
+    if (rolesError) throw rolesError;
+
+    // Combine the data
+    return profiles?.map(profile => {
+      const userRole = userRoles?.find(role => role.user_id === profile.user_id);
+      return {
+        ...profile,
+        role: userRole?.role as AppRole || 'client'
+      };
+    }) || [];
   },
 
   // Mettre à jour le rôle d'un utilisateur
