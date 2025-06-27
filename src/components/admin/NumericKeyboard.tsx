@@ -23,6 +23,7 @@ const NumericKeyboard = ({ value, onChange, maxLength, disabled }: NumericKeyboa
     setShuffledNumbers(numbers);
   }, []);
 
+  // Mélanger automatiquement les chiffres au montage du composant (nouvelle session)
   useEffect(() => {
     shuffleNumbers();
   }, [shuffleNumbers]);
@@ -102,15 +103,6 @@ const NumericKeyboard = ({ value, onChange, maxLength, disabled }: NumericKeyboa
           <Delete className="w-6 h-6" />
         </Button>
       </div>
-
-      <Button
-        variant="outline"
-        onClick={shuffleNumbers}
-        disabled={disabled}
-        className="mt-4 text-sm text-gray-400 hover:text-[#F6B800] border-gray-600"
-      >
-        Mélanger les chiffres
-      </Button>
     </div>
   );
 };
