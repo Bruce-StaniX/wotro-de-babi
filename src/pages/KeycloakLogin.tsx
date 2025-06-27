@@ -141,7 +141,7 @@ const KeycloakLogin = () => {
         <CardHeader>
           <div className="text-center mb-4">
             <img 
-              src="/lovable-uploads/f7451733-011d-49ee-9e16-6f2290900ae1.png" 
+              src="/lovable-uploads/1d659ec2-3886-4a98-8d99-983834bd7efd.png" 
               alt="Wotro de Babi" 
               className="h-12 w-auto mx-auto mb-2"
               loading="eager"

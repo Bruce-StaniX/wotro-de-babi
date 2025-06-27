@@ -10,7 +10,7 @@ const Footer = () => {
           <div className="md:col-span-2">
             <div className="flex items-center gap-3 mb-4">
               <img 
-                src="/lovable-uploads/f7451733-011d-49ee-9e16-6f2290900ae1.png" 
+                src="/lovable-uploads/1d659ec2-3886-4a98-8d99-983834bd7efd.png" 
                 alt="Wotro de Babi" 
                 className="h-10 w-auto object-contain"
               />

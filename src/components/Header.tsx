@@ -13,7 +13,7 @@ const Header = () => {
         <div className="flex justify-between items-center h-16">
           <Link to="/" className="flex items-center space-x-2">
             <img 
-              src="/lovable-uploads/f7451733-011d-49ee-9e16-6f2290900ae1.png" 
+              src="/lovable-uploads/1d659ec2-3886-4a98-8d99-983834bd7efd.png" 
               alt="Wotro de Babi" 
               className="h-8 w-auto"
               loading="eager"
