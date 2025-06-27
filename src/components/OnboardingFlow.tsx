@@ -29,23 +29,23 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
 
   return (
     <div className="fixed inset-0 bg-[#121212] bg-opacity-98 flex items-center justify-center z-50 p-4">
-      <Card className="w-full max-w-md bg-[#1A1A1A] border-gray-700 shadow-2xl">
-        <CardHeader className="text-center pb-4">
-          <div className="mb-4">
+      <Card className="w-full max-w-sm bg-[#1A1A1A] border-gray-700 shadow-2xl">
+        <CardHeader className="text-center pb-2">
+          <div className="mb-2">
             <img 
               src="/lovable-uploads/1d659ec2-3886-4a98-8d99-983834bd7efd.png" 
               alt="Hotro de Babi" 
-              className="h-12 w-auto mx-auto mb-3"
+              className="h-8 w-auto mx-auto mb-2"
               loading="eager"
             />
           </div>
-          <CardTitle className="text-[#F6B800] text-xl font-bold">
+          <CardTitle className="text-[#F6B800] text-lg font-bold">
             {currentTexts.welcome}
           </CardTitle>
-          <Progress value={progress} className="mt-4 h-2" />
+          <Progress value={progress} className="mt-3 h-1.5" />
         </CardHeader>
         
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4 p-4">
           {step === 1 && (
             <LanguageStep
               selectedLanguage={selectedLanguage}

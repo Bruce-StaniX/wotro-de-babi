@@ -22,15 +22,15 @@ const LocationStep = ({
   currentTexts
 }: LocationStepProps) => {
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="text-center">
-        <h3 className="text-[#FFF8F0] font-semibold mb-4">
+        <h3 className="text-[#FFF8F0] font-semibold mb-3 text-sm">
           {currentTexts.yourCommune}
         </h3>
       </div>
       
       <Select value={location} onValueChange={onLocationChange}>
-        <SelectTrigger className="bg-[#2A2A2A] border-gray-600 text-[#FFF8F0]">
+        <SelectTrigger className="bg-[#2A2A2A] border-gray-600 text-[#FFF8F0] h-9">
           <SelectValue placeholder={currentTexts.selectCommune} />
         </SelectTrigger>
         <SelectContent className="bg-[#2A2A2A] border-gray-600">
@@ -46,21 +46,21 @@ const LocationStep = ({
         </SelectContent>
       </Select>
 
-      <div className="flex items-center gap-3 p-4 bg-[#2A2A2A] rounded-lg border border-gray-600">
-        <Shield className="w-5 h-5 text-[#F6B800]" />
+      <div className="flex items-center gap-2 p-3 bg-[#2A2A2A] rounded-lg border border-gray-600">
+        <Shield className="w-4 h-4 text-[#F6B800] flex-shrink-0" />
         <div className="flex-1">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={isAnonymous}
               onChange={(e) => onAnonymousChange(e.target.checked)}
-              className="w-4 h-4 accent-[#F6B800]"
+              className="w-3 h-3 accent-[#F6B800]"
             />
-            <span className="text-sm text-[#FFF8F0] font-medium">
+            <span className="text-xs text-[#FFF8F0] font-medium">
               {currentTexts.anonymousConnection}
             </span>
           </label>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-gray-400 mt-0.5">
             {currentTexts.anonymousDesc}
           </p>
         </div>
@@ -69,7 +69,7 @@ const LocationStep = ({
       <Button
         onClick={onComplete}
         disabled={!location}
-        className="w-full bg-[#F6B800] text-[#121212] hover:bg-[#E5A500] transition-all duration-200 font-medium"
+        className="w-full bg-[#F6B800] text-[#121212] hover:bg-[#E5A500] transition-all duration-200 font-medium h-9"
       >
         {currentTexts.start}
         <ArrowRight className="w-4 h-4 ml-2" />
