@@ -2,6 +2,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Hotel } from '@/types/hotel';
 import { mockHotels } from '@/data/mockData';
+import { useTypesenseSearch } from './useTypesenseSearch';
+import { typesenseSearchService } from '@/services/typesenseSearchService';
 
 interface FilterOptions {
   priceRange: [number, number];
@@ -19,6 +21,7 @@ export const useHotelFiltering = () => {
   const [selectedCommune, setSelectedCommune] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [useTypesense, setUseTypesense] = useState(false);
   const [filters, setFilters] = useState<FilterOptions>({
     priceRange: [0, 50000],
     minRating: 0,
@@ -29,14 +32,15 @@ export const useHotelFiltering = () => {
     services: []
   });
 
-  // Chargement simple et unique
+  const typesenseSearch = useTypesenseSearch();
+
+  // Initialize and index hotels
   useEffect(() => {
-    const loadHotels = () => {
+    const loadHotels = async () => {
       try {
         setIsLoading(true);
         setError(null);
         
-        // Charger depuis localStorage ou utiliser les données par défaut
         const saved = localStorage.getItem('wotro_establishments');
         let loadedHotels = mockHotels;
         
@@ -53,33 +57,46 @@ export const useHotelFiltering = () => {
         
         setHotels(loadedHotels);
         console.log('✅ Hotels loaded:', loadedHotels.length);
+
+        // Try to initialize Typesense
+        try {
+          await typesenseSearchService.indexHotels(loadedHotels);
+          setUseTypesense(true);
+          console.log('✅ Typesense initialized');
+        } catch (typesenseError) {
+          console.warn('⚠️ Typesense not available, using fallback search');
+          setUseTypesense(false);
+        }
         
       } catch (err) {
         console.error('❌ Error loading hotels:', err);
         setError('Erreur de chargement');
-        setHotels(mockHotels); // Fallback
+        setHotels(mockHotels);
       } finally {
         setIsLoading(false);
       }
     };
 
     loadHotels();
-  }, []); // Pas de dépendances, exécution unique
+  }, []);
 
-  // Filtrage simple
+  // Filtered hotels using either Typesense or fallback
   const filteredHotels = useMemo(() => {
+    if (useTypesense) {
+      return typesenseSearch.hotels;
+    }
+
+    // Fallback filtering
     if (!Array.isArray(hotels)) return [];
 
     let filtered = hotels.filter(hotel => hotel && hotel.id && hotel.name);
 
-    // Filtrer par commune
     if (selectedCommune && selectedCommune.trim()) {
       filtered = filtered.filter(hotel => 
         hotel.commune && hotel.commune.trim() === selectedCommune.trim()
       );
     }
 
-    // Filtrer par terme de recherche
     if (searchTerm && searchTerm.trim()) {
       const term = searchTerm.toLowerCase().trim();
       filtered = filtered.filter(hotel =>
@@ -89,7 +106,6 @@ export const useHotelFiltering = () => {
       );
     }
 
-    // Autres filtres
     if (filters.priceRange) {
       filtered = filtered.filter(hotel =>
         typeof hotel.pricePerHour === 'number' &&
@@ -109,9 +125,8 @@ export const useHotelFiltering = () => {
     }
 
     return filtered;
-  }, [hotels, searchTerm, selectedCommune, filters]);
+  }, [hotels, searchTerm, selectedCommune, filters, useTypesense, typesenseSearch.hotels]);
 
-  // Fonctions de mise à jour simples
   const updateSearchTerm = (term: string) => {
     setSearchTerm(term);
   };
@@ -122,9 +137,28 @@ export const useHotelFiltering = () => {
 
   const executeSearch = async () => {
     setIsLoading(true);
-    // Simulation d'une recherche
-    await new Promise(resolve => setTimeout(resolve, 200));
-    setIsLoading(false);
+    
+    try {
+      if (useTypesense) {
+        const searchFilters = {
+          commune: selectedCommune,
+          priceRange: filters.priceRange,
+          minRating: filters.minRating,
+          certifiedOnly: filters.certifiedOnly,
+          amenities: filters.amenities,
+        };
+        
+        await typesenseSearch.searchHotels(searchTerm || '*', searchFilters);
+      } else {
+        // Fallback search simulation
+        await new Promise(resolve => setTimeout(resolve, 200));
+      }
+    } catch (error) {
+      console.error('Search error:', error);
+      setError('Erreur lors de la recherche');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return {
@@ -135,9 +169,11 @@ export const useHotelFiltering = () => {
     filters,
     setFilters,
     filteredHotels,
-    isLoading,
-    error,
+    isLoading: isLoading || typesenseSearch.isLoading,
+    error: error || typesenseSearch.error,
     executeSearch,
-    totalHotels: hotels.length
+    totalHotels: useTypesense ? typesenseSearch.totalFound : hotels.length,
+    useTypesense,
+    searchTime: typesenseSearch.searchTime,
   };
 };
