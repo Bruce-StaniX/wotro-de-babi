@@ -4,14 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { communes } from '@/data/mockData';
 import { useState, useEffect, useCallback } from 'react';
-import { useHotelSearch } from '@/hooks/useHotelSearch';
 
 interface SearchSectionProps {
   searchTerm: string;
   selectedCommune: string;
   onSearchChange: (term: string) => void;
   onCommuneChange: (commune: string) => void;
-  onSearch: () => Promise<void>; // ✅ Corrigé pour accepter une fonction asynchrone
+  onSearch: () => Promise<void>;
   isLoading?: boolean;
   totalResults?: number;
 }
@@ -25,22 +24,11 @@ const SearchSection = ({
   isLoading = false,
   totalResults = 0
 }: SearchSectionProps) => {
-  const [suggestions, setSuggestions] = useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [debouncedTerm, setDebouncedTerm] = useState(searchTerm);
-  const { autocomplete } = useHotelSearch();
-
-  // Debouncing du terme de recherche
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedTerm(searchTerm);
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, [searchTerm]);
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
+      e.preventDefault();
       onSearch();
       setShowSuggestions(false);
     }
@@ -53,32 +41,26 @@ const SearchSection = ({
     setTimeout(() => onSearch(), 100);
   }, [onCommuneChange, onSearch]);
 
-  // Autocomplétion avec Typesense
-  useEffect(() => {
-    const fetchSuggestions = async () => {
-      if (debouncedTerm.length > 2) {
-        try {
-          const results = await autocomplete(debouncedTerm);
-          setSuggestions(results);
-          setShowSuggestions(true);
-        } catch (error) {
-          console.error('❌ Erreur autocomplétion:', error);
-          setSuggestions([]);
-        }
-      } else {
-        setSuggestions([]);
-        setShowSuggestions(false);
-      }
-    };
+  const handleSearchClick = useCallback(async () => {
+    try {
+      console.log('🔍 Démarrage de la recherche...');
+      setShowSuggestions(false);
+      await onSearch();
+    } catch (error) {
+      console.error('❌ Erreur lors du clic recherche:', error);
+    }
+  }, [onSearch]);
 
-    fetchSuggestions();
-  }, [debouncedTerm, autocomplete]);
-
-  const handleSuggestionClick = useCallback((suggestion: any) => {
-    onSearchChange(suggestion.name);
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    onSearchChange(value);
     setShowSuggestions(false);
-    onSearch();
-  }, [onSearchChange, onSearch]);
+  }, [onSearchChange]);
+
+  const handleInputFocus = useCallback(() => {
+    // Ne plus gérer l'autocomplétion pour éviter les conflits
+    setShowSuggestions(false);
+  }, []);
 
   return (
     <section className="px-4 py-6 bg-gradient-to-b from-[#121212] to-gray-900 relative">
@@ -102,9 +84,9 @@ const SearchSection = ({
               <Input
                 placeholder="Rechercher un établissement, équipement..."
                 value={searchTerm}
-                onChange={(e) => onSearchChange(e.target.value)}
+                onChange={handleInputChange}
                 onKeyPress={handleKeyPress}
-                onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+                onFocus={handleInputFocus}
                 className="bg-gray-800 border-gray-700 text-[#FFF8F0] placeholder-gray-400 pl-10 h-12 text-base transition-all duration-200 focus:ring-2 focus:ring-[#F6B800] focus:border-[#F6B800]"
                 disabled={isLoading}
               />
@@ -114,32 +96,6 @@ const SearchSection = ({
                 </div>
               )}
             </div>
-            
-            {/* Suggestions d'autocomplétion améliorées */}
-            {showSuggestions && suggestions.length > 0 && (
-              <div className="absolute z-20 w-full mt-2 bg-gray-800 border border-gray-700 rounded-lg shadow-xl max-h-60 overflow-y-auto">
-                {suggestions.slice(0, 5).map((suggestion, index) => (
-                  <div
-                    key={`${suggestion.id}-${index}`}
-                    className="px-4 py-3 hover:bg-gray-700 cursor-pointer text-[#FFF8F0] transition-colors border-b border-gray-700 last:border-b-0"
-                    onClick={() => handleSuggestionClick(suggestion)}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <Search className="w-4 h-4 text-gray-400" />
-                      <div>
-                        <div className="font-medium">{suggestion.name}</div>
-                        {suggestion.commune && (
-                          <div className="text-sm text-gray-400 flex items-center mt-1">
-                            <MapPin className="w-3 h-3 mr-1" />
-                            {suggestion.commune}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
           
           <div className="relative">
@@ -160,10 +116,7 @@ const SearchSection = ({
           
           <Button 
             className="bg-gradient-to-r from-[#F6B800] to-orange-500 text-[#121212] hover:from-[#F6B800]/90 hover:to-orange-500/90 transition-all duration-300 h-12 px-8 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105"
-            onClick={() => {
-              onSearch();
-              setShowSuggestions(false);
-            }}
+            onClick={handleSearchClick}
             disabled={isLoading}
           >
             {isLoading ? (
