@@ -1,4 +1,3 @@
-
 import { supabase } from '@/integrations/supabase/client';
 
 export interface HotelRating {
@@ -29,7 +28,6 @@ export class RatingService {
 
       if (error) {
         console.error('RatingService: Database error:', error);
-        // Retourner un tableau vide plutôt que de throw pour éviter le chargement infini
         return [];
       }
 
@@ -37,7 +35,6 @@ export class RatingService {
       return data || [];
     } catch (error) {
       console.error('RatingService: Exception in getHotelRatings:', error);
-      // Toujours retourner un tableau vide en cas d'erreur
       return [];
     }
   }
@@ -45,7 +42,6 @@ export class RatingService {
   static async getUserRating(hotelId: string): Promise<HotelRating | null> {
     console.log('RatingService: Getting user rating for hotel', hotelId);
     try {
-      // Vérifier d'abord si l'utilisateur est connecté
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       
       if (authError || !user) {

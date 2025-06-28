@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -30,40 +29,28 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
     lg: 'w-5 h-5'
   };
 
-  // Récupérer les notes de l'hôtel avec timeout et retry limité
+  // Récupérer les notes de l'hôtel avec configuration simplifiée
   const { data: ratings = [], isLoading: ratingsLoading, error: ratingsError } = useQuery({
     queryKey: ['hotel-ratings', hotelId],
     queryFn: () => RatingService.getHotelRatings(hotelId),
-    retry: 1,
+    retry: 2,
     staleTime: 30000,
-    gcTime: 300000, // 5 minutes
     refetchOnWindowFocus: false,
-    // Timeout automatique après 10 secondes
-    meta: {
-      timeout: 10000
-    }
   });
 
-  // Récupérer la note de l'utilisateur actuel avec gestion d'erreur améliorée
+  // Récupérer la note de l'utilisateur actuel
   const { data: userRating, isLoading: userRatingLoading, error: userRatingError } = useQuery({
     queryKey: ['user-rating', hotelId],
     queryFn: () => RatingService.getUserRating(hotelId),
-    retry: 1,
+    retry: 2,
     staleTime: 30000,
-    gcTime: 300000, // 5 minutes
     refetchOnWindowFocus: false,
-    // Timeout automatique après 8 secondes
-    meta: {
-      timeout: 8000
-    }
   });
 
   console.log('Ratings data:', ratings);
   console.log('User rating:', userRating);
   console.log('Ratings loading:', ratingsLoading);
   console.log('User rating loading:', userRatingLoading);
-  console.log('Ratings error:', ratingsError);
-  console.log('User rating error:', userRatingError);
 
   // Mutation pour créer/mettre à jour une note
   const ratingMutation = useMutation({
@@ -151,10 +138,9 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
     });
   };
 
-  // Gérer l'état de chargement avec timeout
+  // Gérer l'état de chargement
   const isActuallyLoading = ratingsLoading || userRatingLoading;
   
-  // Affichage pendant le chargement limité à 10 secondes max
   if (isActuallyLoading) {
     return (
       <div className="space-y-3">
@@ -164,7 +150,7 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
               <Star key={i} className={`${sizeClasses[size]} text-gray-400 animate-pulse`} />
             ))}
           </div>
-          <span className="text-sm text-gray-300">Chargement des notes...</span>
+          <span className="text-sm text-gray-300">Chargement...</span>
         </div>
       </div>
     );
