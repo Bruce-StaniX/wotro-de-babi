@@ -219,36 +219,37 @@ const Sidebar = React.forwardRef<
         data-variant={variant}
         data-side={side}
       >
-        {/* This is what handles the sidebar gap on desktop - Fixed spacing issue */}
+        {/* This is what handles the sidebar gap on desktop - Proper spacing control */}
         <div
           className={cn(
             "duration-200 relative h-svh bg-transparent transition-[width] ease-linear",
-            // When collapsed with offcanvas, take no space
-            "group-data-[collapsible=offcanvas]:w-0",
-            // When expanded, take full width
-            "group-data-[state=expanded]:w-[--sidebar-width]",
-            // When collapsed with icon mode, take icon width
-            "group-data-[collapsible=icon]:w-[--sidebar-width-icon]",
-            "group-data-[side=right]:rotate-180",
-            // Default width when expanded
-            state === "expanded" ? "w-[--sidebar-width]" : "",
-            // No width when collapsed and offcanvas
-            state === "collapsed" && collapsible === "offcanvas" ? "w-0" : "",
-            // Icon width when collapsed and icon mode
-            state === "collapsed" && collapsible === "icon" ? "w-[--sidebar-width-icon]" : ""
+            // Expanded state: full width
+            state === "expanded" && "w-[--sidebar-width]",
+            // Collapsed offcanvas: no space at all
+            state === "collapsed" && collapsible === "offcanvas" && "w-0",
+            // Collapsed icon: icon width only
+            state === "collapsed" && collapsible === "icon" && "w-[--sidebar-width-icon]",
+            "group-data-[side=right]:rotate-180"
           )}
         />
         <div
           className={cn(
             "duration-200 fixed inset-y-0 z-10 hidden h-svh transition-[left,right,width] ease-linear md:flex",
-            // Dynamic width based on state
-            state === "expanded" ? "w-[--sidebar-width]" : "",
-            state === "collapsed" && collapsible === "icon" ? "w-[--sidebar-width-icon]" : "",
-            state === "collapsed" && collapsible === "offcanvas" ? "w-0" : "",
+            // Width control based on state
+            state === "expanded" && "w-[--sidebar-width]",
+            state === "collapsed" && collapsible === "icon" && "w-[--sidebar-width-icon]",
+            state === "collapsed" && collapsible === "offcanvas" && "w-0",
+            // Position control
             side === "left"
-              ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
-              : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
-            // Adjust the padding for floating and inset variants.
+              ? cn(
+                  "left-0",
+                  state === "collapsed" && collapsible === "offcanvas" && "left-[calc(var(--sidebar-width)*-1)]"
+                )
+              : cn(
+                  "right-0", 
+                  state === "collapsed" && collapsible === "offcanvas" && "right-[calc(var(--sidebar-width)*-1)]"
+                ),
+            // Variant-specific adjustments
             variant === "floating" || variant === "inset"
               ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]"
               : "group-data-[collapsible=icon]:w-[--sidebar-width-icon] group-data-[side=left]:border-r group-data-[side=right]:border-l",
