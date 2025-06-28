@@ -113,7 +113,7 @@ const Header = () => {
                       <Shield className="w-4 h-4 mr-2" />
                       Espace Hôtelier
                     </Button>
-                    
+
                     {/* Privacy Mode Selector - Only visible in mobile menu */}
                     <div className="pt-3 border-t border-gray-700">
                       <PrivacyModeSelector />
@@ -122,7 +122,7 @@ const Header = () => {
                 </SheetContent>
               </Sheet>
             )}
-            
+
             <AuthButton />
           </div>
         </div>
