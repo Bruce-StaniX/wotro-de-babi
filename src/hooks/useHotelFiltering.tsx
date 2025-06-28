@@ -50,18 +50,31 @@ export const useHotelFiltering = () => {
   const filteredHotels = useMemo(() => {
     let filtered = hotels;
 
-    // Filtrer par terme de recherche
-    if (searchTerm) {
-      filtered = filtered.filter(hotel =>
-        hotel.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        hotel.commune.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+    console.log('Début du filtrage:', {
+      totalHotels: hotels.length,
+      searchTerm,
+      selectedCommune,
+      filters
+    });
+
+    // Filtrer par commune en PREMIER
+    if (selectedCommune) {
+      filtered = filtered.filter(hotel => {
+        const matches = hotel.commune === selectedCommune;
+        console.log(`Hôtel ${hotel.name} (${hotel.commune}) - Match commune "${selectedCommune}":`, matches);
+        return matches;
+      });
+      console.log(`Après filtrage par commune "${selectedCommune}":`, filtered.length, 'résultats');
     }
 
-    // Filtrer par commune
-    if (selectedCommune) {
-      filtered = filtered.filter(hotel => hotel.commune === selectedCommune);
-      console.log(`Filtrage par commune "${selectedCommune}":`, filtered.length, 'résultats');
+    // Filtrer par terme de recherche
+    if (searchTerm) {
+      const termLower = searchTerm.toLowerCase();
+      filtered = filtered.filter(hotel =>
+        hotel.name.toLowerCase().includes(termLower) ||
+        hotel.commune.toLowerCase().includes(termLower)
+      );
+      console.log(`Après filtrage par terme "${searchTerm}":`, filtered.length, 'résultats');
     }
 
     // Filtrer par gamme de prix
@@ -94,6 +107,7 @@ export const useHotelFiltering = () => {
       );
     }
 
+    console.log('Résultat final du filtrage:', filtered.length, 'hôtels');
     return filtered;
   }, [hotels, searchTerm, selectedCommune, filters]);
 
@@ -111,7 +125,7 @@ export const useHotelFiltering = () => {
     setSearchTerm,
     selectedCommune,
     setSelectedCommune: (commune: string) => {
-      console.log('Sélection de commune:', commune);
+      console.log('Hook - Sélection de commune:', commune);
       setSelectedCommune(commune);
     },
     filters,

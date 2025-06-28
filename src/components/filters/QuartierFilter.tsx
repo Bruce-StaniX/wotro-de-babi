@@ -14,18 +14,20 @@ const QuartierFilter = ({
   onQuartierSelect 
 }: QuartierFilterProps) => {
   const toggleQuartier = (quartier: string) => {
+    console.log('Toggle quartier appelé avec:', quartier);
+    
     const newQuartiers = selectedQuartiers.includes(quartier)
       ? selectedQuartiers.filter(q => q !== quartier)
       : [...selectedQuartiers, quartier];
     
+    console.log('Nouveaux quartiers sélectionnés:', newQuartiers);
     onQuartierChange(newQuartiers);
     
-    // Si une fonction de sélection est fournie, l'appeler
+    // Si une fonction de sélection est fournie, l'appeler immédiatement
     if (onQuartierSelect) {
+      console.log('Appel de onQuartierSelect avec:', quartier);
       onQuartierSelect(quartier);
     }
-    
-    console.log('Quartier sélectionné/désélectionné:', quartier);
   };
 
   return (
