@@ -1,9 +1,10 @@
+
 import React, { useState } from 'react';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import Header from '@/components/Header';
 import DashboardHeader from '@/components/hotelier/DashboardHeader';
 import DashboardTabs from '@/components/hotelier/DashboardTabs';
-import DashboardStats from '@/components/hotelier/DashboardStats';
+import PersonalizedDashboard from '@/components/hotelier/PersonalizedDashboard';
 import HotelManagement from '@/components/hotelier/HotelManagement';
 import DynamicPricing from '@/components/hotelier/DynamicPricing';
 import HotelierStats from '@/components/hotelier/HotelierStats';
@@ -57,7 +58,7 @@ const HotelierDashboard = () => {
           <DashboardTabs />
 
           <TabsContent value="overview" className="space-y-6">
-            <DashboardStats stats={stats} />
+            <PersonalizedDashboard />
             <HotelierStats stats={stats} />
           </TabsContent>
 

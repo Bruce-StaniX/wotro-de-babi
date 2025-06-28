@@ -57,11 +57,11 @@ const Header = () => {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate('/hotelier-login')}
+              onClick={() => navigate('/hotelier-auth')}
               className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black flex items-center text-xs"
             >
               <Shield className="w-3 h-3 mr-1" />
-              Hôtelier
+              Espace Hôtelier
             </Button>
           </nav>
 
@@ -107,7 +107,7 @@ const Header = () => {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => navigate('/hotelier-login')}
+                      onClick={() => navigate('/hotelier-auth')}
                       className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black flex items-center justify-start text-sm"
                     >
                       <Shield className="w-4 h-4 mr-2" />
@@ -129,6 +129,3 @@ const Header = () => {
       </div>
     </header>
   );
-};
-
-export default Header;
