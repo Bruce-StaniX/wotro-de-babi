@@ -13,6 +13,24 @@ interface FilterOptions {
   services: string[];
 }
 
+// Mapping des grandes communes vers leurs quartiers
+const communeMapping: Record<string, string[]> = {
+  'Abidjan': [
+    'Cocody', 'Plateau', 'Marcory', 'Yopougon', 'Treichville', 
+    'Port-Bouët', 'Adjamé', 'Koumassi', 'Attécoubé', 'Abobo'
+  ],
+  'Bingerville': ['Bingerville'],
+  'Bassam': ['Bassam'],
+  'Songon': ['Songon'],
+  'Anyama': ['Anyama'],
+  'Dabou': ['Dabou'],
+  'Jacqueville': ['Jacqueville'],
+  'Alépé': ['Alépé'],
+  'Bonoua': ['Bonoua'],
+  'Azaguié': ['Azaguié'],
+  'Assinie': ['Assinie']
+};
+
 export const useHotelFiltering = () => {
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -57,11 +75,16 @@ export const useHotelFiltering = () => {
       filters
     });
 
-    // Filtrer par commune en PREMIER
+    // Filtrer par commune en PREMIER avec mapping des quartiers
     if (selectedCommune) {
+      // Obtenir la liste des quartiers pour cette commune
+      const quartiersToMatch = communeMapping[selectedCommune] || [selectedCommune];
+      
       filtered = filtered.filter(hotel => {
-        const matches = hotel.commune === selectedCommune;
-        console.log(`Hôtel ${hotel.name} (${hotel.commune}) - Match commune "${selectedCommune}":`, matches);
+        // Vérifier si la commune de l'hôtel correspond à la commune sélectionnée
+        // ou si elle fait partie des quartiers de cette commune
+        const matches = quartiersToMatch.includes(hotel.commune) || hotel.commune === selectedCommune;
+        console.log(`Hôtel ${hotel.name} (${hotel.commune}) - Match commune "${selectedCommune}" avec quartiers [${quartiersToMatch.join(', ')}]:`, matches);
         return matches;
       });
       console.log(`Après filtrage par commune "${selectedCommune}":`, filtered.length, 'résultats');
