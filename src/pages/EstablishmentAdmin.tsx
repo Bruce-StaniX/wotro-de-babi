@@ -7,10 +7,11 @@ import EstablishmentEditor from '@/components/admin/EstablishmentEditor';
 import AdTestPanel from '@/components/ads/AdTestPanel';
 import { AdminCodeSettings } from '@/components/admin/AdminCodeSettings';
 import HotelierCodeAdmin from '@/components/admin/HotelierCodeAdmin';
+import HotelierAccountManager from '@/components/admin/HotelierAccountManager';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { RefreshCw, Download, Upload, TestTube, Settings, User } from 'lucide-react';
+import { RefreshCw, Download, Upload, TestTube, Settings, User, Shield } from 'lucide-react';
 import { establishmentService } from '@/services/establishmentService';
 import { useToast } from '@/hooks/use-toast';
 
@@ -104,16 +105,20 @@ const EstablishmentAdmin = () => {
         </div>
 
         <Tabs defaultValue="establishments" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 bg-gray-800">
+          <TabsList className="grid w-full grid-cols-5 bg-gray-800">
             <TabsTrigger value="establishments" className="text-gray-300 data-[state=active]:text-[#F6B800]">
               Établissements
+            </TabsTrigger>
+            <TabsTrigger value="hoteliers" className="text-gray-300 data-[state=active]:text-[#F6B800]">
+              <User className="w-4 h-4 mr-2" />
+              Comptes Hôteliers
             </TabsTrigger>
             <TabsTrigger value="settings" className="text-gray-300 data-[state=active]:text-[#F6B800]">
               <Settings className="w-4 h-4 mr-2" />
               Paramètres
             </TabsTrigger>
             <TabsTrigger value="hotelier-code" className="text-gray-300 data-[state=active]:text-[#F6B800]">
-              <User className="w-4 h-4 mr-2" />
+              <Shield className="w-4 h-4 mr-2" />
               Code Hôtelier
             </TabsTrigger>
             <TabsTrigger value="admob" className="text-gray-300 data-[state=active]:text-[#F6B800]">
@@ -170,6 +175,10 @@ const EstablishmentAdmin = () => {
               establishments={establishments}
               onEstablishmentsChange={setEstablishments}
             />
+          </TabsContent>
+
+          <TabsContent value="hoteliers">
+            <HotelierAccountManager />
           </TabsContent>
 
           <TabsContent value="settings">
