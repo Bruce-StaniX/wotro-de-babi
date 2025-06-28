@@ -14,10 +14,6 @@ interface FilterOptions {
 
 // Mapping des grandes communes vers leurs quartiers
 const communeMapping: Record<string, string[]> = {
-  'Abidjan': [
-    'Cocody', 'Plateau', 'Marcory', 'Yopougon', 'Treichville', 
-    'Port-Bouët', 'Adjamé', 'Koumassi', 'Attécoubé', 'Abobo'
-  ],
   'Bingerville': ['Bingerville'],
   'Bassam': ['Bassam'],
   'Songon': ['Songon'],
