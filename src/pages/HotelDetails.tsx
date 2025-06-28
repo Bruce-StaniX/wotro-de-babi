@@ -1,4 +1,3 @@
-
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, MapPin, Star, Shield, Wifi, Car, Phone, Clock, Users, Heart } from 'lucide-react';
@@ -11,6 +10,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import ContactDialog from '@/components/ContactDialog';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
+import StarRating from '@/components/StarRating';
 
 const HotelDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -105,9 +105,15 @@ const HotelDetails = () => {
                     <MapPin className="w-5 h-5 mr-2" />
                     {hotel.commune}
                   </div>
-                  <div className="flex items-center">
-                    <Star className="w-5 h-5 mr-1 text-[#F6B800]" />
-                    <span className="font-semibold">{hotel.rating}/5</span>
+                  
+                  {/* Système de notation intégré */}
+                  <div className="mb-3">
+                    <StarRating 
+                      hotelId={hotel.id} 
+                      hotelName={hotel.name}
+                      showForm={true}
+                      size="lg"
+                    />
                   </div>
                 </div>
                 {hotel.certified && (

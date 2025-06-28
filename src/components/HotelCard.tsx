@@ -1,9 +1,9 @@
-
 import { MapPin, Star, Shield, Heart, Clock, Users } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Hotel } from '@/types/hotel';
+import StarRating from './StarRating';
 
 interface HotelCardProps {
   hotel: Hotel;
@@ -66,10 +66,16 @@ const HotelCard = ({ hotel, onViewDetails }: HotelCardProps) => {
           <CardTitle className="text-[#FFF8F0] text-lg group-hover:text-[#F6B800] transition-colors">
             {hotel.name}
           </CardTitle>
-          <div className="flex items-center text-gray-300">
-            <Star className="w-4 h-4 mr-1 text-[#F6B800]" />
-            <span className="text-sm font-medium">{hotel.rating}/5</span>
-          </div>
+        </div>
+        
+        {/* Système de notation intégré dans la carte */}
+        <div className="mt-2">
+          <StarRating 
+            hotelId={hotel.id} 
+            hotelName={hotel.name}
+            showForm={false}
+            size="sm"
+          />
         </div>
       </CardHeader>
       <CardContent>

@@ -1,0 +1,134 @@
+
+import { supabase } from '@/integrations/supabase/client';
+
+export interface HotelRating {
+  id: string;
+  user_id: string;
+  hotel_id: string;
+  rating: number;
+  comment?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateRatingData {
+  hotel_id: string;
+  rating: number;
+  comment?: string;
+}
+
+export class RatingService {
+  static async getHotelRatings(hotelId: string): Promise<HotelRating[]> {
+    console.log('RatingService: Getting ratings for hotel', hotelId);
+    try {
+      const { data, error } = await supabase
+        .from('hotel_ratings')
+        .select('*')
+        .eq('hotel_id', hotelId)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('RatingService: Error fetching ratings:', error);
+        throw error;
+      }
+
+      console.log('RatingService: Retrieved ratings:', data?.length || 0);
+      return data || [];
+    } catch (error) {
+      console.error('RatingService: Exception in getHotelRatings:', error);
+      throw error;
+    }
+  }
+
+  static async getUserRating(hotelId: string): Promise<HotelRating | null> {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return null;
+
+      const { data, error } = await supabase
+        .from('hotel_ratings')
+        .select('*')
+        .eq('hotel_id', hotelId)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error('RatingService: Error fetching user rating:', error);
+        throw error;
+      }
+
+      return data;
+    } catch (error) {
+      console.error('RatingService: Exception in getUserRating:', error);
+      throw error;
+    }
+  }
+
+  static async createOrUpdateRating(ratingData: CreateRatingData): Promise<HotelRating> {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('User must be authenticated');
+
+      // Vérifier si l'utilisateur a déjà noté cet hôtel
+      const existingRating = await this.getUserRating(ratingData.hotel_id);
+
+      const payload = {
+        user_id: user.id,
+        hotel_id: ratingData.hotel_id,
+        rating: ratingData.rating,
+        comment: ratingData.comment || null,
+        updated_at: new Date().toISOString()
+      };
+
+      if (existingRating) {
+        // Mettre à jour la note existante
+        const { data, error } = await supabase
+          .from('hotel_ratings')
+          .update(payload)
+          .eq('id', existingRating.id)
+          .select()
+          .single();
+
+        if (error) throw error;
+        return data;
+      } else {
+        // Créer une nouvelle note
+        const { data, error } = await supabase
+          .from('hotel_ratings')
+          .insert(payload)
+          .select()
+          .single();
+
+        if (error) throw error;
+        return data;
+      }
+    } catch (error) {
+      console.error('RatingService: Exception in createOrUpdateRating:', error);
+      throw error;
+    }
+  }
+
+  static async deleteRating(hotelId: string): Promise<void> {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('User must be authenticated');
+
+      const { error } = await supabase
+        .from('hotel_ratings')
+        .delete()
+        .eq('hotel_id', hotelId)
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('RatingService: Exception in deleteRating:', error);
+      throw error;
+    }
+  }
+
+  static calculateAverageRating(ratings: HotelRating[]): number {
+    if (!ratings || ratings.length === 0) return 0;
+    const sum = ratings.reduce((total, rating) => total + rating.rating, 0);
+    return Math.round((sum / ratings.length) * 10) / 10; // Arrondi à 1 décimale
+  }
+}
