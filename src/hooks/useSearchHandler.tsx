@@ -35,11 +35,11 @@ export const useSearchHandler = ({
         );
       }
       
-      return;
+      return Promise.resolve();
     } catch (error) {
       console.error('SearchHandler - Erreur lors de la recherche:', error);
       showError('Erreur de recherche', 'Impossible d\'effectuer la recherche');
-      return;
+      return Promise.resolve();
     }
   }, [executeSearch, filteredHotels.length, searchTerm, selectedCommune, showSuccess, showError, showInfo]);
 
