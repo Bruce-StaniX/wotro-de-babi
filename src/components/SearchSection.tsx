@@ -1,9 +1,9 @@
 
-import { Search, MapPin } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { communes } from '@/data/mockData';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 
 interface SearchSectionProps {
   searchTerm: string;
@@ -29,7 +29,7 @@ const SearchSection = ({
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      onSearch();
+      onSearch().catch(console.error);
       setShowSuggestions(false);
     }
   };
@@ -37,8 +37,7 @@ const SearchSection = ({
   const handleCommuneSelect = useCallback((commune: string) => {
     console.log('🏘️ Commune sélectionnée:', commune || 'Toutes les communes');
     onCommuneChange(commune);
-    // Déclencher la recherche après un court délai
-    setTimeout(() => onSearch(), 100);
+    setTimeout(() => onSearch().catch(console.error), 100);
   }, [onCommuneChange, onSearch]);
 
   const handleSearchClick = useCallback(async () => {
@@ -57,11 +56,6 @@ const SearchSection = ({
     setShowSuggestions(false);
   }, [onSearchChange]);
 
-  const handleInputFocus = useCallback(() => {
-    // Ne plus gérer l'autocomplétion pour éviter les conflits
-    setShowSuggestions(false);
-  }, []);
-
   return (
     <section className="px-4 py-6 bg-gradient-to-b from-[#121212] to-gray-900 relative">
       <div className="max-w-6xl mx-auto">
@@ -76,8 +70,9 @@ const SearchSection = ({
             </p>
           )}
         </div>
-        
+
         <div className="flex flex-col md:flex-row gap-4 max-w-4xl mx-auto">
+          {/* Champ de recherche */}
           <div className="flex-1 relative">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -86,7 +81,6 @@ const SearchSection = ({
                 value={searchTerm}
                 onChange={handleInputChange}
                 onKeyPress={handleKeyPress}
-                onFocus={handleInputFocus}
                 className="bg-gray-800 border-gray-700 text-[#FFF8F0] placeholder-gray-400 pl-10 h-12 text-base transition-all duration-200 focus:ring-2 focus:ring-[#F6B800] focus:border-[#F6B800]"
                 disabled={isLoading}
               />
@@ -97,7 +91,8 @@ const SearchSection = ({
               )}
             </div>
           </div>
-          
+
+          {/* Select des communes */}
           <div className="relative">
             <select
               value={selectedCommune}
@@ -113,7 +108,8 @@ const SearchSection = ({
               ))}
             </select>
           </div>
-          
+
+          {/* Bouton Rechercher */}
           <Button 
             className="bg-gradient-to-r from-[#F6B800] to-orange-500 text-[#121212] hover:from-[#F6B800]/90 hover:to-orange-500/90 transition-all duration-300 h-12 px-8 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105"
             onClick={handleSearchClick}
