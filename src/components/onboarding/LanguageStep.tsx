@@ -21,12 +21,18 @@ const LanguageStep = ({
 
   const handleLanguageSelect = (language: string) => {
     console.log('LanguageStep - Sélection langue:', language);
-    onLanguageChange(language);
+    if (language && language !== selectedLanguage) {
+      onLanguageChange(language);
+    }
   };
 
-  const handleNext = () => {
-    console.log('LanguageStep - Clic sur Suivant');
-    onNext();
+  const handleNext = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    console.log('LanguageStep - Clic sur Suivant avec langue:', selectedLanguage);
+    if (selectedLanguage) {
+      onNext();
+    }
   };
 
   return (
@@ -36,7 +42,11 @@ const LanguageStep = ({
         <label className="text-sm font-medium text-[#FFF8F0] mb-2 block">
           {currentTexts.language}
         </label>
-        <Select value={selectedLanguage} onValueChange={handleLanguageSelect}>
+        <Select 
+          value={selectedLanguage} 
+          onValueChange={handleLanguageSelect}
+          required
+        >
           <SelectTrigger className="bg-[#2A2A2A] border-gray-600 text-[#FFF8F0] w-full h-9">
             <SelectValue placeholder="Sélectionner une langue" />
           </SelectTrigger>
@@ -46,7 +56,7 @@ const LanguageStep = ({
                 key={lang.code} 
                 value={lang.code}
                 disabled={lang.disabled}
-                className="text-[#FFF8F0] focus:bg-gray-700 hover:bg-gray-700"
+                className="text-[#FFF8F0] focus:bg-gray-700 hover:bg-gray-700 cursor-pointer"
               >
                 {lang.flag} {lang.label}
               </SelectItem>
@@ -58,7 +68,8 @@ const LanguageStep = ({
       <Button
         type="button"
         onClick={handleNext}
-        className="w-full bg-[#F6B800] text-[#121212] hover:bg-[#E5A500] transition-colors h-9"
+        disabled={!selectedLanguage}
+        className="w-full bg-[#F6B800] text-[#121212] hover:bg-[#E5A500] transition-colors h-9 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {currentTexts.next}
         <ArrowRight className="w-4 h-4 ml-2" />

@@ -25,7 +25,9 @@ const LocationStep = ({
 
   const handleLocationSelect = (selectedLocation: string) => {
     console.log('LocationStep - Sélection commune:', selectedLocation);
-    onLocationChange(selectedLocation);
+    if (selectedLocation && selectedLocation !== location) {
+      onLocationChange(selectedLocation);
+    }
   };
 
   const handleAnonymousToggle = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -34,12 +36,16 @@ const LocationStep = ({
     onAnonymousChange(checked);
   };
 
-  const handleComplete = () => {
-    console.log('LocationStep - Clic sur Commencer');
+  const handleComplete = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    console.log('LocationStep - Clic sur Commencer avec:', { location, isAnonymous });
+    
     if (location) {
       onComplete();
     } else {
       console.warn('LocationStep - Aucune commune sélectionnée');
+      alert('Veuillez sélectionner une commune');
     }
   };
 
@@ -51,7 +57,11 @@ const LocationStep = ({
         </h3>
       </div>
       
-      <Select value={location} onValueChange={handleLocationSelect}>
+      <Select 
+        value={location} 
+        onValueChange={handleLocationSelect}
+        required
+      >
         <SelectTrigger className="bg-[#2A2A2A] border-gray-600 text-[#FFF8F0] h-9">
           <SelectValue placeholder={currentTexts.selectCommune} />
         </SelectTrigger>
@@ -60,7 +70,7 @@ const LocationStep = ({
             <SelectItem 
               key={commune} 
               value={commune}
-              className="text-[#FFF8F0] focus:bg-gray-700 hover:bg-gray-700"
+              className="text-[#FFF8F0] focus:bg-gray-700 hover:bg-gray-700 cursor-pointer"
             >
               {commune}
             </SelectItem>

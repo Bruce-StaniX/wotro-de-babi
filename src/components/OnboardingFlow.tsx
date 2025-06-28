@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import LanguageStep from './onboarding/LanguageStep';
@@ -15,21 +15,36 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
 
   console.log('OnboardingFlow - État global:', { step, progress, location, isAnonymous, selectedLanguage });
 
+  // Initialize language from storage
+  useEffect(() => {
+    const savedLanguage = localStorage.getItem('wotro_user_language') || 
+                         sessionStorage.getItem('wotro_user_language') || 
+                         'fr';
+    console.log('OnboardingFlow - Langue sauvegardée:', savedLanguage);
+    setSelectedLanguage(savedLanguage);
+  }, []);
+
   const currentTexts = texts[selectedLanguage as keyof typeof texts] || texts.fr;
 
   const handleLanguageChange = (language: string) => {
     console.log('OnboardingFlow - Changement de langue:', language);
     setSelectedLanguage(language);
     
-    // Persist language selection immediately
+    // Persist language selection immediately based on current anonymous state
     const storageType = isAnonymous ? sessionStorage : localStorage;
     storageType.setItem('wotro_user_language', language);
+    console.log('OnboardingFlow - Langue sauvegardée dans:', isAnonymous ? 'sessionStorage' : 'localStorage');
   };
 
   const handleLanguageNext = () => {
     console.log('OnboardingFlow - Passage à l\'étape 2');
-    setProgress(100);
-    setStep(2);
+    if (selectedLanguage) {
+      setProgress(100);
+      setStep(2);
+    } else {
+      console.warn('OnboardingFlow - Aucune langue sélectionnée');
+      alert('Veuillez sélectionner une langue');
+    }
   };
 
   const handleLocationChange = (newLocation: string) => {
@@ -40,22 +55,50 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
   const handleAnonymousChange = (anonymous: boolean) => {
     console.log('OnboardingFlow - Changement mode anonyme:', anonymous);
     setIsAnonymous(anonymous);
+    
+    // Move language preference to appropriate storage
+    if (selectedLanguage) {
+      const newStorageType = anonymous ? sessionStorage : localStorage;
+      const oldStorageType = anonymous ? localStorage : sessionStorage;
+      
+      newStorageType.setItem('wotro_user_language', selectedLanguage);
+      oldStorageType.removeItem('wotro_user_language');
+      
+      console.log('OnboardingFlow - Langue déplacée vers:', anonymous ? 'sessionStorage' : 'localStorage');
+    }
   };
 
   const handleComplete = () => {
     console.log('OnboardingFlow - Finalisation avec:', { location, isAnonymous, selectedLanguage });
     
-    // Ensure language is persisted based on anonymous mode
+    if (!location) {
+      console.warn('OnboardingFlow - Aucune commune sélectionnée');
+      alert('Veuillez sélectionner une commune');
+      return;
+    }
+
+    if (!selectedLanguage) {
+      console.warn('OnboardingFlow - Aucune langue sélectionnée');
+      alert('Veuillez sélectionner une langue');
+      return;
+    }
+
+    // Ensure all preferences are persisted based on anonymous mode
     const storageType = isAnonymous ? sessionStorage : localStorage;
+    const otherStorageType = isAnonymous ? localStorage : sessionStorage;
+    
     storageType.setItem('wotro_user_language', selectedLanguage);
+    storageType.setItem('wotro_user_commune', location);
     storageType.setItem('wotro_onboarding_completed', 'true');
     
     // Clear the other storage type
-    const otherStorageType = isAnonymous ? localStorage : sessionStorage;
     otherStorageType.removeItem('wotro_user_language');
+    otherStorageType.removeItem('wotro_user_commune');
     otherStorageType.removeItem('wotro_onboarding_completed');
     
-    onComplete(location || 'Abidjan', isAnonymous, selectedLanguage);
+    console.log('OnboardingFlow - Préférences sauvegardées dans:', isAnonymous ? 'sessionStorage' : 'localStorage');
+    
+    onComplete(location, isAnonymous, selectedLanguage);
   };
 
   return (
