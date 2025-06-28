@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Hotel } from '@/types/hotel';
 import Header from '@/components/Header';
@@ -7,14 +8,14 @@ import AdTestPanel from '@/components/ads/AdTestPanel';
 import { AdminCodeSettings } from '@/components/admin/AdminCodeSettings';
 import HotelierCodeAdmin from '@/components/admin/HotelierCodeAdmin';
 import HotelierAccountManager from '@/components/admin/HotelierAccountManager';
+import SubscriptionManager from '@/components/admin/SubscriptionManager';
+import ContractViolationManager from '@/components/admin/ContractViolationManager';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RefreshCw, Download, Upload, TestTube, Settings, User, Shield, CreditCard, AlertTriangle } from 'lucide-react';
 import { establishmentService } from '@/services/establishmentService';
 import { useToast } from '@/hooks/use-toast';
-import SubscriptionManager from '@/components/admin/SubscriptionManager';
-import ContractViolationManager from '@/components/admin/ContractViolationManager';
 
 const EstablishmentAdmin = () => {
   const [establishments, setEstablishments] = useState<Hotel[]>([]);
@@ -101,7 +102,7 @@ const EstablishmentAdmin = () => {
             Administration des Établissements
           </h1>
           <p className="text-gray-400">
-            Gérez les établissements, leurs images et les paramètres de sécurité
+            Gérez les établissements, leurs abonnements, violations et paramètres de sécurité
           </p>
         </div>
 
@@ -111,27 +112,27 @@ const EstablishmentAdmin = () => {
               Établissements
             </TabsTrigger>
             <TabsTrigger value="subscriptions" className="text-gray-300 data-[state=active]:text-[#F6B800]">
-              <CreditCard className="w-4 h-4 mr-2" />
+              <CreditCard className="w-4 h-4 mr-1" />
               Abonnements
             </TabsTrigger>
             <TabsTrigger value="violations" className="text-gray-300 data-[state=active]:text-[#F6B800]">
-              <AlertTriangle className="w-4 h-4 mr-2" />
+              <AlertTriangle className="w-4 h-4 mr-1" />
               Violations
             </TabsTrigger>
             <TabsTrigger value="hoteliers" className="text-gray-300 data-[state=active]:text-[#F6B800]">
-              <User className="w-4 h-4 mr-2" />
+              <User className="w-4 h-4 mr-1" />
               Comptes Hôteliers
             </TabsTrigger>
             <TabsTrigger value="settings" className="text-gray-300 data-[state=active]:text-[#F6B800]">
-              <Settings className="w-4 h-4 mr-2" />
+              <Settings className="w-4 h-4 mr-1" />
               Paramètres
             </TabsTrigger>
             <TabsTrigger value="hotelier-code" className="text-gray-300 data-[state=active]:text-[#F6B800]">
-              <Shield className="w-4 h-4 mr-2" />
+              <Shield className="w-4 h-4 mr-1" />
               Code Hôtelier
             </TabsTrigger>
             <TabsTrigger value="admob" className="text-gray-300 data-[state=active]:text-[#F6B800]">
-              <TestTube className="w-4 h-4 mr-2" />
+              <TestTube className="w-4 h-4 mr-1" />
               Test AdMob
             </TabsTrigger>
           </TabsList>
