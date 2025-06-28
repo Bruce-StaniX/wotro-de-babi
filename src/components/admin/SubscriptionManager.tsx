@@ -15,6 +15,8 @@ import SubscriptionTable from './subscription/SubscriptionTable';
 import LoadingSpinner from './subscription/LoadingSpinner';
 
 const SubscriptionManager = () => {
+  console.log('SubscriptionManager: Component rendering');
+  
   const [subscriptions, setSubscriptions] = useState<EstablishmentSubscription[]>([]);
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [payments, setPayments] = useState<SubscriptionPayment[]>([]);
@@ -32,11 +34,13 @@ const SubscriptionManager = () => {
   });
 
   useEffect(() => {
+    console.log('SubscriptionManager: useEffect triggered, loading data');
     loadData();
   }, []);
 
   const loadData = async () => {
     try {
+      console.log('SubscriptionManager: Starting data load');
       setLoading(true);
       const [subscriptionsData, plansData, paymentsData] = await Promise.all([
         SubscriptionService.getEstablishmentSubscriptions(),
@@ -44,11 +48,17 @@ const SubscriptionManager = () => {
         SubscriptionService.getSubscriptionPayments()
       ]);
       
+      console.log('SubscriptionManager: Data loaded', { 
+        subscriptions: subscriptionsData.length, 
+        plans: plansData.length, 
+        payments: paymentsData.length 
+      });
+      
       setSubscriptions(subscriptionsData);
       setPlans(plansData);
       setPayments(paymentsData);
     } catch (error) {
-      console.error('Erreur lors du chargement:', error);
+      console.error('SubscriptionManager: Error loading data:', error);
       toast({
         title: "Erreur",
         description: "Impossible de charger les données des abonnements.",
@@ -65,6 +75,7 @@ const SubscriptionManager = () => {
 
   const handleCreateSubscription = async () => {
     try {
+      console.log('SubscriptionManager: Creating subscription', newSubscription);
       await SubscriptionService.createSubscription(newSubscription);
       await loadData();
       setIsCreateDialogOpen(false);
@@ -81,6 +92,7 @@ const SubscriptionManager = () => {
         description: "L'abonnement a été créé avec succès.",
       });
     } catch (error) {
+      console.error('SubscriptionManager: Error creating subscription:', error);
       toast({
         title: "Erreur",
         description: "Impossible de créer l'abonnement.",
@@ -91,6 +103,7 @@ const SubscriptionManager = () => {
 
   const handleStatusChange = async (subscriptionId: string, newStatus: EstablishmentSubscription['status']) => {
     try {
+      console.log('SubscriptionManager: Updating subscription status', { subscriptionId, newStatus });
       await SubscriptionService.updateSubscriptionStatus(subscriptionId, newStatus);
       await loadData();
       
@@ -99,6 +112,7 @@ const SubscriptionManager = () => {
         description: "Le statut de l'abonnement a été modifié.",
       });
     } catch (error) {
+      console.error('SubscriptionManager: Error updating status:', error);
       toast({
         title: "Erreur",
         description: "Impossible de modifier le statut.",
@@ -108,6 +122,7 @@ const SubscriptionManager = () => {
   };
 
   const handleCancelCreate = () => {
+    console.log('SubscriptionManager: Canceling subscription creation');
     setIsCreateDialogOpen(false);
     setNewSubscription({
       establishment_id: '',
@@ -118,12 +133,21 @@ const SubscriptionManager = () => {
     });
   };
 
+  console.log('SubscriptionManager: Rendering with loading state:', loading);
+
   if (loading) {
     return <LoadingSpinner />;
   }
 
   return (
     <div className="space-y-6">
+      <div className="text-white">
+        <h2 className="text-2xl font-bold text-[#F6B800] mb-2">Gestion des Abonnements</h2>
+        <p className="text-gray-300 mb-6">
+          Gérez les abonnements des établissements, créez de nouveaux abonnements et suivez les paiements.
+        </p>
+      </div>
+      
       <Card className="bg-gray-800 border-gray-700">
         <CardHeader>
           <SubscriptionHeader
@@ -147,6 +171,12 @@ const SubscriptionManager = () => {
             subscriptions={filteredSubscriptions}
             onStatusChange={handleStatusChange}
           />
+          
+          {filteredSubscriptions.length === 0 && (
+            <div className="text-center py-8">
+              <p className="text-gray-400">Aucun abonnement trouvé.</p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

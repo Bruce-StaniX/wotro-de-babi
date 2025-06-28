@@ -14,6 +14,8 @@ import ResolutionDialog from './violation/ResolutionDialog';
 import ViolationLoadingSpinner from './violation/ViolationLoadingSpinner';
 
 const ContractViolationManager = () => {
+  console.log('ContractViolationManager: Component rendering');
+  
   const [violations, setViolations] = useState<ContractViolation[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedViolation, setSelectedViolation] = useState<ContractViolation | null>(null);
@@ -35,16 +37,19 @@ const ContractViolationManager = () => {
   });
 
   useEffect(() => {
+    console.log('ContractViolationManager: useEffect triggered, loading data');
     loadData();
   }, []);
 
   const loadData = async () => {
     try {
+      console.log('ContractViolationManager: Starting data load');
       setLoading(true);
       const violationsData = await SubscriptionService.getContractViolations();
+      console.log('ContractViolationManager: Data loaded', { violations: violationsData.length });
       setViolations(violationsData);
     } catch (error) {
-      console.error('Erreur lors du chargement:', error);
+      console.error('ContractViolationManager: Error loading data:', error);
       toast({
         title: "Erreur",
         description: "Impossible de charger les violations de contrat.",
@@ -62,6 +67,7 @@ const ContractViolationManager = () => {
 
   const handleCreateViolation = async () => {
     try {
+      console.log('ContractViolationManager: Creating violation', newViolation);
       await SubscriptionService.createViolation(newViolation);
       await loadData();
       setIsCreateDialogOpen(false);
@@ -77,6 +83,7 @@ const ContractViolationManager = () => {
         description: "La violation de contrat a été enregistrée avec succès.",
       });
     } catch (error) {
+      console.error('ContractViolationManager: Error creating violation:', error);
       toast({
         title: "Erreur",
         description: "Impossible d'enregistrer la violation.",
@@ -89,6 +96,10 @@ const ContractViolationManager = () => {
     if (!selectedViolation) return;
 
     try {
+      console.log('ContractViolationManager: Resolving violation', { 
+        id: selectedViolation.id, 
+        resolutionData 
+      });
       await SubscriptionService.updateViolationStatus(
         selectedViolation.id, 
         resolutionData.status, 
@@ -103,6 +114,7 @@ const ContractViolationManager = () => {
         description: "Le statut de la violation a été mis à jour.",
       });
     } catch (error) {
+      console.error('ContractViolationManager: Error resolving violation:', error);
       toast({
         title: "Erreur",
         description: "Impossible de mettre à jour la violation.",
@@ -112,9 +124,12 @@ const ContractViolationManager = () => {
   };
 
   const handleResolveClick = (violation: ContractViolation) => {
+    console.log('ContractViolationManager: Opening resolution dialog for violation', violation.id);
     setSelectedViolation(violation);
     setIsResolveDialogOpen(true);
   };
+
+  console.log('ContractViolationManager: Rendering with loading state:', loading);
 
   if (loading) {
     return <ViolationLoadingSpinner />;
@@ -122,6 +137,13 @@ const ContractViolationManager = () => {
 
   return (
     <div className="space-y-6">
+      <div className="text-white">
+        <h2 className="text-2xl font-bold text-[#F6B800] mb-2">Gestion des Violations de Contrat</h2>
+        <p className="text-gray-300 mb-6">
+          Suivez et gérez les violations contractuelles des établissements.
+        </p>
+      </div>
+      
       <Card className="bg-gray-800 border-gray-700">
         <CardHeader>
           <ViolationHeader
@@ -144,6 +166,12 @@ const ContractViolationManager = () => {
             violations={filteredViolations}
             onResolveViolation={handleResolveClick}
           />
+          
+          {filteredViolations.length === 0 && (
+            <div className="text-center py-8">
+              <p className="text-gray-400">Aucune violation trouvée.</p>
+            </div>
+          )}
         </CardContent>
       </Card>
 
