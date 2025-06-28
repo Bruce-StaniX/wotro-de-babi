@@ -64,9 +64,7 @@ const Index = () => {
         selectedCommune={selectedCommune}
         onSearchChange={setSearchTerm}
         onCommuneChange={setSelectedCommune}
-        onSearch={() => {
-          handleSearch();
-        }}
+        onSearch={handleSearch}
         isLoading={isLoading}
         totalResults={totalHotels}
       />
