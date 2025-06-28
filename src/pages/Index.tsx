@@ -54,9 +54,7 @@ const Index = () => {
   // Show onboarding if needed
   if (showOnboarding) {
     return (
-      <ErrorBoundary>
-        <OnboardingHotro onComplete={completeOnboarding} />
-      </ErrorBoundary>
+      <OnboardingHotro onComplete={completeOnboarding} />
     );
   }
 
@@ -66,31 +64,27 @@ const Index = () => {
         notifications={notifications}
         onRemoveNotification={removeNotification}
       >
-        <ErrorBoundary>
-          <SearchSection
-            searchTerm={searchTerm}
-            selectedCommune={selectedCommune}
-            onSearchChange={setSearchTerm}
-            onCommuneChange={setSelectedCommune}
-            onSearch={handleSearch}
-            isLoading={isLoading}
-            totalResults={totalHotels}
-          />
-        </ErrorBoundary>
+        <SearchSection
+          searchTerm={searchTerm}
+          selectedCommune={selectedCommune}
+          onSearchChange={setSearchTerm}
+          onCommuneChange={setSelectedCommune}
+          onSearch={handleSearch}
+          isLoading={isLoading}
+          totalResults={totalHotels}
+        />
 
-        <ErrorBoundary>
-          <HotelResultsSection
-            filteredHotels={filteredHotels}
-            searchTerm={searchTerm}
-            selectedCommune={selectedCommune}
-            isLoading={isLoading}
-            error={error}
-            showFilters={showFilters}
-            onToggleFilters={() => setShowFilters(!showFilters)}
-            onFiltersChange={setFilters}
-            onViewDetails={handleViewDetails}
-          />
-        </ErrorBoundary>
+        <HotelResultsSection
+          filteredHotels={filteredHotels}
+          searchTerm={searchTerm}
+          selectedCommune={selectedCommune}
+          isLoading={isLoading}
+          error={error}
+          showFilters={showFilters}
+          onToggleFilters={() => setShowFilters(!showFilters)}
+          onFiltersChange={setFilters}
+          onViewDetails={handleViewDetails}
+        />
       </IndexLayout>
     </ErrorBoundary>
   );
