@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -13,6 +12,7 @@ import SubscriptionHeader from './subscription/SubscriptionHeader';
 import CreateSubscriptionForm from './subscription/CreateSubscriptionForm';
 import SubscriptionTable from './subscription/SubscriptionTable';
 import LoadingSpinner from './subscription/LoadingSpinner';
+import SubscriptionTestData from './subscription/SubscriptionTestData';
 
 const SubscriptionManager = () => {
   console.log('SubscriptionManager: Component rendering');
@@ -147,6 +147,8 @@ const SubscriptionManager = () => {
           Gérez les abonnements des établissements, créez de nouveaux abonnements et suivez les paiements.
         </p>
       </div>
+
+      <SubscriptionTestData />
       
       <Card className="bg-gray-800 border-gray-700">
         <CardHeader>
@@ -174,7 +176,12 @@ const SubscriptionManager = () => {
           
           {filteredSubscriptions.length === 0 && (
             <div className="text-center py-8">
-              <p className="text-gray-400">Aucun abonnement trouvé.</p>
+              <p className="text-gray-400">
+                {subscriptions.length === 0 
+                  ? "Aucun abonnement trouvé. Utilisez le bouton ci-dessus pour ajouter des données de test." 
+                  : "Aucun abonnement trouvé avec ces critères de recherche."
+                }
+              </p>
             </div>
           )}
         </CardContent>
