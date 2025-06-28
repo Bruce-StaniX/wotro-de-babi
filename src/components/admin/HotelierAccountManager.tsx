@@ -15,6 +15,17 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Label } from '@/components/ui/label';
 
 interface HotelierAccount {
@@ -92,16 +103,19 @@ const HotelierAccountManager = () => {
       setHotelierAccounts(prev => prev.filter(a => a.id !== accountId));
       toast({
         title: "Compte supprimé",
-        description: `Le compte ${account.email} a été supprimé.`,
+        description: `Le compte ${account.email} a été supprimé définitivement.`,
+        variant: "destructive",
       });
     }
   };
 
   const handleResetPassword = (account: HotelierAccount) => {
-    // Simulation de la réinitialisation du mot de passe
+    // Simulation de la génération d'un nouveau mot de passe temporaire
+    const tempPassword = Math.random().toString(36).slice(-8).toUpperCase();
+    
     toast({
       title: "Mot de passe réinitialisé",
-      description: `Un nouveau mot de passe a été envoyé à ${account.email}.`,
+      description: `Nouveau mot de passe temporaire envoyé à ${account.email}: ${tempPassword}`,
     });
   };
 
@@ -170,6 +184,7 @@ const HotelierAccountManager = () => {
                         size="sm"
                         onClick={() => handleViewAccount(account)}
                         className="border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white"
+                        title="Voir les détails"
                       >
                         <Eye className="w-3 h-3" />
                       </Button>
@@ -178,6 +193,7 @@ const HotelierAccountManager = () => {
                         size="sm"
                         onClick={() => handleEditAccount(account)}
                         className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black"
+                        title="Modifier le compte"
                       >
                         <Edit className="w-3 h-3" />
                       </Button>
@@ -186,6 +202,7 @@ const HotelierAccountManager = () => {
                         size="sm"
                         onClick={() => handleResetPassword(account)}
                         className="border-orange-500 text-orange-400 hover:bg-orange-500 hover:text-white"
+                        title="Réinitialiser le mot de passe"
                       >
                         <Key className="w-3 h-3" />
                       </Button>
@@ -193,18 +210,43 @@ const HotelierAccountManager = () => {
                         variant="outline"
                         size="sm"
                         onClick={() => handleToggleActive(account.id)}
-                        className={`border-yellow-500 text-yellow-400 hover:bg-yellow-500 hover:text-black`}
+                        className="border-yellow-500 text-yellow-400 hover:bg-yellow-500 hover:text-black"
+                        title={account.isActive ? "Désactiver le compte" : "Activer le compte"}
                       >
                         {account.isActive ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleDeleteAccount(account.id)}
-                        className="border-red-500 text-red-400 hover:bg-red-500 hover:text-white"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="border-red-500 text-red-400 hover:bg-red-500 hover:text-white"
+                            title="Supprimer le compte"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent className="bg-gray-800 border-gray-700">
+                          <AlertDialogHeader>
+                            <AlertDialogTitle className="text-[#F6B800]">Confirmer la suppression</AlertDialogTitle>
+                            <AlertDialogDescription className="text-gray-400">
+                              Êtes-vous sûr de vouloir supprimer le compte de {account.email} ? 
+                              Cette action est irréversible et supprimera toutes les données associées.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel className="border-gray-600 text-gray-300">
+                              Annuler
+                            </AlertDialogCancel>
+                            <AlertDialogAction 
+                              onClick={() => handleDeleteAccount(account.id)}
+                              className="bg-red-600 hover:bg-red-700"
+                            >
+                              Supprimer
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </TableCell>
                 </TableRow>
