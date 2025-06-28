@@ -1,4 +1,3 @@
-
 import { typesenseClient } from './typesenseClient';
 import { Hotel } from '@/types/hotel';
 
@@ -24,9 +23,35 @@ interface TypesenseSearchResponse {
 
 export class TypesenseSearchService {
   private collectionName = 'hotels';
+  private connectionManager: any;
+
+  constructor() {
+    // Initialisation différée pour éviter les erreurs de connexion
+    this.initializeConnection();
+  }
+
+  private async initializeConnection() {
+    const { typesenseConnectionManager } = await import('./typesenseConnectionManager');
+    this.connectionManager = typesenseConnectionManager;
+    await this.connectionManager.initialize();
+  }
+
+  private async getClient() {
+    if (!this.connectionManager) {
+      const { typesenseConnectionManager } = await import('./typesenseConnectionManager');
+      this.connectionManager = typesenseConnectionManager;
+      await this.connectionManager.initialize();
+    }
+    return this.connectionManager.getClient();
+  }
 
   async searchHotels(params: SearchParams): Promise<TypesenseSearchResponse> {
     try {
+      const client = await this.getClient();
+      if (!client) {
+        throw new Error('Typesense client not available');
+      }
+
       const searchParameters = {
         q: params.q || '*',
         query_by: params.queryBy || 'name,commune,amenities',
@@ -38,7 +63,7 @@ export class TypesenseSearchService {
         max_facet_values: 10,
       };
 
-      const response = await typesenseClient
+      const response = await client
         .collections(this.collectionName)
         .documents()
         .search(searchParameters);
@@ -83,6 +108,11 @@ export class TypesenseSearchService {
 
   async indexHotels(hotels: Hotel[]): Promise<void> {
     try {
+      const client = await this.getClient();
+      if (!client) {
+        throw new Error('Typesense client not available');
+      }
+
       // Convert hotels to Typesense format
       const documents = hotels.map(hotel => ({
         id: hotel.id,
@@ -97,7 +127,7 @@ export class TypesenseSearchService {
         coordinates: hotel.coordinates ? [hotel.coordinates.lat, hotel.coordinates.lng] : undefined,
       }));
 
-      await typesenseClient
+      await client
         .collections(this.collectionName)
         .documents()
         .import(documents);
@@ -107,6 +137,19 @@ export class TypesenseSearchService {
       console.error('❌ Error indexing hotels:', error);
       throw error;
     }
+  }
+
+  async getConnectionStatus(): Promise<{ isConnected: boolean; protocol?: string; host?: string }> {
+    if (!this.connectionManager) {
+      return { isConnected: false };
+    }
+
+    const { isConnected, config } = this.connectionManager.getConnectionInfo();
+    return {
+      isConnected,
+      protocol: config?.protocol,
+      host: config?.host,
+    };
   }
 }
 

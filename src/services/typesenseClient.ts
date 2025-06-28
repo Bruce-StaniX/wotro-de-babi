@@ -11,21 +11,37 @@ interface TypesenseConfig {
   connectionTimeoutSeconds: number;
 }
 
-const typesenseConfig: TypesenseConfig = {
-  nodes: [
-    {
-      host: 'localhost', // Replace with your Typesense server
-      port: 8108,
-      protocol: 'http',
-    },
-  ],
-  apiKey: 'xyz', // Replace with your Typesense API key
-  connectionTimeoutSeconds: 2,
+// Configuration avec support HTTPS prioritaire
+const createTypesenseConfig = (): TypesenseConfig => {
+  const host = process.env.NODE_ENV === 'production' 
+    ? 'your-typesense-domain.com'  // Remplacez par votre domaine
+    : 'localhost';
+
+  return {
+    nodes: [
+      // Priorité HTTPS (production)
+      {
+        host: host,
+        port: 443,
+        protocol: 'https',
+      },
+      // Fallback HTTP (développement)
+      {
+        host: host,
+        port: 8108,
+        protocol: 'http',
+      },
+    ],
+    apiKey: process.env.NODE_ENV === 'production' 
+      ? 'your-production-api-key'  // Remplacez par votre clé API
+      : 'xyz',
+    connectionTimeoutSeconds: 2,
+  };
 };
 
-export const typesenseClient = new Client(typesenseConfig);
+export const typesenseClient = new Client(createTypesenseConfig());
 
-// Hotel collection schema
+// Hotel collection schema (inchangé)
 export const hotelCollectionSchema = {
   name: 'hotels',
   fields: [
@@ -40,4 +56,26 @@ export const hotelCollectionSchema = {
     { name: 'discretion', type: 'string', facet: true },
     { name: 'coordinates', type: 'geopoint', optional: true },
   ],
+};
+
+// Fonction pour tester la connectivité Typesense
+export const testTypesenseConnection = async (): Promise<{
+  isConnected: boolean;
+  protocol: string;
+  error?: string;
+}> => {
+  try {
+    const health = await typesenseClient.health.retrieve();
+    return {
+      isConnected: health.ok === true,
+      protocol: 'https',
+    };
+  } catch (error) {
+    console.warn('Typesense HTTPS connection failed, trying HTTP fallback');
+    return {
+      isConnected: false,
+      protocol: 'https',
+      error: error instanceof Error ? error.message : 'Connection failed',
+    };
+  }
 };

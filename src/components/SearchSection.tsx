@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Search, MapPin } from 'lucide-react';
@@ -7,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { communes } from '@/data/mockData';
 import { useState, useCallback, useEffect } from 'react';
 import { useTypesenseSearch } from '@/hooks/useTypesenseSearch';
+import TypesenseStatus from './TypesenseStatus';
 
 interface SearchSectionProps {
   searchTerm: string;
@@ -99,12 +99,15 @@ const SearchSection = ({
           <h2 className="text-3xl font-bold mb-2 bg-gradient-to-r from-[#F6B800] to-orange-500 bg-clip-text text-transparent">
             Trouvez votre lieu discret
           </h2>
-          <p className="text-gray-300">Recherche intelligente et confidentielle en Côte d'Ivoire</p>
-          {totalResults > 0 && (
-            <p className="text-[#F6B800] text-sm mt-2">
-              ✨ {totalResults} établissement{totalResults !== 1 ? 's' : ''} disponible{totalResults !== 1 ? 's' : ''}
-            </p>
-          )}
+          <p className="text-gray-300">Réservation simple et confidentielle en Côte d'Ivoire</p>
+          <div className="flex items-center justify-center gap-4 mt-4">
+            {totalResults > 0 && (
+              <p className="text-[#F6B800] text-sm">
+                ✨ {totalResults} établissement{totalResults !== 1 ? 's' : ''} disponible{totalResults !== 1 ? 's' : ''}
+              </p>
+            )}
+            <TypesenseStatus />
+          </div>
         </div>
 
         <div className="flex flex-col md:flex-row gap-4 max-w-4xl mx-auto">
