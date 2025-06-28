@@ -13,32 +13,47 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('fr');
 
+  console.log('OnboardingFlow - État global:', { step, progress, location, isAnonymous, selectedLanguage });
+
   const currentTexts = texts[selectedLanguage as keyof typeof texts] || texts.fr;
 
   const handleLanguageChange = (language: string) => {
+    console.log('OnboardingFlow - Changement de langue:', language);
     setSelectedLanguage(language);
+    
     // Persist language selection immediately
-    if (!isAnonymous) {
-      localStorage.setItem('wotro_user_language', language);
-    } else {
-      sessionStorage.setItem('wotro_user_language', language);
-    }
+    const storageType = isAnonymous ? sessionStorage : localStorage;
+    storageType.setItem('wotro_user_language', language);
   };
 
   const handleLanguageNext = () => {
+    console.log('OnboardingFlow - Passage à l\'étape 2');
     setProgress(100);
     setStep(2);
   };
 
+  const handleLocationChange = (newLocation: string) => {
+    console.log('OnboardingFlow - Changement de lieu:', newLocation);
+    setLocation(newLocation);
+  };
+
+  const handleAnonymousChange = (anonymous: boolean) => {
+    console.log('OnboardingFlow - Changement mode anonyme:', anonymous);
+    setIsAnonymous(anonymous);
+  };
+
   const handleComplete = () => {
+    console.log('OnboardingFlow - Finalisation avec:', { location, isAnonymous, selectedLanguage });
+    
     // Ensure language is persisted based on anonymous mode
-    if (!isAnonymous) {
-      localStorage.setItem('wotro_user_language', selectedLanguage);
-      localStorage.setItem('wotro_onboarding_completed', 'true');
-    } else {
-      sessionStorage.setItem('wotro_user_language', selectedLanguage);
-      sessionStorage.setItem('wotro_onboarding_completed', 'true');
-    }
+    const storageType = isAnonymous ? sessionStorage : localStorage;
+    storageType.setItem('wotro_user_language', selectedLanguage);
+    storageType.setItem('wotro_onboarding_completed', 'true');
+    
+    // Clear the other storage type
+    const otherStorageType = isAnonymous ? localStorage : sessionStorage;
+    otherStorageType.removeItem('wotro_user_language');
+    otherStorageType.removeItem('wotro_onboarding_completed');
     
     onComplete(location || 'Abidjan', isAnonymous, selectedLanguage);
   };
@@ -74,9 +89,9 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           {step === 2 && (
             <LocationStep
               location={location}
-              onLocationChange={setLocation}
+              onLocationChange={handleLocationChange}
               isAnonymous={isAnonymous}
-              onAnonymousChange={setIsAnonymous}
+              onAnonymousChange={handleAnonymousChange}
               onComplete={handleComplete}
               currentTexts={currentTexts}
             />

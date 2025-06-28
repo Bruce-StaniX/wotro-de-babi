@@ -21,6 +21,28 @@ const LocationStep = ({
   onComplete,
   currentTexts
 }: LocationStepProps) => {
+  console.log('LocationStep - État actuel:', { location, isAnonymous });
+
+  const handleLocationSelect = (selectedLocation: string) => {
+    console.log('LocationStep - Sélection commune:', selectedLocation);
+    onLocationChange(selectedLocation);
+  };
+
+  const handleAnonymousToggle = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const checked = event.target.checked;
+    console.log('LocationStep - Toggle anonyme:', checked);
+    onAnonymousChange(checked);
+  };
+
+  const handleComplete = () => {
+    console.log('LocationStep - Clic sur Commencer');
+    if (location) {
+      onComplete();
+    } else {
+      console.warn('LocationStep - Aucune commune sélectionnée');
+    }
+  };
+
   return (
     <div className="space-y-3">
       <div className="text-center">
@@ -29,16 +51,16 @@ const LocationStep = ({
         </h3>
       </div>
       
-      <Select value={location} onValueChange={onLocationChange}>
+      <Select value={location} onValueChange={handleLocationSelect}>
         <SelectTrigger className="bg-[#2A2A2A] border-gray-600 text-[#FFF8F0] h-9">
           <SelectValue placeholder={currentTexts.selectCommune} />
         </SelectTrigger>
-        <SelectContent className="bg-[#2A2A2A] border-gray-600">
+        <SelectContent className="bg-[#2A2A2A] border-gray-600 z-[60]">
           {communes.map(commune => (
             <SelectItem 
               key={commune} 
               value={commune}
-              className="text-[#FFF8F0] focus:bg-gray-700"
+              className="text-[#FFF8F0] focus:bg-gray-700 hover:bg-gray-700"
             >
               {commune}
             </SelectItem>
@@ -53,8 +75,8 @@ const LocationStep = ({
             <input
               type="checkbox"
               checked={isAnonymous}
-              onChange={(e) => onAnonymousChange(e.target.checked)}
-              className="w-3 h-3 accent-[#F6B800]"
+              onChange={handleAnonymousToggle}
+              className="w-3 h-3 accent-[#F6B800] cursor-pointer"
             />
             <span className="text-xs text-[#FFF8F0] font-medium">
               {currentTexts.anonymousConnection}
@@ -67,9 +89,10 @@ const LocationStep = ({
       </div>
 
       <Button
-        onClick={onComplete}
+        type="button"
+        onClick={handleComplete}
         disabled={!location}
-        className="w-full bg-[#F6B800] text-[#121212] hover:bg-[#E5A500] transition-all duration-200 font-medium h-9"
+        className="w-full bg-[#F6B800] text-[#121212] hover:bg-[#E5A500] transition-all duration-200 font-medium h-9 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {currentTexts.start}
         <ArrowRight className="w-4 h-4 ml-2" />

@@ -17,6 +17,18 @@ const LanguageStep = ({
   onNext,
   currentTexts
 }: LanguageStepProps) => {
+  console.log('LanguageStep - État actuel:', { selectedLanguage });
+
+  const handleLanguageSelect = (language: string) => {
+    console.log('LanguageStep - Sélection langue:', language);
+    onLanguageChange(language);
+  };
+
+  const handleNext = () => {
+    console.log('LanguageStep - Clic sur Suivant');
+    onNext();
+  };
+
   return (
     <div className="space-y-4">
       <div className="text-center">
@@ -24,11 +36,11 @@ const LanguageStep = ({
         <label className="text-sm font-medium text-[#FFF8F0] mb-2 block">
           {currentTexts.language}
         </label>
-        <Select value={selectedLanguage} onValueChange={onLanguageChange}>
+        <Select value={selectedLanguage} onValueChange={handleLanguageSelect}>
           <SelectTrigger className="bg-[#2A2A2A] border-gray-600 text-[#FFF8F0] w-full h-9">
-            <SelectValue />
+            <SelectValue placeholder="Sélectionner une langue" />
           </SelectTrigger>
-          <SelectContent className="bg-[#2A2A2A] border-gray-600 z-50">
+          <SelectContent className="bg-[#2A2A2A] border-gray-600 z-[60]">
             {languages.map(lang => (
               <SelectItem 
                 key={lang.code} 
@@ -44,7 +56,8 @@ const LanguageStep = ({
       </div>
 
       <Button
-        onClick={onNext}
+        type="button"
+        onClick={handleNext}
         className="w-full bg-[#F6B800] text-[#121212] hover:bg-[#E5A500] transition-colors h-9"
       >
         {currentTexts.next}
