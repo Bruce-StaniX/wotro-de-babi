@@ -4,7 +4,6 @@ import SearchSection from '@/components/SearchSection';
 import HotelResultsSection from '@/components/HotelResultsSection';
 import IndexLayout from '@/components/IndexLayout';
 import OnboardingHotro from '@/components/OnboardingHotro';
-import ErrorBoundary from '@/components/ErrorBoundary';
 import { useHotelFiltering } from '@/hooks/useHotelFiltering';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useSearchHandler } from '@/hooks/useSearchHandler';
@@ -58,35 +57,51 @@ const Index = () => {
     );
   }
 
-  return (
-    <ErrorBoundary>
-      <IndexLayout
-        notifications={notifications}
-        onRemoveNotification={removeNotification}
-      >
-        <SearchSection
-          searchTerm={searchTerm}
-          selectedCommune={selectedCommune}
-          onSearchChange={setSearchTerm}
-          onCommuneChange={setSelectedCommune}
-          onSearch={handleSearch}
-          isLoading={isLoading}
-          totalResults={totalHotels}
-        />
+  // Gestion d'erreur simple
+  if (error) {
+    return (
+      <div className="min-h-screen bg-[#121212] text-[#FFF8F0] flex items-center justify-center">
+        <div className="text-center p-8">
+          <h1 className="text-2xl font-bold text-red-400 mb-4">❌ Erreur</h1>
+          <p className="text-gray-300 mb-4">{error}</p>
+          <button 
+            onClick={() => window.location.reload()} 
+            className="bg-[#F6B800] text-black px-6 py-3 rounded hover:bg-[#F6B800]/90"
+          >
+            Recharger la page
+          </button>
+        </div>
+      </div>
+    );
+  }
 
-        <HotelResultsSection
-          filteredHotels={filteredHotels}
-          searchTerm={searchTerm}
-          selectedCommune={selectedCommune}
-          isLoading={isLoading}
-          error={error}
-          showFilters={showFilters}
-          onToggleFilters={() => setShowFilters(!showFilters)}
-          onFiltersChange={setFilters}
-          onViewDetails={handleViewDetails}
-        />
-      </IndexLayout>
-    </ErrorBoundary>
+  return (
+    <IndexLayout
+      notifications={notifications}
+      onRemoveNotification={removeNotification}
+    >
+      <SearchSection
+        searchTerm={searchTerm}
+        selectedCommune={selectedCommune}
+        onSearchChange={setSearchTerm}
+        onCommuneChange={setSelectedCommune}
+        onSearch={handleSearch}
+        isLoading={isLoading}
+        totalResults={totalHotels}
+      />
+
+      <HotelResultsSection
+        filteredHotels={filteredHotels}
+        searchTerm={searchTerm}
+        selectedCommune={selectedCommune}
+        isLoading={isLoading}
+        error={error}
+        showFilters={showFilters}
+        onToggleFilters={() => setShowFilters(!showFilters)}
+        onFiltersChange={setFilters}
+        onViewDetails={handleViewDetails}
+      />
+    </IndexLayout>
   );
 };
 

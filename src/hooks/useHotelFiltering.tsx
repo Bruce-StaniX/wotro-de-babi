@@ -1,7 +1,7 @@
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Hotel } from '@/types/hotel';
-import { establishmentService } from '@/services/establishmentService';
+import { mockHotels } from '@/data/mockData';
 
 interface FilterOptions {
   priceRange: [number, number];
@@ -29,70 +29,67 @@ export const useHotelFiltering = () => {
     services: []
   });
 
-  // Fonction de chargement simplifiée et sécurisée
-  const loadHotels = useCallback(() => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      
-      // Charger depuis le service
-      establishmentService.loadFromLocalStorage();
-      const loadedHotels = establishmentService.getAllEstablishments();
-      
-      // Validation simple
-      const validHotels = Array.isArray(loadedHotels) ? loadedHotels.filter(hotel => 
-        hotel && typeof hotel === 'object' && hotel.id && hotel.name
-      ) : [];
-      
-      setHotels(validHotels);
-      console.log('✅ Hotels loaded successfully:', validHotels.length);
-      
-    } catch (err) {
-      console.error('❌ Error loading hotels:', err);
-      setError('Erreur de chargement des établissements');
-      setHotels([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  // Chargement initial une seule fois
+  // Chargement simple et unique
   useEffect(() => {
+    const loadHotels = () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        // Charger depuis localStorage ou utiliser les données par défaut
+        const saved = localStorage.getItem('wotro_establishments');
+        let loadedHotels = mockHotels;
+        
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              loadedHotels = parsed;
+            }
+          } catch (parseError) {
+            console.warn('Erreur parsing localStorage, utilisation des données par défaut');
+          }
+        }
+        
+        setHotels(loadedHotels);
+        console.log('✅ Hotels loaded:', loadedHotels.length);
+        
+      } catch (err) {
+        console.error('❌ Error loading hotels:', err);
+        setError('Erreur de chargement');
+        setHotels(mockHotels); // Fallback
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
     loadHotels();
-  }, [loadHotels]);
+  }, []); // Pas de dépendances, exécution unique
 
-  // Filtrage optimisé
+  // Filtrage simple
   const filteredHotels = useMemo(() => {
-    if (!Array.isArray(hotels) || hotels.length === 0) {
-      return [];
-    }
+    if (!Array.isArray(hotels)) return [];
 
-    let filtered = [...hotels];
+    let filtered = hotels.filter(hotel => hotel && hotel.id && hotel.name);
 
     // Filtrer par commune
-    if (selectedCommune && selectedCommune.trim() !== '') {
-      filtered = filtered.filter(hotel => {
-        const hotelCommune = hotel.commune?.trim();
-        const selectedCommuneTrimmed = selectedCommune.trim();
-        return hotelCommune === selectedCommuneTrimmed;
-      });
+    if (selectedCommune && selectedCommune.trim()) {
+      filtered = filtered.filter(hotel => 
+        hotel.commune && hotel.commune.trim() === selectedCommune.trim()
+      );
     }
 
     // Filtrer par terme de recherche
-    if (searchTerm && searchTerm.trim() !== '') {
-      const termLower = searchTerm.toLowerCase().trim();
-      filtered = filtered.filter(hotel => {
-        return (
-          hotel.name?.toLowerCase().includes(termLower) ||
-          hotel.commune?.toLowerCase().includes(termLower) ||
-          (Array.isArray(hotel.amenities) && hotel.amenities.some(amenity => 
-            amenity?.toLowerCase().includes(termLower)
-          ))
-        );
-      });
+    if (searchTerm && searchTerm.trim()) {
+      const term = searchTerm.toLowerCase().trim();
+      filtered = filtered.filter(hotel =>
+        (hotel.name && hotel.name.toLowerCase().includes(term)) ||
+        (hotel.commune && hotel.commune.toLowerCase().includes(term)) ||
+        (hotel.amenities && hotel.amenities.some(a => a.toLowerCase().includes(term)))
+      );
     }
 
-    // Appliquer les autres filtres
+    // Autres filtres
     if (filters.priceRange) {
       filtered = filtered.filter(hotel =>
         typeof hotel.pricePerHour === 'number' &&
@@ -111,62 +108,36 @@ export const useHotelFiltering = () => {
       filtered = filtered.filter(hotel => hotel.certified === true);
     }
 
-    if (filters.discretionLevel.length > 0) {
-      filtered = filtered.filter(hotel =>
-        hotel.discretion && filters.discretionLevel.includes(hotel.discretion)
-      );
-    }
-
-    if (filters.amenities.length > 0) {
-      filtered = filtered.filter(hotel =>
-        Array.isArray(hotel.amenities) && 
-        filters.amenities.some(amenity => hotel.amenities.includes(amenity))
-      );
-    }
-
-    // Trier par pertinence
-    filtered.sort((a, b) => {
-      if (a.certified && !b.certified) return -1;
-      if (!a.certified && b.certified) return 1;
-      
-      const ratingA = typeof a.rating === 'number' ? a.rating : 0;
-      const ratingB = typeof b.rating === 'number' ? b.rating : 0;
-      return ratingB - ratingA;
-    });
-
     return filtered;
   }, [hotels, searchTerm, selectedCommune, filters]);
 
-  // Callbacks simples
-  const handleCommuneChange = useCallback((commune: string) => {
-    setSelectedCommune(commune);
-  }, []);
-
-  const handleSearchChange = useCallback((term: string) => {
+  // Fonctions de mise à jour simples
+  const updateSearchTerm = (term: string) => {
     setSearchTerm(term);
-  }, []);
+  };
 
-  const executeSearch = useCallback(async (): Promise<void> => {
+  const updateSelectedCommune = (commune: string) => {
+    setSelectedCommune(commune);
+  };
+
+  const executeSearch = async () => {
     setIsLoading(true);
-    
-    // Simulation d'une recherche asynchrone
-    await new Promise(resolve => setTimeout(resolve, 300));
-    
+    // Simulation d'une recherche
+    await new Promise(resolve => setTimeout(resolve, 200));
     setIsLoading(false);
-  }, []);
+  };
 
   return {
     searchTerm,
-    setSearchTerm: handleSearchChange,
+    setSearchTerm: updateSearchTerm,
     selectedCommune,
-    setSelectedCommune: handleCommuneChange,
+    setSelectedCommune: updateSelectedCommune,
     filters,
     setFilters,
     filteredHotels,
     isLoading,
     error,
     executeSearch,
-    refreshHotels: loadHotels,
     totalHotels: hotels.length
   };
 };

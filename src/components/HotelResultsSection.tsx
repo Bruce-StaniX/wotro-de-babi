@@ -6,7 +6,7 @@ import FilterPanel, { FilterOptions } from './FilterPanel';
 import LoadingSpinner from './LoadingSpinner';
 import { Button } from './ui/button';
 import { Map, Grid, AlertCircle } from 'lucide-react';
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 
 interface HotelResultsSectionProps {
   filteredHotels: Hotel[];
@@ -34,11 +34,9 @@ const HotelResultsSection = ({
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
 
   // Sécurisation des données
-  const safeHotels = useMemo(() => {
-    return Array.isArray(filteredHotels) ? filteredHotels.filter(hotel => 
-      hotel && typeof hotel === 'object' && hotel.id && hotel.name
-    ) : [];
-  }, [filteredHotels]);
+  const safeHotels = Array.isArray(filteredHotels) 
+    ? filteredHotels.filter(hotel => hotel && hotel.id && hotel.name)
+    : [];
 
   // Gestion des erreurs
   if (error) {
@@ -124,10 +122,11 @@ const HotelResultsSection = ({
               </div>
             </div>
 
+            {/* Contenu principal */}
             {isLoading ? (
-              <div className="py-12">
+              <div className="py-12 text-center">
                 <LoadingSpinner size="lg" />
-                <p className="text-center text-gray-400 mt-4">Recherche en cours...</p>
+                <p className="text-gray-400 mt-4">Recherche en cours...</p>
               </div>
             ) : safeHotels.length === 0 ? (
               <div className="text-center py-12">
