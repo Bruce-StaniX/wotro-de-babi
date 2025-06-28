@@ -4,8 +4,8 @@ import { Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { RatingService, CreateRatingData } from '@/services/ratingService';
 
 interface StarRatingProps {
   hotelId: string;
@@ -29,75 +29,20 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
   };
 
   // Récupérer les notes de l'hôtel
-  const { data: ratings, isLoading } = useQuery({
+  const { data: ratings = [], isLoading } = useQuery({
     queryKey: ['hotel-ratings', hotelId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('hotel_ratings')
-        .select('*')
-        .eq('hotel_id', hotelId);
-
-      if (error) throw error;
-      return data || [];
-    }
+    queryFn: () => RatingService.getHotelRatings(hotelId),
   });
 
   // Récupérer la note de l'utilisateur actuel
   const { data: userRating } = useQuery({
     queryKey: ['user-rating', hotelId],
-    queryFn: async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return null;
-
-      const { data, error } = await supabase
-        .from('hotel_ratings')
-        .select('*')
-        .eq('hotel_id', hotelId)
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (error) throw error;
-      return data;
-    }
+    queryFn: () => RatingService.getUserRating(hotelId),
   });
 
   // Mutation pour créer/mettre à jour une note
   const ratingMutation = useMutation({
-    mutationFn: async ({ rating, comment }: { rating: number; comment: string }) => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Vous devez être connecté pour noter un établissement');
-
-      const ratingData = {
-        user_id: user.id,
-        hotel_id: hotelId,
-        rating,
-        comment: comment.trim() || null,
-        updated_at: new Date().toISOString()
-      };
-
-      if (userRating) {
-        // Mettre à jour la note existante
-        const { data, error } = await supabase
-          .from('hotel_ratings')
-          .update(ratingData)
-          .eq('id', userRating.id)
-          .select()
-          .single();
-
-        if (error) throw error;
-        return data;
-      } else {
-        // Créer une nouvelle note
-        const { data, error } = await supabase
-          .from('hotel_ratings')
-          .insert(ratingData)
-          .select()
-          .single();
-
-        if (error) throw error;
-        return data;
-      }
-    },
+    mutationFn: (ratingData: CreateRatingData) => RatingService.createOrUpdateRating(ratingData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['hotel-ratings', hotelId] });
       queryClient.invalidateQueries({ queryKey: ['user-rating', hotelId] });
@@ -110,20 +55,21 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
       setSelectedRating(0);
     },
     onError: (error: any) => {
+      console.error('Erreur lors de l\'enregistrement de la note:', error);
       toast({
         title: "Erreur",
-        description: error.message || "Impossible d'enregistrer votre note.",
+        description: error.message || "Impossible d'enregistrer votre note. Assurez-vous d'être connecté.",
         variant: "destructive"
       });
     }
   });
 
   // Calculer la note moyenne
-  const averageRating = ratings && ratings.length > 0 
-    ? ratings.reduce((sum, rating) => sum + rating.rating, 0) / ratings.length 
+  const averageRating = ratings.length > 0 
+    ? RatingService.calculateAverageRating(ratings)
     : 0;
 
-  const totalRatings = ratings?.length || 0;
+  const totalRatings = ratings.length;
 
   const handleStarClick = (rating: number) => {
     if (!showForm) return;
@@ -143,8 +89,9 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
     }
 
     ratingMutation.mutate({
+      hotel_id: hotelId,
       rating: selectedRating,
-      comment: comment
+      comment: comment.trim() || undefined
     });
   };
 

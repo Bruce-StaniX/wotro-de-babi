@@ -67,7 +67,7 @@ export class RatingService {
   static async createOrUpdateRating(ratingData: CreateRatingData): Promise<HotelRating> {
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('User must be authenticated');
+      if (!user) throw new Error('Vous devez être connecté pour noter un établissement');
 
       // Vérifier si l'utilisateur a déjà noté cet hôtel
       const existingRating = await this.getUserRating(ratingData.hotel_id);
@@ -111,7 +111,7 @@ export class RatingService {
   static async deleteRating(hotelId: string): Promise<void> {
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('User must be authenticated');
+      if (!user) throw new Error('Vous devez être connecté');
 
       const { error } = await supabase
         .from('hotel_ratings')
