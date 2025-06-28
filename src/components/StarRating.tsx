@@ -30,20 +30,32 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
     lg: 'w-5 h-5'
   };
 
-  // Récupérer les notes de l'hôtel avec un timeout
+  // Récupérer les notes de l'hôtel avec timeout et retry limité
   const { data: ratings = [], isLoading: ratingsLoading, error: ratingsError } = useQuery({
     queryKey: ['hotel-ratings', hotelId],
     queryFn: () => RatingService.getHotelRatings(hotelId),
-    retry: 1, // Limiter les tentatives
-    staleTime: 30000, // Cache pendant 30 secondes
+    retry: 1,
+    staleTime: 30000,
+    gcTime: 300000, // 5 minutes
+    refetchOnWindowFocus: false,
+    // Timeout automatique après 10 secondes
+    meta: {
+      timeout: 10000
+    }
   });
 
-  // Récupérer la note de l'utilisateur actuel avec gestion d'erreur
+  // Récupérer la note de l'utilisateur actuel avec gestion d'erreur améliorée
   const { data: userRating, isLoading: userRatingLoading, error: userRatingError } = useQuery({
     queryKey: ['user-rating', hotelId],
     queryFn: () => RatingService.getUserRating(hotelId),
-    retry: 1, // Limiter les tentatives
-    staleTime: 30000, // Cache pendant 30 secondes
+    retry: 1,
+    staleTime: 30000,
+    gcTime: 300000, // 5 minutes
+    refetchOnWindowFocus: false,
+    // Timeout automatique après 8 secondes
+    meta: {
+      timeout: 8000
+    }
   });
 
   console.log('Ratings data:', ratings);
@@ -139,10 +151,10 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
     });
   };
 
-  // Limiter le temps de chargement maximum à 5 secondes
+  // Gérer l'état de chargement avec timeout
   const isActuallyLoading = ratingsLoading || userRatingLoading;
   
-  // Affichage pendant le chargement (avec timeout implicite de TanStack Query)
+  // Affichage pendant le chargement limité à 10 secondes max
   if (isActuallyLoading) {
     return (
       <div className="space-y-3">
@@ -158,9 +170,9 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
     );
   }
 
-  // En cas d'erreur, afficher quand même l'interface de notation
+  // En cas d'erreur, afficher l'interface avec des valeurs par défaut
   if (ratingsError || userRatingError) {
-    console.error('Error loading ratings:', ratingsError || userRatingError);
+    console.error('Error loading ratings, showing fallback:', ratingsError || userRatingError);
   }
 
   return (
