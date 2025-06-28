@@ -1,4 +1,3 @@
-
 import { Hotel } from '@/types/hotel';
 
 export const mockHotels: Hotel[] = [
@@ -122,7 +121,6 @@ export const mockHotels: Hotel[] = [
     amenities: ['WiFi', 'Climatisation', 'Parking discret', 'Room service'],
     discretion: 'high'
   },
-  // Nouveaux établissements pour communes supplémentaires
   {
     id: '11',
     name: 'Villa Bassam Océan',
