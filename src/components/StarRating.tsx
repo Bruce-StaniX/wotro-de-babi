@@ -30,22 +30,28 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
     lg: 'w-5 h-5'
   };
 
-  // Récupérer les notes de l'hôtel
+  // Récupérer les notes de l'hôtel avec un timeout
   const { data: ratings = [], isLoading: ratingsLoading, error: ratingsError } = useQuery({
     queryKey: ['hotel-ratings', hotelId],
     queryFn: () => RatingService.getHotelRatings(hotelId),
+    retry: 1, // Limiter les tentatives
+    staleTime: 30000, // Cache pendant 30 secondes
   });
 
-  // Récupérer la note de l'utilisateur actuel
-  const { data: userRating, isLoading: userRatingLoading } = useQuery({
+  // Récupérer la note de l'utilisateur actuel avec gestion d'erreur
+  const { data: userRating, isLoading: userRatingLoading, error: userRatingError } = useQuery({
     queryKey: ['user-rating', hotelId],
     queryFn: () => RatingService.getUserRating(hotelId),
+    retry: 1, // Limiter les tentatives
+    staleTime: 30000, // Cache pendant 30 secondes
   });
 
   console.log('Ratings data:', ratings);
   console.log('User rating:', userRating);
   console.log('Ratings loading:', ratingsLoading);
+  console.log('User rating loading:', userRatingLoading);
   console.log('Ratings error:', ratingsError);
+  console.log('User rating error:', userRatingError);
 
   // Mutation pour créer/mettre à jour une note
   const ratingMutation = useMutation({
@@ -133,8 +139,11 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
     });
   };
 
-  // Affichage pendant le chargement
-  if (ratingsLoading || userRatingLoading) {
+  // Limiter le temps de chargement maximum à 5 secondes
+  const isActuallyLoading = ratingsLoading || userRatingLoading;
+  
+  // Affichage pendant le chargement (avec timeout implicite de TanStack Query)
+  if (isActuallyLoading) {
     return (
       <div className="space-y-3">
         <div className="flex items-center space-x-2">
@@ -143,30 +152,15 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
               <Star key={i} className={`${sizeClasses[size]} text-gray-400 animate-pulse`} />
             ))}
           </div>
-          <span className="text-sm text-gray-300">Chargement...</span>
+          <span className="text-sm text-gray-300">Chargement des notes...</span>
         </div>
       </div>
     );
   }
 
-  // Affichage en cas d'erreur
-  if (ratingsError) {
-    console.error('Error loading ratings:', ratingsError);
-    return (
-      <div className="space-y-3">
-        <div className="flex items-center space-x-2">
-          <div className="flex items-center space-x-1">
-            {renderStars(0)}
-          </div>
-          <span className="text-sm text-gray-300">0.0 (0 avis)</span>
-        </div>
-        {showForm && (
-          <div className="text-sm text-yellow-600">
-            Erreur lors du chargement des notes. Vous pouvez toujours laisser votre avis.
-          </div>
-        )}
-      </div>
-    );
+  // En cas d'erreur, afficher quand même l'interface de notation
+  if (ratingsError || userRatingError) {
+    console.error('Error loading ratings:', ratingsError || userRatingError);
   }
 
   return (

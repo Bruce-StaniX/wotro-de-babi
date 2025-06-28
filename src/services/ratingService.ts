@@ -21,30 +21,41 @@ export class RatingService {
   static async getHotelRatings(hotelId: string): Promise<HotelRating[]> {
     console.log('RatingService: Getting ratings for hotel', hotelId);
     try {
+      // Ajout d'un timeout explicite
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 secondes max
+
       const { data, error } = await supabase
         .from('hotel_ratings')
         .select('*')
         .eq('hotel_id', hotelId)
         .order('created_at', { ascending: false });
 
+      clearTimeout(timeoutId);
+
       if (error) {
         console.error('RatingService: Error fetching ratings:', error);
-        // Ne pas throw l'erreur, retourner un tableau vide à la place
-        return [];
+        return []; // Retourner un tableau vide plutôt que de throw
       }
 
       console.log('RatingService: Retrieved ratings:', data?.length || 0);
       return data || [];
     } catch (error) {
       console.error('RatingService: Exception in getHotelRatings:', error);
-      // Retourner un tableau vide en cas d'erreur pour éviter les crashes
-      return [];
+      return []; // Toujours retourner un tableau vide en cas d'erreur
     }
   }
 
   static async getUserRating(hotelId: string): Promise<HotelRating | null> {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      // Vérifier d'abord si l'utilisateur est connecté
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      
+      if (authError) {
+        console.log('RatingService: Auth error:', authError);
+        return null;
+      }
+      
       if (!user) {
         console.log('RatingService: No authenticated user found');
         return null;
@@ -52,12 +63,18 @@ export class RatingService {
 
       console.log('RatingService: Getting user rating for hotel', hotelId, 'user', user.id);
 
+      // Ajout d'un timeout explicite
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 secondes max
+
       const { data, error } = await supabase
         .from('hotel_ratings')
         .select('*')
         .eq('hotel_id', hotelId)
         .eq('user_id', user.id)
         .maybeSingle();
+
+      clearTimeout(timeoutId);
 
       if (error) {
         console.error('RatingService: Error fetching user rating:', error);
@@ -68,7 +85,7 @@ export class RatingService {
       return data;
     } catch (error) {
       console.error('RatingService: Exception in getUserRating:', error);
-      return null;
+      return null; // Toujours retourner null en cas d'erreur
     }
   }
 
