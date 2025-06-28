@@ -29,21 +29,28 @@ export class RatingService {
 
       if (error) {
         console.error('RatingService: Error fetching ratings:', error);
-        throw error;
+        // Ne pas throw l'erreur, retourner un tableau vide à la place
+        return [];
       }
 
       console.log('RatingService: Retrieved ratings:', data?.length || 0);
       return data || [];
     } catch (error) {
       console.error('RatingService: Exception in getHotelRatings:', error);
-      throw error;
+      // Retourner un tableau vide en cas d'erreur pour éviter les crashes
+      return [];
     }
   }
 
   static async getUserRating(hotelId: string): Promise<HotelRating | null> {
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return null;
+      if (!user) {
+        console.log('RatingService: No authenticated user found');
+        return null;
+      }
+
+      console.log('RatingService: Getting user rating for hotel', hotelId, 'user', user.id);
 
       const { data, error } = await supabase
         .from('hotel_ratings')
@@ -54,13 +61,14 @@ export class RatingService {
 
       if (error) {
         console.error('RatingService: Error fetching user rating:', error);
-        throw error;
+        return null;
       }
 
+      console.log('RatingService: User rating found:', data);
       return data;
     } catch (error) {
       console.error('RatingService: Exception in getUserRating:', error);
-      throw error;
+      return null;
     }
   }
 
@@ -68,6 +76,8 @@ export class RatingService {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Vous devez être connecté pour noter un établissement');
+
+      console.log('RatingService: Creating/updating rating for user', user.id, 'hotel', ratingData.hotel_id);
 
       // Vérifier si l'utilisateur a déjà noté cet hôtel
       const existingRating = await this.getUserRating(ratingData.hotel_id);
@@ -80,8 +90,11 @@ export class RatingService {
         updated_at: new Date().toISOString()
       };
 
+      console.log('RatingService: Payload:', payload);
+
       if (existingRating) {
         // Mettre à jour la note existante
+        console.log('RatingService: Updating existing rating', existingRating.id);
         const { data, error } = await supabase
           .from('hotel_ratings')
           .update(payload)
@@ -89,17 +102,26 @@ export class RatingService {
           .select()
           .single();
 
-        if (error) throw error;
+        if (error) {
+          console.error('RatingService: Error updating rating:', error);
+          throw error;
+        }
+        console.log('RatingService: Rating updated successfully:', data);
         return data;
       } else {
         // Créer une nouvelle note
+        console.log('RatingService: Creating new rating');
         const { data, error } = await supabase
           .from('hotel_ratings')
           .insert(payload)
           .select()
           .single();
 
-        if (error) throw error;
+        if (error) {
+          console.error('RatingService: Error creating rating:', error);
+          throw error;
+        }
+        console.log('RatingService: Rating created successfully:', data);
         return data;
       }
     } catch (error) {
@@ -113,13 +135,19 @@ export class RatingService {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Vous devez être connecté');
 
+      console.log('RatingService: Deleting rating for user', user.id, 'hotel', hotelId);
+
       const { error } = await supabase
         .from('hotel_ratings')
         .delete()
         .eq('hotel_id', hotelId)
         .eq('user_id', user.id);
 
-      if (error) throw error;
+      if (error) {
+        console.error('RatingService: Error deleting rating:', error);
+        throw error;
+      }
+      console.log('RatingService: Rating deleted successfully');
     } catch (error) {
       console.error('RatingService: Exception in deleteRating:', error);
       throw error;

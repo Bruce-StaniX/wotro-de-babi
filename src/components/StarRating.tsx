@@ -22,6 +22,8 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  console.log('StarRating component rendered for hotel:', hotelId, 'showForm:', showForm);
+
   const sizeClasses = {
     sm: 'w-3 h-3',
     md: 'w-4 h-4',
@@ -29,16 +31,21 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
   };
 
   // Récupérer les notes de l'hôtel
-  const { data: ratings = [], isLoading } = useQuery({
+  const { data: ratings = [], isLoading: ratingsLoading, error: ratingsError } = useQuery({
     queryKey: ['hotel-ratings', hotelId],
     queryFn: () => RatingService.getHotelRatings(hotelId),
   });
 
   // Récupérer la note de l'utilisateur actuel
-  const { data: userRating } = useQuery({
+  const { data: userRating, isLoading: userRatingLoading } = useQuery({
     queryKey: ['user-rating', hotelId],
     queryFn: () => RatingService.getUserRating(hotelId),
   });
+
+  console.log('Ratings data:', ratings);
+  console.log('User rating:', userRating);
+  console.log('Ratings loading:', ratingsLoading);
+  console.log('Ratings error:', ratingsError);
 
   // Mutation pour créer/mettre à jour une note
   const ratingMutation = useMutation({
@@ -68,12 +75,14 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
   const averageRating = ratings.length > 0 
     ? RatingService.calculateAverageRating(ratings)
     : 0;
-
   const totalRatings = ratings.length;
+
+  console.log('Average rating:', averageRating, 'Total ratings:', totalRatings);
 
   const handleStarClick = (rating: number) => {
     if (!showForm) return;
     
+    console.log('Star clicked:', rating);
     setSelectedRating(rating);
     setShowCommentForm(true);
   };
@@ -88,6 +97,7 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
       return;
     }
 
+    console.log('Submitting rating:', selectedRating, 'Comment:', comment);
     ratingMutation.mutate({
       hotel_id: hotelId,
       rating: selectedRating,
@@ -123,12 +133,38 @@ const StarRating = ({ hotelId, hotelName, showForm = false, size = 'md' }: StarR
     });
   };
 
-  if (isLoading) {
+  // Affichage pendant le chargement
+  if (ratingsLoading || userRatingLoading) {
     return (
-      <div className="flex items-center space-x-1">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Star key={i} className={`${sizeClasses[size]} text-gray-400 animate-pulse`} />
-        ))}
+      <div className="space-y-3">
+        <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star key={i} className={`${sizeClasses[size]} text-gray-400 animate-pulse`} />
+            ))}
+          </div>
+          <span className="text-sm text-gray-300">Chargement...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Affichage en cas d'erreur
+  if (ratingsError) {
+    console.error('Error loading ratings:', ratingsError);
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1">
+            {renderStars(0)}
+          </div>
+          <span className="text-sm text-gray-300">0.0 (0 avis)</span>
+        </div>
+        {showForm && (
+          <div className="text-sm text-yellow-600">
+            Erreur lors du chargement des notes. Vous pouvez toujours laisser votre avis.
+          </div>
+        )}
       </div>
     );
   }
