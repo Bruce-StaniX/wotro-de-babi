@@ -1,5 +1,7 @@
 
-import { Search } from 'lucide-react';
+'use client';
+
+import { Search, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { communes } from '@/data/mockData';
@@ -15,46 +17,50 @@ interface SearchSectionProps {
   totalResults?: number;
 }
 
-const SearchSection = ({ 
-  searchTerm, 
-  selectedCommune, 
-  onSearchChange, 
-  onCommuneChange, 
+const SearchSection = ({
+  searchTerm,
+  selectedCommune,
+  onSearchChange,
+  onCommuneChange,
   onSearch,
   isLoading = false,
-  totalResults = 0
+  totalResults = 0,
 }: SearchSectionProps) => {
   const [showSuggestions, setShowSuggestions] = useState(false);
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      onSearch().catch(console.error);
+  const handleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      onSearchChange(e.target.value);
       setShowSuggestions(false);
-    }
-  };
+    },
+    [onSearchChange]
+  );
 
-  const handleCommuneSelect = useCallback((commune: string) => {
-    console.log('🏘️ Commune sélectionnée:', commune || 'Toutes les communes');
-    onCommuneChange(commune);
-    setTimeout(() => onSearch().catch(console.error), 100);
-  }, [onCommuneChange, onSearch]);
+  const handleKeyPress = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        onSearch().catch(() => {});
+        setShowSuggestions(false);
+      }
+    },
+    [onSearch]
+  );
 
-  const handleSearchClick = useCallback(async () => {
-    try {
-      console.log('🔍 Démarrage de la recherche...');
-      setShowSuggestions(false);
-      await onSearch();
-    } catch (error) {
-      console.error('❌ Erreur lors du clic recherche:', error);
-    }
-  }, [onSearch]);
+  const handleCommuneSelect = useCallback(
+    (value: string) => {
+      onCommuneChange(value);
+      setTimeout(() => {
+        onSearch().catch(() => {});
+      }, 100);
+    },
+    [onCommuneChange, onSearch]
+  );
 
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    onSearchChange(value);
+  const handleSearchClick = useCallback(() => {
     setShowSuggestions(false);
-  }, [onSearchChange]);
+    onSearch().catch(() => {});
+  }, [onSearch]);
 
   return (
     <section className="px-4 py-6 bg-gradient-to-b from-[#121212] to-gray-900 relative">
@@ -72,36 +78,36 @@ const SearchSection = ({
         </div>
 
         <div className="flex flex-col md:flex-row gap-4 max-w-4xl mx-auto">
-          {/* Champ de recherche */}
+          {/* Input recherche */}
           <div className="flex-1 relative">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
               <Input
                 placeholder="Rechercher un établissement, équipement..."
                 value={searchTerm}
                 onChange={handleInputChange}
-                onKeyPress={handleKeyPress}
-                className="bg-gray-800 border-gray-700 text-[#FFF8F0] placeholder-gray-400 pl-10 h-12 text-base transition-all duration-200 focus:ring-2 focus:ring-[#F6B800] focus:border-[#F6B800]"
+                onKeyDown={handleKeyPress}
+                className="bg-gray-800 border-gray-700 text-[#FFF8F0] placeholder-gray-400 pl-10 h-12 text-base focus:ring-2 focus:ring-[#F6B800] focus:border-[#F6B800]"
                 disabled={isLoading}
               />
               {isLoading && (
-                <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                <div className="absolute right-3 top-1/2 -translate-y-1/2">
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#F6B800]"></div>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Select des communes */}
-          <div className="relative">
+          {/* Select commune */}
+          <div>
             <select
               value={selectedCommune}
               onChange={(e) => handleCommuneSelect(e.target.value)}
-              className="appearance-none px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-[#FFF8F0] focus:ring-2 focus:ring-[#F6B800] focus:border-[#F6B800] transition-all duration-200 min-w-[220px] h-12 cursor-pointer"
+              className="px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-[#FFF8F0] focus:ring-2 focus:ring-[#F6B800] focus:border-[#F6B800] min-w-[220px] h-12"
               disabled={isLoading}
             >
               <option value="">🌍 Toutes les communes</option>
-              {communes.map(commune => (
+              {communes.map((commune) => (
                 <option key={commune} value={commune}>
                   📍 {commune}
                 </option>
@@ -109,9 +115,9 @@ const SearchSection = ({
             </select>
           </div>
 
-          {/* Bouton Rechercher */}
-          <Button 
-            className="bg-gradient-to-r from-[#F6B800] to-orange-500 text-[#121212] hover:from-[#F6B800]/90 hover:to-orange-500/90 transition-all duration-300 h-12 px-8 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105"
+          {/* Bouton de recherche */}
+          <Button
+            className="bg-gradient-to-r from-[#F6B800] to-orange-500 text-[#121212] hover:from-[#F6B800]/90 hover:to-orange-500/90 h-12 px-8 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105"
             onClick={handleSearchClick}
             disabled={isLoading}
           >
