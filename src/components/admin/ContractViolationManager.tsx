@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -58,6 +59,70 @@ const ContractViolationManager = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCreateViolation = async () => {
+    try {
+      console.log('ContractViolationManager: Creating violation', newViolation);
+      await SubscriptionService.createViolation(newViolation);
+      await loadData();
+      setIsCreateDialogOpen(false);
+      setNewViolation({
+        establishment_id: '',
+        violation_type: 'non_payment',
+        severity: 'medium',
+        description: ''
+      });
+      
+      toast({
+        title: "Violation enregistrée",
+        description: "La violation de contrat a été enregistrée avec succès.",
+      });
+    } catch (error) {
+      console.error('ContractViolationManager: Error creating violation:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible d'enregistrer la violation.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleResolveViolation = async () => {
+    if (!selectedViolation) return;
+
+    try {
+      console.log('ContractViolationManager: Resolving violation', { 
+        id: selectedViolation.id, 
+        resolutionData 
+      });
+      await SubscriptionService.updateViolationStatus(
+        selectedViolation.id, 
+        resolutionData.status, 
+        resolutionData.action_taken
+      );
+      await loadData();
+      setIsResolveDialogOpen(false);
+      setResolutionData({ action_taken: '', status: 'resolved' });
+      
+      toast({
+        title: "Violation mise à jour",
+        description: "Le statut de la violation a été mis à jour.",
+      });
+    } catch (error) {
+      console.error('ContractViolationManager: Error resolving violation:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de mettre à jour la violation.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleResolveClick = (violation: ContractViolation) => {
+    console.log('ContractViolationManager: Opening resolution dialog for violation', violation.id);
+    setSelectedViolation(violation);
+    setIsResolveDialogOpen(true);
   };
 
   const filteredViolations = violations.filter(violation =>
@@ -128,70 +193,6 @@ const ContractViolationManager = () => {
       />
     </div>
   );
-
-  const handleCreateViolation = async () => {
-    try {
-      console.log('ContractViolationManager: Creating violation', newViolation);
-      await SubscriptionService.createViolation(newViolation);
-      await loadData();
-      setIsCreateDialogOpen(false);
-      setNewViolation({
-        establishment_id: '',
-        violation_type: 'non_payment',
-        severity: 'medium',
-        description: ''
-      });
-      
-      toast({
-        title: "Violation enregistrée",
-        description: "La violation de contrat a été enregistrée avec succès.",
-      });
-    } catch (error) {
-      console.error('ContractViolationManager: Error creating violation:', error);
-      toast({
-        title: "Erreur",
-        description: "Impossible d'enregistrer la violation.",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const handleResolveViolation = async () => {
-    if (!selectedViolation) return;
-
-    try {
-      console.log('ContractViolationManager: Resolving violation', { 
-        id: selectedViolation.id, 
-        resolutionData 
-      });
-      await SubscriptionService.updateViolationStatus(
-        selectedViolation.id, 
-        resolutionData.status, 
-        resolutionData.action_taken
-      );
-      await loadData();
-      setIsResolveDialogOpen(false);
-      setResolutionData({ action_taken: '', status: 'resolved' });
-      
-      toast({
-        title: "Violation mise à jour",
-        description: "Le statut de la violation a été mis à jour.",
-      });
-    } catch (error) {
-      console.error('ContractViolationManager: Error resolving violation:', error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de mettre à jour la violation.",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const handleResolveClick = (violation: ContractViolation) => {
-    console.log('ContractViolationManager: Opening resolution dialog for violation', violation.id);
-    setSelectedViolation(violation);
-    setIsResolveDialogOpen(true);
-  };
 };
 
 export default ContractViolationManager;
