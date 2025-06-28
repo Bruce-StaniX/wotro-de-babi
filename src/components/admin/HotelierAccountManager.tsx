@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -197,15 +196,41 @@ const HotelierAccountManager = () => {
                       >
                         <Edit className="w-3 h-3" />
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleResetPassword(account)}
-                        className="border-orange-500 text-orange-400 hover:bg-orange-500 hover:text-white"
-                        title="Réinitialiser le mot de passe"
-                      >
-                        <Key className="w-3 h-3" />
-                      </Button>
+                      
+                      {/* Dialog de confirmation pour réinitialisation mot de passe */}
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="border-orange-500 text-orange-400 hover:bg-orange-500 hover:text-white"
+                            title="Réinitialiser le mot de passe"
+                          >
+                            <Key className="w-3 h-3" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent className="bg-gray-800 border-gray-700">
+                          <AlertDialogHeader>
+                            <AlertDialogTitle className="text-[#F6B800]">Réinitialiser le mot de passe</AlertDialogTitle>
+                            <AlertDialogDescription className="text-gray-400">
+                              Voulez-vous réinitialiser le mot de passe pour {account.email} ?
+                              Un nouveau mot de passe temporaire sera généré et affiché.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel className="border-gray-600 text-gray-300">
+                              Non
+                            </AlertDialogCancel>
+                            <AlertDialogAction 
+                              onClick={() => handleResetPassword(account)}
+                              className="bg-orange-600 hover:bg-orange-700"
+                            >
+                              Oui
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+
                       <Button
                         variant="outline"
                         size="sm"
