@@ -4,6 +4,7 @@ import SearchSection from '@/components/SearchSection';
 import HotelResultsSection from '@/components/HotelResultsSection';
 import IndexLayout from '@/components/IndexLayout';
 import OnboardingHotro from '@/components/OnboardingHotro';
+import ErrorBoundary from '@/components/ErrorBoundary';
 import { useHotelFiltering } from '@/hooks/useHotelFiltering';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useSearchHandler } from '@/hooks/useSearchHandler';
@@ -23,6 +24,7 @@ const Index = () => {
     setFilters,
     filteredHotels,
     isLoading,
+    error,
     executeSearch,
     totalHotels
   } = useHotelFiltering();
@@ -51,35 +53,46 @@ const Index = () => {
 
   // Show onboarding if needed
   if (showOnboarding) {
-    return <OnboardingHotro onComplete={completeOnboarding} />;
+    return (
+      <ErrorBoundary>
+        <OnboardingHotro onComplete={completeOnboarding} />
+      </ErrorBoundary>
+    );
   }
 
   return (
-    <IndexLayout
-      notifications={notifications}
-      onRemoveNotification={removeNotification}
-    >
-      <SearchSection
-        searchTerm={searchTerm}
-        selectedCommune={selectedCommune}
-        onSearchChange={setSearchTerm}
-        onCommuneChange={setSelectedCommune}
-        onSearch={handleSearch}
-        isLoading={isLoading}
-        totalResults={totalHotels}
-      />
+    <ErrorBoundary>
+      <IndexLayout
+        notifications={notifications}
+        onRemoveNotification={removeNotification}
+      >
+        <ErrorBoundary>
+          <SearchSection
+            searchTerm={searchTerm}
+            selectedCommune={selectedCommune}
+            onSearchChange={setSearchTerm}
+            onCommuneChange={setSelectedCommune}
+            onSearch={handleSearch}
+            isLoading={isLoading}
+            totalResults={totalHotels}
+          />
+        </ErrorBoundary>
 
-      <HotelResultsSection
-        filteredHotels={filteredHotels}
-        searchTerm={searchTerm}
-        selectedCommune={selectedCommune}
-        isLoading={isLoading}
-        showFilters={showFilters}
-        onToggleFilters={() => setShowFilters(!showFilters)}
-        onFiltersChange={setFilters}
-        onViewDetails={handleViewDetails}
-      />
-    </IndexLayout>
+        <ErrorBoundary>
+          <HotelResultsSection
+            filteredHotels={filteredHotels}
+            searchTerm={searchTerm}
+            selectedCommune={selectedCommune}
+            isLoading={isLoading}
+            error={error}
+            showFilters={showFilters}
+            onToggleFilters={() => setShowFilters(!showFilters)}
+            onFiltersChange={setFilters}
+            onViewDetails={handleViewDetails}
+          />
+        </ErrorBoundary>
+      </IndexLayout>
+    </ErrorBoundary>
   );
 };
 
