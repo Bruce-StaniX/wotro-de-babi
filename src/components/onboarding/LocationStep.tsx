@@ -25,7 +25,7 @@ const LocationStep = ({
 
   const handleLocationSelect = (selectedLocation: string) => {
     console.log('LocationStep - Sélection commune:', selectedLocation);
-    if (selectedLocation && selectedLocation !== location) {
+    if (selectedLocation && selectedLocation !== location && communes.includes(selectedLocation)) {
       onLocationChange(selectedLocation);
     }
   };
@@ -41,13 +41,16 @@ const LocationStep = ({
     e.stopPropagation();
     console.log('LocationStep - Clic sur Commencer avec:', { location, isAnonymous });
     
-    if (location) {
+    if (location && location.trim() && communes.includes(location)) {
       onComplete();
     } else {
-      console.warn('LocationStep - Aucune commune sélectionnée');
-      alert('Veuillez sélectionner une commune');
+      console.warn('LocationStep - Commune non valide:', location);
+      const message = currentTexts.selectCommune || 'Veuillez sélectionner une commune valide';
+      alert(message);
     }
   };
+
+  const placeholder = currentTexts.selectCommune || "Sélectionner une ville";
 
   return (
     <div className="space-y-3">
@@ -63,7 +66,7 @@ const LocationStep = ({
         required
       >
         <SelectTrigger className="bg-[#2A2A2A] border-gray-600 text-[#FFF8F0] h-9">
-          <SelectValue placeholder={currentTexts.selectCommune} />
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent className="bg-[#2A2A2A] border-gray-600 z-[60]">
           {communes.map(commune => (
@@ -101,7 +104,7 @@ const LocationStep = ({
       <Button
         type="button"
         onClick={handleComplete}
-        disabled={!location}
+        disabled={!location || !location.trim() || !communes.includes(location)}
         className="w-full bg-[#F6B800] text-[#121212] hover:bg-[#E5A500] transition-all duration-200 font-medium h-9 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {currentTexts.start}
