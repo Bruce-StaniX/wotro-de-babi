@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo } from 'react';
 import { Hotel } from '@/types/hotel';
 import { establishmentService } from '@/services/establishmentService';
@@ -75,8 +74,8 @@ export const useHotelFiltering = () => {
       filters
     });
 
-    // Filtrer par commune en PREMIER avec mapping des quartiers
-    if (selectedCommune) {
+    // Filtrer par commune seulement si une commune est sélectionnée
+    if (selectedCommune && selectedCommune.trim() !== '') {
       // Obtenir la liste des quartiers pour cette commune
       const quartiersToMatch = communeMapping[selectedCommune] || [selectedCommune];
       
@@ -88,6 +87,8 @@ export const useHotelFiltering = () => {
         return matches;
       });
       console.log(`Après filtrage par commune "${selectedCommune}":`, filtered.length, 'résultats');
+    } else {
+      console.log('Aucune commune sélectionnée - Affichage de tous les établissements');
     }
 
     // Filtrer par terme de recherche
@@ -137,7 +138,7 @@ export const useHotelFiltering = () => {
   const executeSearch = () => {
     console.log('Exécution de la recherche avec:', {
       searchTerm,
-      selectedCommune,
+      selectedCommune: selectedCommune || 'Toutes les communes',
       totalHotels: hotels.length,
       filteredResults: filteredHotels.length
     });
@@ -148,7 +149,7 @@ export const useHotelFiltering = () => {
     setSearchTerm,
     selectedCommune,
     setSelectedCommune: (commune: string) => {
-      console.log('Hook - Sélection de commune:', commune);
+      console.log('Hook - Sélection de commune:', commune || 'Toutes les communes');
       setSelectedCommune(commune);
     },
     filters,

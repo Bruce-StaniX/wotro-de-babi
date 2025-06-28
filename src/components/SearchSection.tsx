@@ -1,4 +1,3 @@
-
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,8 +36,8 @@ const SearchSection = ({
   const handleCommuneSelect = (commune: string) => {
     console.log('Commune sélectionnée:', commune);
     onCommuneChange(commune);
-    // Déclencher la recherche immédiatement
-    onSearch();
+    // Déclencher la recherche immédiatement après la sélection
+    setTimeout(() => onSearch(), 100);
   };
 
   // Autocomplétion avec Typesense
