@@ -4,35 +4,71 @@ import { EstablishmentSubscription, CreateSubscriptionData } from '@/types/subsc
 
 export class EstablishmentSubscriptionService {
   static async getEstablishmentSubscriptions(): Promise<EstablishmentSubscription[]> {
-    const { data, error } = await supabase
-      .from('establishment_subscriptions')
-      .select(`
-        *,
-        subscription_plans (*)
-      `)
-      .order('created_at', { ascending: false });
+    console.log('EstablishmentSubscriptionService: Starting getEstablishmentSubscriptions');
+    try {
+      const { data, error } = await supabase
+        .from('establishment_subscriptions')
+        .select(`
+          *,
+          subscription_plans (*)
+        `)
+        .order('created_at', { ascending: false });
 
-    if (error) throw error;
-    return (data || []) as EstablishmentSubscription[];
+      console.log('EstablishmentSubscriptionService: Supabase response', { data, error });
+
+      if (error) {
+        console.error('EstablishmentSubscriptionService: Error from Supabase:', error);
+        throw error;
+      }
+
+      const result = (data || []) as EstablishmentSubscription[];
+      console.log('EstablishmentSubscriptionService: Returning subscriptions:', result.length);
+      return result;
+    } catch (error) {
+      console.error('EstablishmentSubscriptionService: Exception caught:', error);
+      throw error;
+    }
   }
 
   static async createSubscription(subscription: CreateSubscriptionData): Promise<EstablishmentSubscription> {
-    const { data, error } = await supabase
-      .from('establishment_subscriptions')
-      .insert(subscription)
-      .select()
-      .single();
+    console.log('EstablishmentSubscriptionService: Creating subscription', subscription);
+    try {
+      const { data, error } = await supabase
+        .from('establishment_subscriptions')
+        .insert(subscription)
+        .select()
+        .single();
 
-    if (error) throw error;
-    return data as EstablishmentSubscription;
+      if (error) {
+        console.error('EstablishmentSubscriptionService: Create error:', error);
+        throw error;
+      }
+
+      console.log('EstablishmentSubscriptionService: Created subscription:', data);
+      return data as EstablishmentSubscription;
+    } catch (error) {
+      console.error('EstablishmentSubscriptionService: Create exception:', error);
+      throw error;
+    }
   }
 
   static async updateSubscriptionStatus(id: string, status: EstablishmentSubscription['status']): Promise<void> {
-    const { error } = await supabase
-      .from('establishment_subscriptions')
-      .update({ status, updated_at: new Date().toISOString() })
-      .eq('id', id);
+    console.log('EstablishmentSubscriptionService: Updating status', { id, status });
+    try {
+      const { error } = await supabase
+        .from('establishment_subscriptions')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('id', id);
 
-    if (error) throw error;
+      if (error) {
+        console.error('EstablishmentSubscriptionService: Update error:', error);
+        throw error;
+      }
+
+      console.log('EstablishmentSubscriptionService: Status updated successfully');
+    } catch (error) {
+      console.error('EstablishmentSubscriptionService: Update exception:', error);
+      throw error;
+    }
   }
 }
