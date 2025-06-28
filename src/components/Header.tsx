@@ -47,13 +47,6 @@ const Header = () => {
               <MessageCircle className="w-3 h-3 mr-1" />
               Messages
             </Link>
-            <Link 
-              to="/admin-login" 
-              className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
-            >
-              <Hotel className="w-3 h-3 mr-1" />
-              Admin
-            </Link>
             <Button
               variant="outline"
               size="sm"
@@ -102,7 +95,7 @@ const Header = () => {
                       className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
                     >
                       <Hotel className="w-4 h-4 mr-2" />
-                      Admin Établissements
+                      Admin
                     </Link>
                     <Button
                       variant="outline"
