@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useMemo } from 'react';
 import { Hotel } from '@/types/hotel';
 import { establishmentService } from '@/services/establishmentService';
@@ -12,8 +13,13 @@ interface FilterOptions {
   services: string[];
 }
 
-// Mapping des grandes communes vers leurs quartiers
+// Mapping des grandes villes/communes vers leurs quartiers
 const communeMapping: Record<string, string[]> = {
+  // Abidjan regroupe plusieurs communes
+  'Abidjan': [
+    'Cocody', 'Plateau', 'Marcory', 'Yopougon', 'Treichville', 
+    'Port-Bouët', 'Adjamé', 'Koumassi', 'Attécoubé', 'Abobo'
+  ],
   'Bingerville': ['Bingerville'],
   'Bassam': ['Bassam'],
   'Songon': ['Songon'],

@@ -1,6 +1,7 @@
 
 export const communes = [
-  'Abobo', 'Adjamé', 'Alépé', 'Anyama', 'Assinie', 'Attécoubé', 'Azaguié',
-  'Bassam', 'Bingerville', 'Bonoua', 'Cocody', 'Dabou', 'Jacqueville',
-  'Koumassi', 'Marcory', 'Plateau', 'Port-Bouët', 'Songon', 'Treichville', 'Yopougon'
+  // Communes d'Abidjan (pour faciliter la recherche)
+  'Abidjan', 'Abobo', 'Adjamé', 'Attécoubé', 'Cocody', 'Koumassi', 'Marcory', 'Plateau', 'Port-Bouët', 'Treichville', 'Yopougon',
+  // Autres communes de Côte d'Ivoire
+  'Alépé', 'Anyama', 'Assinie', 'Azaguié', 'Bassam', 'Bingerville', 'Bonoua', 'Dabou', 'Jacqueville', 'Songon'
 ];
