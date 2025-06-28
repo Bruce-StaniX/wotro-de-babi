@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mockHotels } from '@/data/mockData';
@@ -10,8 +9,10 @@ import Footer from '@/components/Footer';
 import OnboardingFlow from '@/components/OnboardingFlow';
 import PrivacyModeSelector from '@/components/PrivacyModeSelector';
 import ConnectionStatus from '@/components/ConnectionStatus';
+import NotificationSystem from '@/components/NotificationSystem';
 import { useHotelFiltering } from '@/hooks/useHotelFiltering';
 import { usePrivacyMode } from '@/hooks/usePrivacyMode';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const Index = () => {
@@ -20,7 +21,6 @@ const Index = () => {
   const isMobile = useIsMobile();
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [userLanguage, setUserLanguage] = useState('fr');
 
   const {
@@ -31,8 +31,18 @@ const Index = () => {
     filters,
     setFilters,
     filteredHotels,
-    executeSearch
+    isLoading,
+    executeSearch,
+    totalHotels
   } = useHotelFiltering();
+
+  const {
+    notifications,
+    removeNotification,
+    showSuccess,
+    showError,
+    showInfo
+  } = useNotifications();
 
   useEffect(() => {
     try {
@@ -64,16 +74,18 @@ const Index = () => {
       } else if (savedCommune) {
         // Pre-populate commune if available
         setSelectedCommune(savedCommune);
+        showInfo('Bienvenue !', `Commune présélectionnée: ${savedCommune}`, 3000);
       }
     } catch (error) {
       console.error('Index - Erreur lors de l\'initialisation:', error);
+      showError('Erreur d\'initialisation', 'Certaines préférences n\'ont pas pu être chargées');
       // Fallback to default values
       setUserLanguage('fr');
       if (!isPrivate) {
         setShowOnboarding(true);
       }
     }
-  }, [isPrivate, setSelectedCommune]);
+  }, [isPrivate, setSelectedCommune, showInfo, showError]);
 
   const handleOnboardingComplete = (commune: string, isAnonymous: boolean, language: string) => {
     console.log('Index - Onboarding terminé:', { commune, isAnonymous, language });
@@ -82,6 +94,7 @@ const Index = () => {
       // Validate inputs
       if (!commune || !commune.trim()) {
         console.error('Index - Commune invalide:', commune);
+        showError('Erreur', 'Veuillez sélectionner une commune valide');
         return;
       }
       
@@ -112,23 +125,40 @@ const Index = () => {
       console.log('Index - Préférences sauvegardées dans:', isAnonymous ? 'sessionStorage' : 'localStorage');
       
       setShowOnboarding(false);
+      
+      showSuccess(
+        'Configuration terminée !', 
+        `Préférences sauvegardées pour ${commune}`,
+        4000
+      );
     } catch (error) {
       console.error('Index - Erreur lors de la finalisation de l\'onboarding:', error);
+      showError('Erreur de sauvegarde', 'Les préférences n\'ont pas pu être sauvegardées');
       // Still hide onboarding to avoid blocking the user
       setShowOnboarding(false);
     }
   };
 
   const handleSearch = async () => {
-    setIsLoading(true);
     try {
-      // Simuler une recherche avec un délai
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      executeSearch();
+      await executeSearch();
+      
+      if (filteredHotels.length === 0 && (searchTerm || selectedCommune)) {
+        showInfo(
+          'Aucun résultat',
+          'Essayez de modifier vos critères de recherche',
+          4000
+        );
+      } else if (filteredHotels.length > 0) {
+        showSuccess(
+          `${filteredHotels.length} établissement${filteredHotels.length > 1 ? 's' : ''} trouvé${filteredHotels.length > 1 ? 's' : ''}`,
+          undefined,
+          3000
+        );
+      }
     } catch (error) {
       console.error('Index - Erreur lors de la recherche:', error);
-    } finally {
-      setIsLoading(false);
+      showError('Erreur de recherche', 'Impossible d\'effectuer la recherche');
     }
   };
 
@@ -162,14 +192,21 @@ const Index = () => {
       navigate(`/hotel/${hotelId}`);
     } catch (error) {
       console.error('Index - Erreur lors de la navigation:', error);
+      showError('Erreur de navigation', 'Impossible d\'accéder aux détails');
       // Still navigate even if history saving fails
       navigate(`/hotel/${hotelId}`);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#121212] text-[#FFF8F0]">
+    <div className="min-h-screen bg-[#121212] text-[#FFF8F0] relative">
       <ConnectionStatus />
+      
+      {/* Système de notifications */}
+      <NotificationSystem 
+        notifications={notifications}
+        onRemove={removeNotification}
+      />
       
       {showOnboarding && (
         <OnboardingFlow onComplete={handleOnboardingComplete} />
@@ -190,6 +227,8 @@ const Index = () => {
         onSearchChange={setSearchTerm}
         onCommuneChange={setSelectedCommune}
         onSearch={handleSearch}
+        isLoading={isLoading}
+        totalResults={totalHotels}
       />
 
       <HotelResultsSection

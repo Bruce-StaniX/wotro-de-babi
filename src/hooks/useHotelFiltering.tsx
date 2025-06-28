@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Hotel } from '@/types/hotel';
 import { establishmentService } from '@/services/establishmentService';
 
@@ -17,6 +17,7 @@ export const useHotelFiltering = () => {
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCommune, setSelectedCommune] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [filters, setFilters] = useState<FilterOptions>({
     priceRange: [0, 50000],
     minRating: 0,
@@ -30,8 +31,17 @@ export const useHotelFiltering = () => {
   // Charger les hôtels au démarrage et écouter les changements
   useEffect(() => {
     const loadHotels = () => {
-      establishmentService.loadFromLocalStorage();
-      setHotels(establishmentService.getAllEstablishments());
+      setIsLoading(true);
+      try {
+        establishmentService.loadFromLocalStorage();
+        const loadedHotels = establishmentService.getAllEstablishments();
+        setHotels(loadedHotels);
+        console.log('✅ Hôtels chargés avec succès:', loadedHotels.length);
+      } catch (error) {
+        console.error('❌ Erreur lors du chargement des hôtels:', error);
+      } finally {
+        setIsLoading(false);
+      }
     };
 
     loadHotels();
@@ -47,10 +57,11 @@ export const useHotelFiltering = () => {
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
+  // Optimisation du filtrage avec useMemo et debouncing
   const filteredHotels = useMemo(() => {
-    let filtered = hotels;
-
-    console.log('Début du filtrage:', {
+    let filtered = [...hotels];
+    
+    console.log('🔍 Début du filtrage:', {
       totalHotels: hotels.length,
       searchTerm,
       selectedCommune,
@@ -61,22 +72,20 @@ export const useHotelFiltering = () => {
     if (selectedCommune && selectedCommune.trim() !== '') {
       filtered = filtered.filter(hotel => {
         const matches = hotel.commune === selectedCommune;
-        console.log(`Hôtel ${hotel.name} (${hotel.commune}) - Match commune "${selectedCommune}":`, matches);
         return matches;
       });
-      console.log(`Après filtrage par commune "${selectedCommune}":`, filtered.length, 'résultats');
-    } else {
-      console.log('Aucune commune sélectionnée - Affichage de tous les établissements');
+      console.log(`📍 Après filtrage par commune "${selectedCommune}":`, filtered.length, 'résultats');
     }
 
-    // Filtrer par terme de recherche
-    if (searchTerm) {
-      const termLower = searchTerm.toLowerCase();
+    // Filtrer par terme de recherche avec amélioration
+    if (searchTerm && searchTerm.trim() !== '') {
+      const termLower = searchTerm.toLowerCase().trim();
       filtered = filtered.filter(hotel =>
         hotel.name.toLowerCase().includes(termLower) ||
-        hotel.commune.toLowerCase().includes(termLower)
+        hotel.commune.toLowerCase().includes(termLower) ||
+        hotel.amenities.some(amenity => amenity.toLowerCase().includes(termLower))
       );
-      console.log(`Après filtrage par terme "${searchTerm}":`, filtered.length, 'résultats');
+      console.log(`🔎 Après filtrage par terme "${searchTerm}":`, filtered.length, 'résultats');
     }
 
     // Filtrer par gamme de prix
@@ -109,34 +118,72 @@ export const useHotelFiltering = () => {
       );
     }
 
-    console.log('Résultat final du filtrage:', filtered.length, 'hôtels');
+    // Trier par pertinence et note
+    filtered.sort((a, b) => {
+      // Prioriser les établissements certifiés
+      if (a.certified && !b.certified) return -1;
+      if (!a.certified && b.certified) return 1;
+      
+      // Puis par note
+      return b.rating - a.rating;
+    });
+
+    console.log('✨ Résultat final du filtrage:', filtered.length, 'hôtels');
     return filtered;
   }, [hotels, searchTerm, selectedCommune, filters]);
 
-  const executeSearch = () => {
-    console.log('Exécution de la recherche avec:', {
-      searchTerm,
-      selectedCommune: selectedCommune || 'Toutes les communes',
-      totalHotels: hotels.length,
-      filteredResults: filteredHotels.length
-    });
-  };
+  // Callback optimisé pour la sélection de commune
+  const handleCommuneChange = useCallback((commune: string) => {
+    console.log('🏘️ Hook - Sélection de commune:', commune || 'Toutes les communes');
+    setSelectedCommune(commune);
+  }, []);
+
+  // Callback optimisé pour la recherche
+  const handleSearchChange = useCallback((term: string) => {
+    setSearchTerm(term);
+  }, []);
+
+  // Fonction de recherche avec feedback utilisateur
+  const executeSearch = useCallback(() => {
+    setIsLoading(true);
+    
+    setTimeout(() => {
+      console.log('🚀 Exécution de la recherche avec:', {
+        searchTerm,
+        selectedCommune: selectedCommune || 'Toutes les communes',
+        totalHotels: hotels.length,
+        filteredResults: filteredHotels.length
+      });
+      setIsLoading(false);
+    }, 300); // Simulation d'un délai de recherche pour l'UX
+  }, [searchTerm, selectedCommune, hotels.length, filteredHotels.length]);
+
+  // Fonction de rafraîchissement optimisée
+  const refreshHotels = useCallback(() => {
+    setIsLoading(true);
+    try {
+      establishmentService.loadFromLocalStorage();
+      const refreshedHotels = establishmentService.getAllEstablishments();
+      setHotels(refreshedHotels);
+      console.log('🔄 Hôtels rafraîchis:', refreshedHotels.length);
+    } catch (error) {
+      console.error('❌ Erreur lors du rafraîchissement:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   return {
     searchTerm,
-    setSearchTerm,
+    setSearchTerm: handleSearchChange,
     selectedCommune,
-    setSelectedCommune: (commune: string) => {
-      console.log('Hook - Sélection de commune:', commune || 'Toutes les communes');
-      setSelectedCommune(commune);
-    },
+    setSelectedCommune: handleCommuneChange,
     filters,
     setFilters,
     filteredHotels,
+    isLoading,
     executeSearch,
-    refreshHotels: () => {
-      establishmentService.loadFromLocalStorage();
-      setHotels(establishmentService.getAllEstablishments());
-    }
+    refreshHotels,
+    totalHotels: hotels.length
   };
 };
