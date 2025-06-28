@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Hotel } from '@/types/hotel';
 import { establishmentService } from '@/services/establishmentService';
@@ -144,18 +143,21 @@ export const useHotelFiltering = () => {
   }, []);
 
   // Fonction de recherche avec feedback utilisateur
-  const executeSearch = useCallback(() => {
+  const executeSearch = useCallback(async (): Promise<void> => {
     setIsLoading(true);
     
-    setTimeout(() => {
-      console.log('🚀 Exécution de la recherche avec:', {
-        searchTerm,
-        selectedCommune: selectedCommune || 'Toutes les communes',
-        totalHotels: hotels.length,
-        filteredResults: filteredHotels.length
-      });
-      setIsLoading(false);
-    }, 300); // Simulation d'un délai de recherche pour l'UX
+    return new Promise<void>((resolve) => {
+      setTimeout(() => {
+        console.log('🚀 Exécution de la recherche avec:', {
+          searchTerm,
+          selectedCommune: selectedCommune || 'Toutes les communes',
+          totalHotels: hotels.length,
+          filteredResults: filteredHotels.length
+        });
+        setIsLoading(false);
+        resolve();
+      }, 300); // Simulation d'un délai de recherche pour l'UX
+    });
   }, [searchTerm, selectedCommune, hotels.length, filteredHotels.length]);
 
   // Fonction de rafraîchissement optimisée
