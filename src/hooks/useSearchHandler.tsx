@@ -21,7 +21,7 @@ export const useSearchHandler = ({
   showError,
   showInfo
 }: UseSearchHandlerProps) => {
-  const handleSearch = useCallback(async () => {
+  const handleSearch = useCallback(async (): Promise<void> => {
     try {
       await executeSearch();
       
