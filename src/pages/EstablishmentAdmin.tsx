@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Hotel } from '@/types/hotel';
 import Header from '@/components/Header';
@@ -11,9 +10,11 @@ import HotelierAccountManager from '@/components/admin/HotelierAccountManager';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { RefreshCw, Download, Upload, TestTube, Settings, User, Shield } from 'lucide-react';
+import { RefreshCw, Download, Upload, TestTube, Settings, User, Shield, CreditCard, AlertTriangle } from 'lucide-react';
 import { establishmentService } from '@/services/establishmentService';
 import { useToast } from '@/hooks/use-toast';
+import SubscriptionManager from '@/components/admin/SubscriptionManager';
+import ContractViolationManager from '@/components/admin/ContractViolationManager';
 
 const EstablishmentAdmin = () => {
   const [establishments, setEstablishments] = useState<Hotel[]>([]);
@@ -105,9 +106,17 @@ const EstablishmentAdmin = () => {
         </div>
 
         <Tabs defaultValue="establishments" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 bg-gray-800">
+          <TabsList className="grid w-full grid-cols-7 bg-gray-800">
             <TabsTrigger value="establishments" className="text-gray-300 data-[state=active]:text-[#F6B800]">
               Établissements
+            </TabsTrigger>
+            <TabsTrigger value="subscriptions" className="text-gray-300 data-[state=active]:text-[#F6B800]">
+              <CreditCard className="w-4 h-4 mr-2" />
+              Abonnements
+            </TabsTrigger>
+            <TabsTrigger value="violations" className="text-gray-300 data-[state=active]:text-[#F6B800]">
+              <AlertTriangle className="w-4 h-4 mr-2" />
+              Violations
             </TabsTrigger>
             <TabsTrigger value="hoteliers" className="text-gray-300 data-[state=active]:text-[#F6B800]">
               <User className="w-4 h-4 mr-2" />
@@ -175,6 +184,14 @@ const EstablishmentAdmin = () => {
               establishments={establishments}
               onEstablishmentsChange={setEstablishments}
             />
+          </TabsContent>
+
+          <TabsContent value="subscriptions">
+            <SubscriptionManager />
+          </TabsContent>
+
+          <TabsContent value="violations">
+            <ContractViolationManager />
           </TabsContent>
 
           <TabsContent value="hoteliers">

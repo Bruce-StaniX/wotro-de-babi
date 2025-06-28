@@ -9,6 +9,115 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      contract_violations: {
+        Row: {
+          action_taken: string | null
+          assigned_to: string | null
+          created_at: string | null
+          created_by: string | null
+          description: string
+          establishment_id: string
+          id: string
+          resolution_date: string | null
+          severity: string
+          status: string
+          subscription_id: string | null
+          updated_at: string | null
+          violation_type: string
+        }
+        Insert: {
+          action_taken?: string | null
+          assigned_to?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description: string
+          establishment_id: string
+          id?: string
+          resolution_date?: string | null
+          severity?: string
+          status?: string
+          subscription_id?: string | null
+          updated_at?: string | null
+          violation_type: string
+        }
+        Update: {
+          action_taken?: string | null
+          assigned_to?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string
+          establishment_id?: string
+          id?: string
+          resolution_date?: string | null
+          severity?: string
+          status?: string
+          subscription_id?: string | null
+          updated_at?: string | null
+          violation_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_violations_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "establishment_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      establishment_subscriptions: {
+        Row: {
+          auto_renew: boolean | null
+          created_at: string | null
+          end_date: string
+          establishment_id: string
+          id: string
+          next_billing_date: string | null
+          plan_id: string | null
+          start_date: string
+          status: string
+          stripe_subscription_id: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          auto_renew?: boolean | null
+          created_at?: string | null
+          end_date: string
+          establishment_id: string
+          id?: string
+          next_billing_date?: string | null
+          plan_id?: string | null
+          start_date?: string
+          status?: string
+          stripe_subscription_id?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          auto_renew?: boolean | null
+          created_at?: string | null
+          end_date?: string
+          establishment_id?: string
+          id?: string
+          next_billing_date?: string | null
+          plan_id?: string | null
+          start_date?: string
+          status?: string
+          stripe_subscription_id?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "establishment_subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_transactions: {
         Row: {
           amount: number
@@ -78,6 +187,154 @@ export type Database = {
           id?: string
           updated_at?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      subscription_notifications: {
+        Row: {
+          created_at: string | null
+          id: string
+          message: string
+          notification_type: string
+          read_at: string | null
+          recipient_email: string | null
+          recipient_phone: string | null
+          sent_at: string | null
+          status: string | null
+          subscription_id: string | null
+          title: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          message: string
+          notification_type: string
+          read_at?: string | null
+          recipient_email?: string | null
+          recipient_phone?: string | null
+          sent_at?: string | null
+          status?: string | null
+          subscription_id?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          message?: string
+          notification_type?: string
+          read_at?: string | null
+          recipient_email?: string | null
+          recipient_phone?: string | null
+          sent_at?: string | null
+          status?: string | null
+          subscription_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_notifications_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "establishment_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscription_payments: {
+        Row: {
+          amount: number
+          created_at: string | null
+          currency: string | null
+          due_date: string
+          id: string
+          late_fee: number | null
+          notes: string | null
+          payment_date: string | null
+          payment_method: string
+          payment_status: string
+          subscription_id: string | null
+          transaction_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string | null
+          currency?: string | null
+          due_date: string
+          id?: string
+          late_fee?: number | null
+          notes?: string | null
+          payment_date?: string | null
+          payment_method: string
+          payment_status?: string
+          subscription_id?: string | null
+          transaction_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          currency?: string | null
+          due_date?: string
+          id?: string
+          late_fee?: number | null
+          notes?: string | null
+          payment_date?: string | null
+          payment_method?: string
+          payment_status?: string
+          subscription_id?: string | null
+          transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_payments_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "establishment_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscription_plans: {
+        Row: {
+          billing_period: string
+          created_at: string | null
+          currency: string | null
+          description: string | null
+          features: Json | null
+          id: string
+          is_active: boolean | null
+          max_establishments: number | null
+          max_photos: number | null
+          name: string
+          price: number
+          updated_at: string | null
+        }
+        Insert: {
+          billing_period: string
+          created_at?: string | null
+          currency?: string | null
+          description?: string | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          max_establishments?: number | null
+          max_photos?: number | null
+          name: string
+          price: number
+          updated_at?: string | null
+        }
+        Update: {
+          billing_period?: string
+          created_at?: string | null
+          currency?: string | null
+          description?: string | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          max_establishments?: number | null
+          max_photos?: number | null
+          name?: string
+          price?: number
+          updated_at?: string | null
         }
         Relationships: []
       }
