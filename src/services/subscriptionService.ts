@@ -63,6 +63,33 @@ export interface ContractViolation {
   updated_at: string;
 }
 
+export interface CreateSubscriptionData {
+  establishment_id: string;
+  plan_id: string;
+  user_id: string;
+  end_date: string;
+  next_billing_date?: string;
+  auto_renew?: boolean;
+  stripe_subscription_id?: string;
+}
+
+export interface CreatePaymentData {
+  subscription_id: string;
+  amount: number;
+  currency?: string;
+  payment_method: string;
+  due_date: string;
+  notes?: string;
+}
+
+export interface CreateViolationData {
+  establishment_id: string;
+  subscription_id?: string;
+  violation_type: ContractViolation['violation_type'];
+  severity?: ContractViolation['severity'];
+  description: string;
+}
+
 export class SubscriptionService {
   // Plans d'abonnement
   static async getSubscriptionPlans(): Promise<SubscriptionPlan[]> {
@@ -73,7 +100,7 @@ export class SubscriptionService {
       .order('price');
 
     if (error) throw error;
-    return data || [];
+    return (data || []) as SubscriptionPlan[];
   }
 
   // Abonnements des établissements
@@ -87,10 +114,10 @@ export class SubscriptionService {
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-    return data || [];
+    return (data || []) as EstablishmentSubscription[];
   }
 
-  static async createSubscription(subscription: Partial<EstablishmentSubscription>): Promise<EstablishmentSubscription> {
+  static async createSubscription(subscription: CreateSubscriptionData): Promise<EstablishmentSubscription> {
     const { data, error } = await supabase
       .from('establishment_subscriptions')
       .insert(subscription)
@@ -98,7 +125,7 @@ export class SubscriptionService {
       .single();
 
     if (error) throw error;
-    return data;
+    return data as EstablishmentSubscription;
   }
 
   static async updateSubscriptionStatus(id: string, status: EstablishmentSubscription['status']): Promise<void> {
@@ -123,10 +150,10 @@ export class SubscriptionService {
 
     const { data, error } = await query;
     if (error) throw error;
-    return data || [];
+    return (data || []) as SubscriptionPayment[];
   }
 
-  static async createPayment(payment: Partial<SubscriptionPayment>): Promise<SubscriptionPayment> {
+  static async createPayment(payment: CreatePaymentData): Promise<SubscriptionPayment> {
     const { data, error } = await supabase
       .from('subscription_payments')
       .insert(payment)
@@ -134,7 +161,7 @@ export class SubscriptionService {
       .single();
 
     if (error) throw error;
-    return data;
+    return data as SubscriptionPayment;
   }
 
   static async updatePaymentStatus(id: string, status: SubscriptionPayment['payment_status']): Promise<void> {
@@ -154,10 +181,10 @@ export class SubscriptionService {
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-    return data || [];
+    return (data || []) as ContractViolation[];
   }
 
-  static async createViolation(violation: Partial<ContractViolation>): Promise<ContractViolation> {
+  static async createViolation(violation: CreateViolationData): Promise<ContractViolation> {
     const { data, error } = await supabase
       .from('contract_violations')
       .insert(violation)
@@ -165,7 +192,7 @@ export class SubscriptionService {
       .single();
 
     if (error) throw error;
-    return data;
+    return data as ContractViolation;
   }
 
   static async updateViolationStatus(id: string, status: ContractViolation['status'], actionTaken?: string): Promise<void> {

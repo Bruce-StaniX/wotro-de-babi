@@ -26,7 +26,11 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { SubscriptionService, ContractViolation } from '@/services/subscriptionService';
+import { 
+  SubscriptionService, 
+  ContractViolation,
+  CreateViolationData 
+} from '@/services/subscriptionService';
 
 const ContractViolationManager = () => {
   const [violations, setViolations] = useState<ContractViolation[]>([]);
@@ -37,10 +41,10 @@ const ContractViolationManager = () => {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  const [newViolation, setNewViolation] = useState({
+  const [newViolation, setNewViolation] = useState<CreateViolationData>({
     establishment_id: '',
-    violation_type: 'non_payment' as ContractViolation['violation_type'],
-    severity: 'medium' as ContractViolation['severity'],
+    violation_type: 'non_payment',
+    severity: 'medium',
     description: ''
   });
 
