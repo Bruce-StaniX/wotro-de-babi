@@ -11,7 +11,7 @@ interface SearchSectionProps {
   selectedCommune: string;
   onSearchChange: (term: string) => void;
   onCommuneChange: (commune: string) => void;
-  onSearch: () => void;
+  onSearch: () => Promise<void>; // ✅ Corrigé pour accepter une fonction asynchrone
   isLoading?: boolean;
   totalResults?: number;
 }
