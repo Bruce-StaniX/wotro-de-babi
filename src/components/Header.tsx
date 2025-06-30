@@ -21,6 +21,9 @@ const Header = () => {
 
   // Vérifier si l'utilisateur est super-admin
   const isSuperAdmin = role === 'super-admin';
+  
+  // Vérifier si l'utilisateur peut voir l'espace hôtelier
+  const canAccessHotelierSpace = role === 'super-admin' || role === 'hotelier';
 
   return (
     <header className="bg-[#121212] border-b border-gray-800 sticky top-0 z-50">
@@ -61,15 +64,17 @@ const Header = () => {
                 Admin
               </Link>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate('/hotelier-auth')}
-              className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black flex items-center text-xs"
-            >
-              <Shield className="w-3 h-3 mr-1" />
-              Espace Hôtelier
-            </Button>
+            {canAccessHotelierSpace && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate('/hotelier-auth')}
+                className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black flex items-center text-xs"
+              >
+                <Shield className="w-3 h-3 mr-1" />
+                Espace Hôtelier
+              </Button>
+            )}
           </nav>
 
           <div className="flex items-center space-x-2">
@@ -113,15 +118,17 @@ const Header = () => {
                         Admin
                       </Link>
                     )}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => navigate('/hotelier-auth')}
-                      className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black flex items-center justify-start text-sm"
-                    >
-                      <Shield className="w-4 h-4 mr-2" />
-                      Espace Hôtelier
-                    </Button>
+                    {canAccessHotelierSpace && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => navigate('/hotelier-auth')}
+                        className="border-[#F6B800] text-[#F6B800] hover:bg-[#F6B800] hover:text-black flex items-center justify-start text-sm"
+                      >
+                        <Shield className="w-4 h-4 mr-2" />
+                        Espace Hôtelier
+                      </Button>
+                    )}
 
                     {/* Privacy Mode Selector - Only visible in mobile menu */}
                     <div className="pt-3 border-t border-gray-700">
