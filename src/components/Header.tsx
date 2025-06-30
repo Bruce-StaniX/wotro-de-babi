@@ -56,13 +56,22 @@ const Header = () => {
               Messages
             </Link>
             {isSuperAdmin && (
-              <Link 
-                to="/admin-login" 
-                className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
-              >
-                <Hotel className="w-3 h-3 mr-1" />
-                Admin
-              </Link>
+              <>
+                <Link 
+                  to="/admin-login" 
+                  className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
+                >
+                  <Hotel className="w-3 h-3 mr-1" />
+                  Admin
+                </Link>
+                <Link 
+                  to="/admin/users" 
+                  className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
+                >
+                  <Shield className="w-3 h-3 mr-1" />
+                  Utilisateurs
+                </Link>
+              </>
             )}
             {canAccessHotelierSpace && (
               <Button
@@ -110,13 +119,22 @@ const Header = () => {
                       Messages
                     </Link>
                     {isSuperAdmin && (
-                      <Link 
-                        to="/admin-login" 
-                        className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
-                      >
-                        <Hotel className="w-4 h-4 mr-2" />
-                        Admin
-                      </Link>
+                      <>
+                        <Link 
+                          to="/admin-login" 
+                          className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
+                        >
+                          <Hotel className="w-4 h-4 mr-2" />
+                          Admin
+                        </Link>
+                        <Link 
+                          to="/admin/users" 
+                          className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
+                        >
+                          <Shield className="w-4 h-4 mr-2" />
+                          Utilisateurs
+                        </Link>
+                      </>
                     )}
                     {canAccessHotelierSpace && (
                       <Button
