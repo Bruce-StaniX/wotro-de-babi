@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Home, Hotel, MessageCircle, Shield, Menu } from 'lucide-react';
 import { AuthButton } from '@/components/auth/AuthButton';
+import { useAuth } from '@/hooks/useAuth';
 import {
   Sheet,
   SheetContent,
@@ -16,6 +17,10 @@ import PrivacyModeSelector from '@/components/PrivacyModeSelector';
 const Header = () => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  const { role } = useAuth();
+
+  // Vérifier si l'utilisateur est super-admin
+  const isSuperAdmin = role === 'super-admin';
 
   return (
     <header className="bg-[#121212] border-b border-gray-800 sticky top-0 z-50">
@@ -47,13 +52,15 @@ const Header = () => {
               <MessageCircle className="w-3 h-3 mr-1" />
               Messages
             </Link>
-            <Link 
-              to="/admin-login" 
-              className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
-            >
-              <Hotel className="w-3 h-3 mr-1" />
-              Admin
-            </Link>
+            {isSuperAdmin && (
+              <Link 
+                to="/admin-login" 
+                className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
+              >
+                <Hotel className="w-3 h-3 mr-1" />
+                Admin
+              </Link>
+            )}
             <Button
               variant="outline"
               size="sm"
@@ -97,13 +104,15 @@ const Header = () => {
                       <MessageCircle className="w-4 h-4 mr-2" />
                       Messages
                     </Link>
-                    <Link 
-                      to="/admin-login" 
-                      className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
-                    >
-                      <Hotel className="w-4 h-4 mr-2" />
-                      Admin
-                    </Link>
+                    {isSuperAdmin && (
+                      <Link 
+                        to="/admin-login" 
+                        className="text-[#FFF8F0] hover:text-[#F6B800] transition-colors flex items-center text-sm"
+                      >
+                        <Hotel className="w-4 h-4 mr-2" />
+                        Admin
+                      </Link>
+                    )}
                     <Button
                       variant="outline"
                       size="sm"
