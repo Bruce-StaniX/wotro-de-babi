@@ -13,8 +13,6 @@ import { Eye, EyeOff } from 'lucide-react';
 const KeycloakLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
@@ -71,21 +69,31 @@ const KeycloakLogin = () => {
       return;
     }
 
-    if (isSignUp && (!firstName.trim() || !lastName.trim())) {
-      setError('Veuillez remplir votre prénom et nom');
-      return;
-    }
-
     setIsLoading(true);
     setError('');
 
     try {
       let result;
       if (isSignUp) {
-        // Pour l'inscription, on peut passer les métadonnées du nom complet
         result = await signUp(email, password);
+        if (!result.error) {
+          toast({
+            title: "Inscription réussie",
+            description: "Vérifiez votre email pour confirmer votre compte",
+          });
+          // Rester sur la page pour permettre la connexion après confirmation
+          setIsSignUp(false);
+          setPassword('');
+        }
       } else {
         result = await signIn(email, password);
+        if (!result.error) {
+          toast({
+            title: "Connexion réussie",
+            description: "Redirection en cours...",
+          });
+          navigate('/', { replace: true });
+        }
       }
 
       if (result.error) {
@@ -95,14 +103,6 @@ const KeycloakLogin = () => {
           description: result.error,
           variant: "destructive",
         });
-      } else {
-        toast({
-          title: isSignUp ? "Inscription réussie" : "Connexion réussie",
-          description: isSignUp ? "Vérifiez votre email pour confirmer votre compte" : "Redirection en cours...",
-        });
-        if (!isSignUp) {
-          navigate('/', { replace: true });
-        }
       }
     } catch (err) {
       const errorMessage = 'Une erreur inattendue s\'est produite';
@@ -123,8 +123,6 @@ const KeycloakLogin = () => {
     setError('');
     setEmail('');
     setPassword('');
-    setFirstName('');
-    setLastName('');
   };
 
   if (authLoading) {
@@ -160,35 +158,6 @@ const KeycloakLogin = () => {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {isSignUp && !isResetPassword && (
-              <>
-                <div>
-                  <Label htmlFor="firstName" className="text-gray-300">Prénom</Label>
-                  <Input
-                    id="firstName"
-                    type="text"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    className="bg-gray-700 border-gray-600 text-white"
-                    placeholder="Votre prénom"
-                    disabled={isLoading}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="lastName" className="text-gray-300">Nom</Label>
-                  <Input
-                    id="lastName"
-                    type="text"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    className="bg-gray-700 border-gray-600 text-white"
-                    placeholder="Votre nom"
-                    disabled={isLoading}
-                  />
-                </div>
-              </>
-            )}
-            
             <div>
               <Label htmlFor="email" className="text-gray-300">Email</Label>
               <Input

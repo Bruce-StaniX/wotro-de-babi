@@ -1,30 +1,13 @@
 
 import { supabase } from '@/integrations/supabase/client';
-import { User as SupabaseUser } from '@supabase/supabase-js';
-import { AppRole, AuthResult, UserProfile } from '@/types/auth';
+import { AuthError } from '@supabase/supabase-js';
 
-export const fetchUserRole = async (userId: string): Promise<AppRole | null> => {
-  try {
-    const { data, error } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId)
-      .maybeSingle();
-
-    if (error) {
-      console.error('Error fetching user role:', error);
-      return null;
-    }
-
-    return data?.role as AppRole || null;
-  } catch (error) {
-    console.error('Error fetching user role:', error);
-    return null;
-  }
-};
+export interface AuthResult {
+  user?: any;
+  error?: string;
+}
 
 export const signIn = async (email: string, password: string): Promise<AuthResult> => {
-  console.log('SignIn attempt for:', email);
   try {
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
@@ -32,83 +15,104 @@ export const signIn = async (email: string, password: string): Promise<AuthResul
     });
 
     if (error) {
-      console.log('SignIn error:', error.message);
-      return { error: error.message };
+      return { error: getErrorMessage(error) };
     }
 
-    console.log('SignIn successful for:', data.user?.email);
-    return {};
+    return { user: data.user };
   } catch (error) {
-    console.error('SignIn unexpected error:', error);
+    console.error('Erreur signIn:', error);
     return { error: 'Une erreur inattendue s\'est produite' };
   }
 };
 
 export const signUp = async (email: string, password: string): Promise<AuthResult> => {
   try {
-    const redirectUrl = `${window.location.origin}/`;
-    
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        emailRedirectTo: redirectUrl
+        emailRedirectTo: `${window.location.origin}/`,
       }
     });
 
     if (error) {
-      return { error: error.message };
+      return { error: getErrorMessage(error) };
     }
 
-    return {};
+    // Vérifier si l'utilisateur doit confirmer son email
+    if (data.user && !data.session) {
+      return { 
+        user: data.user,
+        error: undefined // Pas d'erreur, mais l'utilisateur doit confirmer son email
+      };
+    }
+
+    return { user: data.user };
   } catch (error) {
+    console.error('Erreur signUp:', error);
     return { error: 'Une erreur inattendue s\'est produite' };
   }
 };
 
 export const signOut = async (): Promise<void> => {
-  const { error } = await supabase.auth.signOut();
-  if (error) {
-    console.error('SignOut error:', error);
+  try {
+    await supabase.auth.signOut();
+  } catch (error) {
+    console.error('Erreur signOut:', error);
+    throw error;
   }
 };
 
 export const resetPassword = async (email: string): Promise<AuthResult> => {
   try {
-    const redirectUrl = `${window.location.origin}/reset-password`;
-    
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: redirectUrl
+      redirectTo: `${window.location.origin}/reset-password`,
     });
 
     if (error) {
-      return { error: error.message };
+      return { error: getErrorMessage(error) };
     }
 
     return {};
   } catch (error) {
+    console.error('Erreur resetPassword:', error);
     return { error: 'Une erreur inattendue s\'est produite' };
   }
 };
 
-export const updateProfile = async (profileData: Partial<UserProfile>): Promise<void> => {
+export const updateProfile = async (updates: any): Promise<AuthResult> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    
-    if (!user) {
-      throw new Error('User not authenticated');
-    }
-
-    const { error } = await supabase
-      .from('profiles')
-      .update(profileData)
-      .eq('user_id', user.id);
+    const { data, error } = await supabase.auth.updateUser(updates);
 
     if (error) {
-      throw error;
+      return { error: getErrorMessage(error) };
     }
+
+    return { user: data.user };
   } catch (error) {
-    console.error('Error updating profile:', error);
-    throw new Error('Une erreur s\'est produite lors de la mise à jour du profil');
+    console.error('Erreur updateProfile:', error);
+    return { error: 'Une erreur inattendue s\'est produite' };
+  }
+};
+
+const getErrorMessage = (error: AuthError): string => {
+  switch (error.message) {
+    case 'Invalid login credentials':
+      return 'Email ou mot de passe incorrect';
+    case 'User already registered':
+      return 'Cet email est déjà utilisé';
+    case 'Email not confirmed':
+      return 'Veuillez confirmer votre email avant de vous connecter';
+    case 'Password should be at least 6 characters':
+      return 'Le mot de passe doit contenir au moins 6 caractères';
+    case 'Unable to validate email address: invalid format':
+      return 'Format d\'email invalide';
+    case 'Signup is disabled':
+      return 'Les inscriptions sont temporairement désactivées';
+    case 'Email rate limit exceeded':
+      return 'Trop de tentatives. Veuillez réessayer plus tard';
+    default:
+      console.error('Auth error:', error);
+      return error.message || 'Une erreur s\'est produite lors de l\'authentification';
   }
 };
