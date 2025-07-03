@@ -2,7 +2,7 @@
 import { ReactNode, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { AuthContext } from '@/hooks/useAuth';
-import { AuthContextType } from '@/types/auth';
+import { AuthContextType, UserProfile } from '@/types/auth';
 import { useAuthState } from '@/hooks/useAuthState';
 import * as authService from '@/services/authService';
 
@@ -102,7 +102,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     resetPassword: useCallback(async (email: string) => {
       return await authService.resetPassword(email);
     }, []),
-    updateProfile: useCallback(authService.updateProfile, []),
+    updateProfile: useCallback(async (profileData: Partial<UserProfile>) => {
+      // Convertir les données du profil en format compatible avec Supabase auth
+      const authUpdates = {
+        data: profileData
+      };
+      
+      const result = await authService.updateProfile(authUpdates);
+      if (result.error) {
+        throw new Error(result.error);
+      }
+    }, []),
   };
 
   return (

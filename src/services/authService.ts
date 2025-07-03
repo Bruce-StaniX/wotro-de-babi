@@ -1,6 +1,7 @@
 
 import { supabase } from '@/integrations/supabase/client';
 import { AuthError } from '@supabase/supabase-js';
+import { AppRole } from '@/types/auth';
 
 export interface AuthResult {
   user?: any;
@@ -92,6 +93,26 @@ export const updateProfile = async (updates: any): Promise<AuthResult> => {
   } catch (error) {
     console.error('Erreur updateProfile:', error);
     return { error: 'Une erreur inattendue s\'est produite' };
+  }
+};
+
+export const fetchUserRole = async (userId: string): Promise<AppRole | null> => {
+  try {
+    const { data, error } = await supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Error fetching user role:', error);
+      return null;
+    }
+
+    return data?.role as AppRole || null;
+  } catch (error) {
+    console.error('Error fetching user role:', error);
+    return null;
   }
 };
 
