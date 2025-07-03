@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   appName: 'wotro-de-babi',
   webDir: 'dist',
   server: {
-    url: 'https://512c201a-2cc2-4505-ad16-9da5f99bb928.lovableproject.com?forceHideBadge=true',
+    url: 'https://512c201a-2cc2-4505-ad16-9da5f99bb928.lovableproject.com',
     cleartext: true
   },
   plugins: {
