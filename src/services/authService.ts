@@ -2,7 +2,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { AuthError } from '@supabase/supabase-js';
 import { AppRole } from '@/types/auth';
-import { AuthEmailService } from './authEmailService';
 
 export interface AuthResult {
   user?: any;
@@ -29,30 +28,14 @@ export const signIn = async (email: string, password: string): Promise<AuthResul
 
 export const signUp = async (email: string, password: string): Promise<AuthResult> => {
   try {
-    // Construire l'URL de redirection correcte
-    const redirectUrl = `${window.location.origin}/keycloak-login?confirmed=true`;
-    
+    // Utiliser la méthode standard de Supabase sans email personnalisé
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        emailRedirectTo: redirectUrl,
-      }
     });
 
     if (error) {
       return { error: getErrorMessage(error) };
-    }
-
-    // Si l'utilisateur doit confirmer son email, envoyer un email personnalisé
-    if (data.user && !data.session) {
-      // Envoyer l'email de confirmation via notre service
-      await AuthEmailService.sendConfirmationEmail(email, redirectUrl);
-      
-      return { 
-        user: data.user,
-        error: undefined
-      };
     }
 
     return { user: data.user };
@@ -80,10 +63,6 @@ export const resetPassword = async (email: string): Promise<AuthResult> => {
     if (error) {
       return { error: getErrorMessage(error) };
     }
-
-    // Envoyer un email de réinitialisation personnalisé
-    const resetUrl = `${window.location.origin}/reset-password`;
-    await AuthEmailService.sendPasswordResetEmail(email, resetUrl);
 
     return {};
   } catch (error) {
@@ -130,7 +109,7 @@ export const fetchUserRole = async (userId: string): Promise<AppRole | null> => 
 const getErrorMessage = (error: AuthError): string => {
   switch (error.message) {
     case 'Invalid login credentials':
-      return 'Email ou mot de passe incorrect. Si vous venez de confirmer votre email, attendez quelques minutes et réessayez.';
+      return 'Email ou mot de passe incorrect. Vérifiez vos identifiants ou créez un nouveau compte.';
     case 'User already registered':
       return 'Cet email est déjà utilisé';
     case 'Email not confirmed':

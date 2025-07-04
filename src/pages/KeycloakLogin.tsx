@@ -30,8 +30,8 @@ const KeycloakLogin = () => {
     if (confirmed === 'true') {
       toast({
         title: "Email confirmé !",
-        description: "Votre compte a été confirmé avec succès. Vous pouvez maintenant vous connecter. Si la connexion échoue, attendez quelques minutes et réessayez.",
-        duration: 8000,
+        description: "Votre compte a été confirmé avec succès. Vous pouvez maintenant vous connecter.",
+        duration: 5000,
       });
     }
   }, [searchParams, toast]);
@@ -92,9 +92,10 @@ const KeycloakLogin = () => {
         if (!result.error) {
           toast({
             title: "Inscription réussie",
-            description: "Vérifiez votre email pour confirmer votre compte",
+            description: "Vérifiez votre email pour confirmer votre compte. Vous pourrez vous connecter après confirmation.",
+            duration: 8000,
           });
-          // Rester sur la page pour permettre la connexion après confirmation
+          // Passer en mode connexion après inscription
           setIsSignUp(false);
           setPassword('');
         }
@@ -115,7 +116,7 @@ const KeycloakLogin = () => {
           title: "Erreur",
           description: result.error,
           variant: "destructive",
-          duration: 8000,
+          duration: 6000,
         });
       }
     } catch (err) {
