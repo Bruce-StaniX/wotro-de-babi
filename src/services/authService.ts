@@ -130,11 +130,11 @@ export const fetchUserRole = async (userId: string): Promise<AppRole | null> => 
 const getErrorMessage = (error: AuthError): string => {
   switch (error.message) {
     case 'Invalid login credentials':
-      return 'Email ou mot de passe incorrect';
+      return 'Email ou mot de passe incorrect. Si vous venez de confirmer votre email, attendez quelques minutes et réessayez.';
     case 'User already registered':
       return 'Cet email est déjà utilisé';
     case 'Email not confirmed':
-      return 'Veuillez confirmer votre email avant de vous connecter';
+      return 'Veuillez confirmer votre email avant de vous connecter. Vérifiez votre boîte de réception.';
     case 'Password should be at least 6 characters':
       return 'Le mot de passe doit contenir au moins 6 caractères';
     case 'Unable to validate email address: invalid format':

@@ -30,7 +30,8 @@ const KeycloakLogin = () => {
     if (confirmed === 'true') {
       toast({
         title: "Email confirmé !",
-        description: "Votre compte a été confirmé avec succès. Vous pouvez maintenant vous connecter.",
+        description: "Votre compte a été confirmé avec succès. Vous pouvez maintenant vous connecter. Si la connexion échoue, attendez quelques minutes et réessayez.",
+        duration: 8000,
       });
     }
   }, [searchParams, toast]);
@@ -114,6 +115,7 @@ const KeycloakLogin = () => {
           title: "Erreur",
           description: result.error,
           variant: "destructive",
+          duration: 8000,
         });
       }
     } catch (err) {
@@ -217,7 +219,9 @@ const KeycloakLogin = () => {
             )}
 
             {error && (
-              <div className="text-red-400 text-sm text-center">{error}</div>
+              <div className="text-red-400 text-sm text-center bg-red-900/20 p-3 rounded border border-red-800">
+                {error}
+              </div>
             )}
             
             <Button
