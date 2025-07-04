@@ -28,10 +28,15 @@ export const signIn = async (email: string, password: string): Promise<AuthResul
 
 export const signUp = async (email: string, password: string): Promise<AuthResult> => {
   try {
-    // Utiliser la méthode standard de Supabase sans email personnalisé
+    // Construire l'URL de redirection correcte pour la confirmation
+    const redirectUrl = `${window.location.origin}/keycloak-login?confirmed=true`;
+    
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        emailRedirectTo: redirectUrl,
+      }
     });
 
     if (error) {
