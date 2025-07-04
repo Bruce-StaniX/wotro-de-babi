@@ -1,7 +1,7 @@
-
 import { supabase } from '@/integrations/supabase/client';
 import { AuthError } from '@supabase/supabase-js';
 import { AppRole } from '@/types/auth';
+import { AuthEmailService } from './authEmailService';
 
 export interface AuthResult {
   user?: any;
@@ -40,11 +40,17 @@ export const signUp = async (email: string, password: string): Promise<AuthResul
       return { error: getErrorMessage(error) };
     }
 
-    // Vérifier si l'utilisateur doit confirmer son email
+    // Si l'utilisateur doit confirmer son email, envoyer un email personnalisé
     if (data.user && !data.session) {
+      // Construire l'URL de confirmation
+      const confirmationUrl = `${window.location.origin}/login?confirmed=true`;
+      
+      // Envoyer l'email de confirmation via notre service
+      await AuthEmailService.sendConfirmationEmail(email, confirmationUrl);
+      
       return { 
         user: data.user,
-        error: undefined // Pas d'erreur, mais l'utilisateur doit confirmer son email
+        error: undefined
       };
     }
 
@@ -73,6 +79,10 @@ export const resetPassword = async (email: string): Promise<AuthResult> => {
     if (error) {
       return { error: getErrorMessage(error) };
     }
+
+    // Envoyer un email de réinitialisation personnalisé
+    const resetUrl = `${window.location.origin}/reset-password`;
+    await AuthEmailService.sendPasswordResetEmail(email, resetUrl);
 
     return {};
   } catch (error) {
