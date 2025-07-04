@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +22,18 @@ const KeycloakLogin = () => {
   const { signIn, signUp, user, isLoading: authLoading, resetPassword } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+
+  // Vérifier si l'utilisateur vient d'une confirmation d'email
+  useEffect(() => {
+    const confirmed = searchParams.get('confirmed');
+    if (confirmed === 'true') {
+      toast({
+        title: "Email confirmé !",
+        description: "Votre compte a été confirmé avec succès. Vous pouvez maintenant vous connecter.",
+      });
+    }
+  }, [searchParams, toast]);
 
   // Rediriger si déjà connecté
   useEffect(() => {

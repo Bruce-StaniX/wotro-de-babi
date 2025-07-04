@@ -1,3 +1,4 @@
+
 import { supabase } from '@/integrations/supabase/client';
 import { AuthError } from '@supabase/supabase-js';
 import { AppRole } from '@/types/auth';
@@ -28,11 +29,14 @@ export const signIn = async (email: string, password: string): Promise<AuthResul
 
 export const signUp = async (email: string, password: string): Promise<AuthResult> => {
   try {
+    // Construire l'URL de redirection correcte
+    const redirectUrl = `${window.location.origin}/keycloak-login?confirmed=true`;
+    
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/`,
+        emailRedirectTo: redirectUrl,
       }
     });
 
@@ -42,11 +46,8 @@ export const signUp = async (email: string, password: string): Promise<AuthResul
 
     // Si l'utilisateur doit confirmer son email, envoyer un email personnalisé
     if (data.user && !data.session) {
-      // Construire l'URL de confirmation
-      const confirmationUrl = `${window.location.origin}/login?confirmed=true`;
-      
       // Envoyer l'email de confirmation via notre service
-      await AuthEmailService.sendConfirmationEmail(email, confirmationUrl);
+      await AuthEmailService.sendConfirmationEmail(email, redirectUrl);
       
       return { 
         user: data.user,
